@@ -645,8 +645,8 @@ void main() {
               'clinical_notes': 'Injected subcutaneously between shoulder blades',
               'administered_by_user_id': 'vet-1',
               'veterinarian_name': 'Dr. John Miller',
-              'administered_at': '2026-11-20 10:00:00', // SQL format UTC check
-              'created_at': '2026-11-20 10:00:00',
+              'administered_at': '2026-11-19 10:00:00', // SQL format UTC check
+              'created_at': '2026-11-19 10:00:00',
             },
           ],
         },
@@ -667,7 +667,7 @@ void main() {
       expect(dose.patientId, 'pat-dose-1');
       expect(dose.tenantId, tenantId);
       expect(dose.syncStatus, 'synced');
-      expect(dose.administeredAt.toUtc(), DateTime.utc(2026, 11, 20, 10, 0, 0));
+      expect(dose.administeredAt.toUtc(), DateTime.utc(2026, 11, 19, 10, 0, 0));
     });
 
     test('ConflictResolver rejects doses with mismatched hierarchy, missing required fields, or non-decimal quantities', () async {
@@ -891,6 +891,85 @@ void main() {
               'administered_by_user_id': 'vet-1',
               'administered_at': now.toIso8601String(),
             },
+            // 11. Overly small dose (more than 4 decimal places)
+            {
+              'id': 'dose-inv-11',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '0.00004', // 5 decimal places -> rejected
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'administered_at': now.toIso8601String(),
+            },
+            // 12. Scientific notation
+            {
+              'id': 'dose-inv-12',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '1e3', // Exponent notation -> rejected
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'administered_at': now.toIso8601String(),
+            },
+            // 13. Date-only timestamp without time
+            {
+              'id': 'dose-inv-13',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '1.0000',
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'administered_at': '2026-11-20', // Date-only -> rejected
+            },
+            // 14. Calendar rollover (e.g. Feb 30)
+            {
+              'id': 'dose-inv-14',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '1.0000',
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'administered_at': '2026-02-30 10:00:00', // Invalid calendar date -> rejected
+            },
+            // 15. Garbage administered_at with valid created_at (must NOT fallback to created_at)
+            {
+              'id': 'dose-inv-15',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '1.0000',
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'administered_at': 'garbage-not-a-date',
+              'created_at': now.toIso8601String(),
+            },
+            // 16. Administered_at in the future (> 5 mins)
+            {
+              'id': 'dose-inv-16',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '1.0000',
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'administered_at': now.add(const Duration(days: 1)).toIso8601String(), // Tomorrow -> rejected
+            },
           ],
         },
       );
@@ -902,12 +981,31 @@ void main() {
       expect(positiveDose, isNotNull);
       expect(positiveDose!.medicineName, 'Amoxicillin Clavulanate');
 
-      // Verify all invalid records were rejected
+      // Verify all invalid records were rejected from database
       final rejectedDoses = await (db.select(db.doseAdministrationsTable)
             ..where((d) => d.id.like('dose-inv-%')))
           .get();
 
       expect(rejectedDoses, isEmpty);
+
+      // Assert exact rejection reasons in recentRejections audit log
+      final reasons = {for (final r in resolver.recentRejections) r.entityId: r.reason};
+      expect(reasons['dose-inv-1'], 'visit_case_mismatch');
+      expect(reasons['dose-inv-2'], 'missing_medicine_name');
+      expect(reasons['dose-inv-3'], 'invalid_quantity');
+      expect(reasons['dose-inv-4'], 'invalid_quantity');
+      expect(reasons['dose-inv-5'], 'invalid_quantity');
+      expect(reasons['dose-inv-6'], 'missing_unit');
+      expect(reasons['dose-inv-7'], 'missing_route');
+      expect(reasons['dose-inv-8'], 'invalid_administered_at');
+      expect(reasons['dose-inv-9'], 'missing_administering_clinician');
+      expect(reasons['dose-inv-10'], 'missing_unit');
+      expect(reasons['dose-inv-11'], 'invalid_quantity');
+      expect(reasons['dose-inv-12'], 'invalid_quantity');
+      expect(reasons['dose-inv-13'], 'invalid_administered_at');
+      expect(reasons['dose-inv-14'], 'invalid_administered_at');
+      expect(reasons['dose-inv-15'], 'invalid_administered_at');
+      expect(reasons['dose-inv-16'], 'administered_at_in_future');
     });
 
     test('ConflictResolver preserves un-synced offline dose from being overwritten by server delta', () async {
@@ -946,6 +1044,7 @@ void main() {
               caseNumber: 'CAS-OFFLINE-001',
               patientId: 'pat-offline-1',
               primaryVeterinarianId: 'vet-1',
+              primaryVeterinarianName: const Value('Dr. John Miller'),
               chiefComplaint: 'Pain Management',
               admittedAt: now,
               createdAt: now,
@@ -1003,6 +1102,7 @@ void main() {
               'unit': 'tablets',
               'route': 'PO',
               'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
               'administered_at': now.toIso8601String(),
               'created_at': now.toIso8601String(),
             },
@@ -1018,6 +1118,9 @@ void main() {
       expect(dose.medicineName, 'Tramadol 50mg');
       expect(dose.doseQuantity, '2.0000');
       expect(dose.syncStatus, 'pending');
+
+      // Assert explicit rejection reason is local_pending_mutation (T1 fix)
+      expect(resolver.recentRejections.any((r) => r.entityId == 'dose-offline-1' && r.reason == 'local_pending_mutation'), isTrue);
     });
 
     test('ConflictResolver enforces multi-tenant isolation and prevents cross-tenant overwrites with positive control', () async {
@@ -1203,12 +1306,15 @@ void main() {
       expect(betaDose.tenantId, 'tenant-beta');
       expect(betaDose.medicineName, 'Original Beta Drug');
       expect(betaDose.doseQuantity, '5.0000');
+
+      // Assert explicit rejection reason is cross_tenant_collision
+      expect(resolver.recentRejections.any((r) => r.entityId == 'dose-cross-tenant-1' && r.reason == 'cross_tenant_collision'), isTrue);
     });
 
     test('ConflictResolver preserves original createdAt on delta updates and accepts base-unit fallbacks', () async {
       const tenantId = 'tenant-alpha';
       final initialTime = DateTime.utc(2026, 11, 10, 8, 30, 0);
-      final updateTime = DateTime.utc(2026, 11, 20, 14, 0, 0);
+      final updateTime = DateTime.utc(2026, 11, 15, 14, 0, 0);
 
       // Seed valid hierarchy
       await db.into(db.clientsTable).insert(
@@ -1315,7 +1421,7 @@ void main() {
               'base_unit': 'mg',
               'route': 'IV',
               'administered_by_user_id': 'vet-1',
-              'administered_at': '2026-11-20T14:30:00+05:30', // Custom timezone offset
+              'administered_at': '2026-11-15T14:30:00+05:30', // Custom timezone offset
             },
             // Numeric JSON quantity
             {
@@ -1328,7 +1434,20 @@ void main() {
               'unit': 'ml',
               'route': 'SQ',
               'administered_by_user_id': 'vet-1',
-              'administered_at': '2026-11-20T10:00:00z', // Lowercase z UTC
+              'administered_at': '2026-11-15T10:00:00z', // Lowercase z UTC
+            },
+            // Negative timezone offset without colon
+            {
+              'id': 'dose-neg-tz-1',
+              'case_id': 'case-upd-1',
+              'visit_id': 'visit-upd-1',
+              'patient_id': 'pat-upd-1',
+              'medicine_name': 'Diazepam 5mg/ml',
+              'dose_quantity': '1.0000',
+              'unit': 'ml',
+              'route': 'IV',
+              'administered_by_user_id': 'vet-1',
+              'administered_at': '2026-11-15T14:30:00-0530',
             },
           ],
         },
@@ -1349,14 +1468,20 @@ void main() {
 
       expect(baseUnitDose.doseQuantity, '250.0000');
       expect(baseUnitDose.unit, 'mg');
-      expect(baseUnitDose.administeredAt.toUtc(), DateTime.utc(2026, 11, 20, 9, 0, 0));
+      expect(baseUnitDose.administeredAt.toUtc(), DateTime.utc(2026, 11, 15, 9, 0, 0));
 
       final numQtyDose = await (db.select(db.doseAdministrationsTable)
             ..where((d) => d.id.equals('dose-numeric-qty-1')))
           .getSingle();
 
       expect(numQtyDose.doseQuantity, '0.5000');
-      expect(numQtyDose.administeredAt.toUtc(), DateTime.utc(2026, 11, 20, 10, 0, 0));
+      expect(numQtyDose.administeredAt.toUtc(), DateTime.utc(2026, 11, 15, 10, 0, 0));
+
+      final negTzDose = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.equals('dose-neg-tz-1')))
+          .getSingle();
+
+      expect(negTzDose.administeredAt.toUtc(), DateTime.utc(2026, 11, 15, 20, 0, 0));
     });
 
     test('ClinicalCaseDao.recordDoseAdministration creates valid outbound sync mutation without dose_amount_base_units', () async {

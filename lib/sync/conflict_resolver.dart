@@ -80,10 +80,40 @@ class PushAckResult {
 /// 2. Automatic FEFO Spillover: Reattributes depleted vial deductions to next available container.
 /// 3. Discrepancy Flagging: Logs stock discrepancy alerts while preserving full ledger audit trails.
 /// 4. Append-Only SOAP Notes: Medical progress notes and addenda are strictly additive.
+/// Record of a rejected or quarantined sync delta.
+class SyncRejection {
+  final String entityType;
+  final String? entityId;
+  final String reason;
+  final String tenantId;
+  final DateTime timestamp;
+
+  const SyncRejection({
+    required this.entityType,
+    required this.entityId,
+    required this.reason,
+    required this.tenantId,
+    required this.timestamp,
+  });
+}
+
 class ConflictResolver {
   final AppDatabase db;
 
+  /// In-memory audit trail of rejected or quarantined sync mutations.
+  final List<SyncRejection> recentRejections = [];
+
   ConflictResolver({required this.db});
+
+  void _logReject(String tenantId, String entityType, String? id, String reason) {
+    recentRejections.add(SyncRejection(
+      entityType: entityType,
+      entityId: id,
+      reason: reason,
+      tenantId: tenantId,
+      timestamp: DateTime.now().toUtc(),
+    ));
+  }
 
   /// Processes server acknowledgment for an outbound mutation.
   Future<void> resolvePushAck(PushAckResult ack) async {
@@ -699,13 +729,19 @@ class ConflictResolver {
           final doseId = _firstNonBlank(item, ['id']);
           final caseId = _firstNonBlank(item, ['case_id']);
           final visitId = _firstNonBlank(item, ['visit_id']);
-          if (doseId == null || caseId == null || visitId == null) continue;
+          if (doseId == null || caseId == null || visitId == null) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'missing_identifiers');
+            continue;
+          }
 
           // Relational consistency: verify case and visit exist and are properly scoped to this tenant and hierarchy
           final caseRow = await (db.select(db.clinicalCasesTable)
                 ..where((c) => c.id.equals(caseId) & c.tenantId.equals(tenantId)))
               .getSingleOrNull();
-          if (caseRow == null) continue;
+          if (caseRow == null) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'case_not_found');
+            continue;
+          }
 
           final visitRow = await (db.select(db.visitsTable)
                 ..where((v) =>
@@ -713,14 +749,23 @@ class ConflictResolver {
                     v.tenantId.equals(tenantId) &
                     v.caseId.equals(caseId)))
               .getSingleOrNull();
-          if (visitRow == null) continue;
+          if (visitRow == null) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'visit_case_mismatch');
+            continue;
+          }
 
           final patientId = _firstNonBlank(item, ['patient_id']) ?? caseRow.patientId;
-          if (patientId != caseRow.patientId || visitRow.patientId != patientId) continue;
+          if (patientId != caseRow.patientId || visitRow.patientId != patientId) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'patient_mismatch');
+            continue;
+          }
 
           // Strictly require clinical data: medicine name, valid decimal quantity > 0, unit, route, and administered_at
           final medicineName = _firstNonBlank(item, ['medicine_name', 'product_name']);
-          if (medicineName == null) continue;
+          if (medicineName == null) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'missing_medicine_name');
+            continue;
+          }
 
           // Quantity and unit pairing: do not mix base units with display units
           final rawQty = _firstNonBlank(item, ['dose_quantity', 'dose_amount']);
@@ -728,37 +773,66 @@ class ConflictResolver {
           String? doseQty;
 
           if (rawQty != null) {
-            final parsedQty = Decimal.tryParse(rawQty);
-            if (parsedQty == null || parsedQty <= Decimal.zero) continue;
-            doseQty = parsedQty.toStringAsFixed(4);
+            final normalized = _normalizeQty(rawQty);
+            if (normalized == null) {
+              _logReject(tenantId, 'dose_administrations', doseId, 'invalid_quantity');
+              continue;
+            }
+            doseQty = normalized;
           } else {
             // Check base unit pair if display quantity was omitted
             final rawBaseQty = _firstNonBlank(item, ['dose_amount_base_units']);
             final baseUnit = _firstNonBlank(item, ['base_unit']);
             if (rawBaseQty != null && baseUnit != null) {
-              final parsedBaseQty = Decimal.tryParse(rawBaseQty);
-              if (parsedBaseQty == null || parsedBaseQty <= Decimal.zero) continue;
-              doseQty = parsedBaseQty.toStringAsFixed(4);
+              final normalized = _normalizeQty(rawBaseQty);
+              if (normalized == null) {
+                _logReject(tenantId, 'dose_administrations', doseId, 'invalid_quantity');
+                continue;
+              }
+              doseQty = normalized;
               unit = baseUnit;
+            } else if (rawBaseQty != null && baseUnit == null) {
+              _logReject(tenantId, 'dose_administrations', doseId, 'missing_unit');
+              continue;
             }
           }
 
-          if (doseQty == null || unit == null) continue;
+          if (doseQty == null || unit == null) {
+            _logReject(tenantId, 'dose_administrations', doseId, doseQty == null ? 'invalid_quantity' : 'missing_unit');
+            continue;
+          }
 
           final route = _firstNonBlank(item, ['route', 'route_administered']);
-          if (route == null) continue;
+          if (route == null) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'missing_route');
+            continue;
+          }
 
-          final administeredAt = _parseUtc(item['administered_at']) ?? _parseUtc(item['created_at']);
-          if (administeredAt == null) continue;
+          // AdministeredAt must be legally present and valid; never fallback to created_at
+          final administeredAt = _parseUtc(item['administered_at']);
+          if (administeredAt == null) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'invalid_administered_at');
+            continue;
+          }
+          if (administeredAt.isAfter(DateTime.now().toUtc().add(const Duration(minutes: 5)))) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'administered_at_in_future');
+            continue;
+          }
 
           // Legally required administering clinician: must never fabricate a clinician
           final vetId = _firstNonBlank(item, ['administered_by_user_id', 'veterinarian_id']);
-          if (vetId == null) continue;
+          if (vetId == null) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'missing_administering_clinician');
+            continue;
+          }
 
           final vetName = _firstNonBlank(item, ['veterinarian_name']) ??
               (vetId == caseRow.primaryVeterinarianId ? caseRow.primaryVeterinarianName : null) ??
               (vetId == visitRow.veterinarianId ? visitRow.veterinarianName : null);
-          if (vetName == null) continue;
+          if (vetName == null) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'missing_veterinarian_name');
+            continue;
+          }
 
           final notes = _firstNonBlank(item, ['clinical_notes', 'notes']);
 
@@ -770,10 +844,12 @@ class ConflictResolver {
           if (existing != null) {
             // Cross-tenant collision guard: NEVER overwrite a record belonging to another tenant
             if (existing.tenantId != tenantId) {
+              _logReject(tenantId, 'dose_administrations', doseId, 'cross_tenant_collision');
               continue;
             }
             // Conflict resolution: protect un-synced offline local mutations from blind server overwrites
             if (existing.syncStatus != 'synced') {
+              _logReject(tenantId, 'dose_administrations', doseId, 'local_pending_mutation');
               continue;
             }
           }
@@ -806,7 +882,20 @@ class ConflictResolver {
     });
   }
 
-  static final _tzSuffix = RegExp(r'([zZ]|[+-]\d{2}(:?\d{2})?)$');
+  static final _qtyRe = RegExp(r'^\d{1,7}(\.\d{1,4})?$');
+
+  /// Strictly validates and normalizes decimal quantities (max 4 decimal places, no exponents/signs, no rounding).
+  static String? _normalizeQty(String raw) {
+    final trimmed = raw.trim();
+    if (!_qtyRe.hasMatch(trimmed)) return null;
+    final d = Decimal.tryParse(trimmed);
+    if (d == null || d <= Decimal.zero) return null;
+    return d.toStringAsFixed(4);
+  }
+
+  static final _isoRe = RegExp(
+    r'^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?\s?([zZ]|[+-]\d{2}(?::?\d{2})?)?$',
+  );
 
   /// Extracts the first non-null and non-blank scalar string from a map for given candidate keys.
   static String? _firstNonBlank(Map<dynamic, dynamic> m, List<String> keys) {
@@ -820,16 +909,42 @@ class ConflictResolver {
     return null;
   }
 
-  /// Parses an ISO-8601, SQL datetime string, or epoch milliseconds strictly into a UTC DateTime object.
+  /// Parses an ISO-8601 or SQL datetime string strictly into a UTC DateTime object.
+  /// Rejects date-only strings, malformed offsets, and calendar rollover (e.g. Feb 30).
   static DateTime? _parseUtc(dynamic val) {
     if (val == null) return null;
-    if (val is int) return DateTime.fromMillisecondsSinceEpoch(val, isUtc: true);
-    if (val is! String && val is! num) return null;
-    final s = val.toString().trim();
+    if (val is! String) return null;
+    final s = val.trim();
     if (s.isEmpty) return null;
-    final normalized = s.replaceFirst(' ', 'T');
-    final withTz = _tzSuffix.hasMatch(normalized) ? normalized : '${normalized}Z';
-    final parsed = DateTime.tryParse(withTz);
-    return parsed?.toUtc();
+
+    final m = _isoRe.firstMatch(s);
+    if (m == null) return null;
+
+    final y = int.parse(m[1]!);
+    final mo = int.parse(m[2]!);
+    final d = int.parse(m[3]!);
+    final h = int.parse(m[4]!);
+    final mi = int.parse(m[5]!);
+    final sec = int.parse(m[6] ?? '0');
+    final us = m[7] == null ? 0 : int.parse(m[7]!.padRight(6, '0').substring(0, 6));
+
+    final wall = DateTime.utc(y, mo, d, h, mi, sec, 0, us);
+    // Reject rollover (e.g. Feb 30, hour 25)
+    if (wall.year != y || wall.month != mo || wall.day != d ||
+        wall.hour != h || wall.minute != mi || wall.second != sec) {
+      return null;
+    }
+
+    final tz = m[8];
+    if (tz == null || tz == 'Z' || tz == 'z') {
+      return wall;
+    }
+
+    final sign = tz[0] == '-' ? -1 : 1;
+    final digits = tz.substring(1).replaceAll(':', '');
+    final hours = int.parse(digits.substring(0, 2));
+    final minutes = digits.length >= 4 ? int.parse(digits.substring(2, 4)) : 0;
+    final off = Duration(hours: hours, minutes: minutes);
+    return wall.subtract(off * sign);
   }
 }

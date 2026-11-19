@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../app_database.dart';
@@ -900,7 +901,16 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
   }) {
     return transaction(() async {
       final now = DateTime.now().toUtc();
-      final savedDose = await into(doseAdministrationsTable).insertReturning(doseCompanion);
+      var effectiveCompanion = doseCompanion;
+      if (doseCompanion.doseQuantity.present) {
+        final d = Decimal.tryParse(doseCompanion.doseQuantity.value.trim());
+        if (d != null && d > Decimal.zero) {
+          effectiveCompanion = effectiveCompanion.copyWith(
+            doseQuantity: Value(d.toStringAsFixed(4)),
+          );
+        }
+      }
+      final savedDose = await into(doseAdministrationsTable).insertReturning(effectiveCompanion);
 
       // Touch visit updatedAt
       await (update(visitsTable)..where((v) => v.id.equals(savedDose.visitId))).write(
