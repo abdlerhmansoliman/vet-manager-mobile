@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ffi';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
@@ -638,12 +639,14 @@ void main() {
               'visit_id': 'visit-dose-1',
               'patient_id': 'pat-dose-1',
               'medicine_name': 'Meloxicam 1.5mg/ml',
-              'dose_amount_base_units': '0.5000',
+              'dose_quantity': '0.5000',
               'unit': 'ml',
               'route_administered': 'SQ',
               'clinical_notes': 'Injected subcutaneously between shoulder blades',
               'administered_by_user_id': 'vet-1',
-              'created_at': now.toIso8601String(),
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': '2026-11-20 10:00:00', // SQL format UTC check
+              'created_at': '2026-11-20 10:00:00',
             },
           ],
         },
@@ -660,12 +663,14 @@ void main() {
       expect(dose.unit, 'ml');
       expect(dose.route, 'SQ');
       expect(dose.veterinarianId, 'vet-1');
+      expect(dose.veterinarianName, 'Dr. John Miller');
       expect(dose.patientId, 'pat-dose-1');
       expect(dose.tenantId, tenantId);
       expect(dose.syncStatus, 'synced');
+      expect(dose.administeredAt.toUtc(), DateTime.utc(2026, 11, 20, 10, 0, 0));
     });
 
-    test('ConflictResolver rejects doses with mismatched visit-case hierarchy or missing required drug info', () async {
+    test('ConflictResolver rejects doses with mismatched hierarchy, missing required fields, or non-decimal quantities', () async {
       const tenantId = 'tenant-alpha';
       final now = DateTime.now().toUtc();
 
@@ -708,6 +713,21 @@ void main() {
             ),
           );
 
+      // Seed second case to test cross-case visit mismatch
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-val-2',
+              tenantId: tenantId,
+              caseNumber: 'CAS-VAL-002',
+              patientId: 'pat-val-1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'Second Case',
+              admittedAt: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
       await db.into(db.visitsTable).insert(
             VisitsTableCompanion.insert(
               id: 'visit-val-1',
@@ -723,47 +743,115 @@ void main() {
             ),
           );
 
-      // Attempt to ingest doses:
-      // 1. Visit belongs to a different case
-      // 2. Missing medicine name
-      // 3. Missing dose quantity
+      // Attempt to ingest invalid doses:
       await resolver.applyServerDeltas(
         tenantId: tenantId,
         deltas: {
           'dose_administrations': [
+            // 1. Visit belongs to case-val-1, but delta specifies case-val-2 (Hierarchy mismatch)
             {
-              'id': 'dose-invalid-1',
-              'case_id': 'case-other-unknown',
+              'id': 'dose-inv-1',
+              'case_id': 'case-val-2',
               'visit_id': 'visit-val-1',
               'patient_id': 'pat-val-1',
               'medicine_name': 'Amoxicillin',
-              'dose_amount_base_units': '1.0000',
+              'dose_quantity': '1.0000',
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_at': now.toIso8601String(),
             },
+            // 2. Empty medicine name (even with whitespace)
             {
-              'id': 'dose-invalid-2',
+              'id': 'dose-inv-2',
               'case_id': 'case-val-1',
               'visit_id': 'visit-val-1',
               'patient_id': 'pat-val-1',
-              'medicine_name': '', // Empty name!
-              'dose_amount_base_units': '1.0000',
+              'medicine_name': '   ',
+              'dose_quantity': '1.0000',
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_at': now.toIso8601String(),
             },
+            // 3. Non-numeric dose
             {
-              'id': 'dose-invalid-3',
+              'id': 'dose-inv-3',
               'case_id': 'case-val-1',
               'visit_id': 'visit-val-1',
               'patient_id': 'pat-val-1',
               'medicine_name': 'Amoxicillin',
-              'dose_amount_base_units': '', // Empty dose!
+              'dose_quantity': 'abc',
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_at': now.toIso8601String(),
+            },
+            // 4. Negative dose
+            {
+              'id': 'dose-inv-4',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '-2.5',
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_at': now.toIso8601String(),
+            },
+            // 5. Zero dose
+            {
+              'id': 'dose-inv-5',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '0.0000',
+              'unit': 'tablets',
+              'route': 'PO',
+              'administered_at': now.toIso8601String(),
+            },
+            // 6. Missing unit
+            {
+              'id': 'dose-inv-6',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '1.0000',
+              'unit': '   ',
+              'route': 'PO',
+              'administered_at': now.toIso8601String(),
+            },
+            // 7. Missing route
+            {
+              'id': 'dose-inv-7',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '1.0000',
+              'unit': 'tablets',
+              'route': '',
+              'administered_at': now.toIso8601String(),
+            },
+            // 8. Missing administered_at and created_at
+            {
+              'id': 'dose-inv-8',
+              'case_id': 'case-val-1',
+              'visit_id': 'visit-val-1',
+              'patient_id': 'pat-val-1',
+              'medicine_name': 'Amoxicillin',
+              'dose_quantity': '1.0000',
+              'unit': 'tablets',
+              'route': 'PO',
             },
           ],
         },
       );
 
-      final invalidDoses = await (db.select(db.doseAdministrationsTable)
-            ..where((d) => d.id.isIn(['dose-invalid-1', 'dose-invalid-2', 'dose-invalid-3'])))
+      final rejectedDoses = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.like('dose-inv-%')))
           .get();
 
-      expect(invalidDoses, isEmpty);
+      expect(rejectedDoses, isEmpty);
     });
 
     test('ConflictResolver preserves un-synced offline dose from being overwritten by server delta', () async {
@@ -855,9 +943,10 @@ void main() {
               'visit_id': 'visit-offline-1',
               'patient_id': 'pat-offline-1',
               'medicine_name': 'Server Tramadol Overwrite Attempt',
-              'dose_amount_base_units': '10.0000',
+              'dose_quantity': '10.0000',
               'unit': 'tablets',
-              'route_administered': 'PO',
+              'route': 'PO',
+              'administered_at': now.toIso8601String(),
               'created_at': now.toIso8601String(),
             },
           ],
@@ -872,6 +961,212 @@ void main() {
       expect(dose.medicineName, 'Tramadol 50mg');
       expect(dose.doseQuantity, '2.0000');
       expect(dose.syncStatus, 'pending');
+    });
+
+    test('ConflictResolver enforces multi-tenant isolation and prevents cross-tenant overwrites', () async {
+      final now = DateTime.now().toUtc();
+
+      // Seed tenant-beta dose directly
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-beta-1',
+              tenantId: 'tenant-beta',
+              name: 'Beta Owner',
+              phonePrimary: '555-0000',
+              clientType: const Value('individual'),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-beta-1',
+              tenantId: 'tenant-beta',
+              clientId: 'c-beta-1',
+              nameOrTag: 'Beta Pet',
+              species: 'Equine',
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-beta-1',
+              tenantId: 'tenant-beta',
+              caseNumber: 'CAS-BETA-001',
+              patientId: 'pat-beta-1',
+              primaryVeterinarianId: 'vet-beta',
+              chiefComplaint: 'Equine Exam',
+              admittedAt: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-beta-1',
+              tenantId: 'tenant-beta',
+              caseId: 'case-beta-1',
+              patientId: 'pat-beta-1',
+              veterinarianId: 'vet-beta',
+              veterinarianName: 'Dr. Beta',
+              title: 'Beta Visit',
+              visitDate: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.doseAdministrationsTable).insert(
+            DoseAdministrationsTableCompanion.insert(
+              id: 'dose-cross-tenant-1',
+              tenantId: 'tenant-beta',
+              visitId: 'visit-beta-1',
+              caseId: 'case-beta-1',
+              patientId: 'pat-beta-1',
+              medicineName: 'Original Beta Drug',
+              doseQuantity: '5.0000',
+              unit: 'ml',
+              route: 'IV',
+              veterinarianId: 'vet-beta',
+              veterinarianName: 'Dr. Beta',
+              administeredAt: now,
+              createdAt: now,
+              syncStatus: const Value('synced'),
+            ),
+          );
+
+      // Now attempt delta under tenant-alpha trying to update dose-cross-tenant-1
+      await resolver.applyServerDeltas(
+        tenantId: 'tenant-alpha',
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-cross-tenant-1',
+              'case_id': 'case-dose-1',
+              'visit_id': 'visit-dose-1',
+              'patient_id': 'pat-dose-1',
+              'medicine_name': 'Hacked Tenant Drug',
+              'dose_quantity': '100.0000',
+              'unit': 'ml',
+              'route': 'IV',
+              'administered_at': now.toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final betaDose = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.equals('dose-cross-tenant-1')))
+          .getSingle();
+
+      expect(betaDose.tenantId, 'tenant-beta');
+      expect(betaDose.medicineName, 'Original Beta Drug');
+      expect(betaDose.doseQuantity, '5.0000');
+    });
+
+    test('ClinicalCaseDao.recordDoseAdministration creates valid outbound sync mutation without dose_amount_base_units', () async {
+      const tenantId = 'tenant-dao-test';
+      final now = DateTime.now().toUtc();
+
+      // Seed parent records
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-dao-1',
+              tenantId: tenantId,
+              name: 'Dao Owner',
+              phonePrimary: '555-7777',
+              clientType: const Value('individual'),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-dao-1',
+              tenantId: tenantId,
+              clientId: 'c-dao-1',
+              nameOrTag: 'Dao Pet',
+              species: 'Canine',
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-dao-1',
+              tenantId: tenantId,
+              caseNumber: 'CAS-DAO-001',
+              patientId: 'pat-dao-1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'DAO Test Exam',
+              admittedAt: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-dao-1',
+              tenantId: tenantId,
+              caseId: 'case-dao-1',
+              patientId: 'pat-dao-1',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'DAO Visit',
+              visitDate: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      final dose = await db.clinicalCaseDao.recordDoseAdministration(
+        tenantId: tenantId,
+        doseCompanion: DoseAdministrationsTableCompanion.insert(
+          id: 'dose-outbound-1',
+          tenantId: tenantId,
+          visitId: 'visit-dao-1',
+          caseId: 'case-dao-1',
+          patientId: 'pat-dao-1',
+          medicineName: 'Cephalexin 500mg',
+          doseQuantity: '1.5000',
+          unit: 'tablets',
+          route: 'PO',
+          veterinarianId: 'vet-1',
+          veterinarianName: 'Dr. John Miller',
+          administeredAt: now,
+          createdAt: now,
+          syncStatus: const Value('pending_create'),
+        ),
+      );
+
+      expect(dose.id, 'dose-outbound-1');
+
+      // Check sync queue payload
+      final queuedItems = await (db.select(db.syncQueueTable)
+            ..where((q) => q.entityId.equals('dose-outbound-1')))
+          .get();
+
+      expect(queuedItems.length, 1);
+      final item = queuedItems.first;
+      expect(item.entityType, 'dose_administration');
+      expect(item.action, 'create');
+
+      final payload = jsonDecode(item.payload) as Map<String, dynamic>;
+      expect(payload['dose_quantity'], '1.5000');
+      expect(payload['dose_amount'], '1.5000');
+      expect(payload['unit'], 'tablets');
+      expect(payload['route'], 'PO');
+      expect(payload['route_administered'], 'PO');
+      expect(payload['administered_by_user_id'], 'vet-1');
+      // Crucial: Must NEVER contain dose_amount_base_units unless converted
+      expect(payload.containsKey('dose_amount_base_units'), isFalse);
     });
   });
 }

@@ -696,10 +696,10 @@ class ConflictResolver {
           if (rawItem is! Map) continue;
           final item = Map<String, dynamic>.from(rawItem);
 
-          final doseId = item['id']?.toString() ?? '';
-          final caseId = item['case_id']?.toString() ?? '';
-          final visitId = item['visit_id']?.toString() ?? '';
-          if (doseId.isEmpty || caseId.isEmpty || visitId.isEmpty) continue;
+          final doseId = _firstNonBlank(item, ['id']);
+          final caseId = _firstNonBlank(item, ['case_id']);
+          final visitId = _firstNonBlank(item, ['visit_id']);
+          if (doseId == null || caseId == null || visitId == null) continue;
 
           // Relational consistency: verify case and visit exist and are properly scoped to this tenant and hierarchy
           final caseRow = await (db.select(db.clinicalCasesTable)
@@ -715,47 +715,65 @@ class ConflictResolver {
               .getSingleOrNull();
           if (visitRow == null) continue;
 
-          final patientId = item['patient_id']?.toString() ?? caseRow.patientId;
-          if (patientId != caseRow.patientId) continue;
+          final patientId = _firstNonBlank(item, ['patient_id']) ?? caseRow.patientId;
+          if (patientId != caseRow.patientId || visitRow.patientId != patientId) continue;
 
-          // Prevent fabricating missing clinical data: medicine name and dose amount are strictly required
-          final medicineName = item['medicine_name']?.toString() ?? item['product_name']?.toString();
-          final doseQty = (item['dose_quantity'] ?? item['dose_amount_base_units'] ?? item['dose_amount'])?.toString();
-          if (medicineName == null || medicineName.trim().isEmpty || doseQty == null || doseQty.trim().isEmpty) {
-            continue;
+          // Strictly require clinical data: medicine name, valid decimal quantity > 0, unit, route, and administered_at
+          final medicineName = _firstNonBlank(item, ['medicine_name', 'product_name']);
+          if (medicineName == null) continue;
+
+          // Quantity and unit pairing: do not mix base units with display units
+          final rawQty = _firstNonBlank(item, ['dose_quantity', 'dose_amount']);
+          String? unit = _firstNonBlank(item, ['unit']);
+          String? doseQty;
+
+          if (rawQty != null) {
+            final parsedQty = Decimal.tryParse(rawQty);
+            if (parsedQty == null || parsedQty <= Decimal.zero) continue;
+            doseQty = rawQty;
+          } else {
+            // Check base unit pair if display quantity was omitted
+            final rawBaseQty = _firstNonBlank(item, ['dose_amount_base_units']);
+            final baseUnit = _firstNonBlank(item, ['base_unit']);
+            if (rawBaseQty != null && baseUnit != null) {
+              final parsedBaseQty = Decimal.tryParse(rawBaseQty);
+              if (parsedBaseQty == null || parsedBaseQty <= Decimal.zero) continue;
+              doseQty = rawBaseQty;
+              unit = baseUnit;
+            }
           }
 
-          // Conflict resolution: protect un-synced offline local mutations from blind server overwrites
+          if (doseQty == null || unit == null) continue;
+
+          final route = _firstNonBlank(item, ['route', 'route_administered']);
+          if (route == null) continue;
+
+          final administeredAt = _parseUtc(item['administered_at']) ?? _parseUtc(item['created_at']);
+          if (administeredAt == null) continue;
+
+          final vetId = _firstNonBlank(item, ['administered_by_user_id', 'veterinarian_id']) ?? caseRow.primaryVeterinarianId;
+          final vetName = _firstNonBlank(item, ['veterinarian_name']) ?? caseRow.primaryVeterinarianName ?? 'Attending Clinician';
+          final notes = _firstNonBlank(item, ['clinical_notes', 'notes']);
+
+          // Multi-tenant isolation & offline local mutation protection:
           final existing = await (db.select(db.doseAdministrationsTable)
                 ..where((d) => d.id.equals(doseId)))
               .getSingleOrNull();
-          if (existing != null && existing.syncStatus != 'synced') {
-            continue;
-          }
 
-          final unit = (item['unit'] ?? item['base_unit'])?.toString() ?? 'ml';
-          final route = (item['route'] ?? item['route_administered'])?.toString() ?? 'PO';
-          final notes = (item['clinical_notes'] ?? item['notes'])?.toString();
-          final vetId = (item['veterinarian_id'] ?? item['administered_by_user_id'])?.toString() ?? caseRow.primaryVeterinarianId;
-          final vetName = item['veterinarian_name']?.toString() ?? caseRow.primaryVeterinarianName ?? 'Attending Clinician';
-
-          DateTime administeredAt = now;
-          final rawAdministeredAt = (item['administered_at'] ?? item['created_at'])?.toString();
-          if (rawAdministeredAt != null && rawAdministeredAt.isNotEmpty) {
-            final parsed = DateTime.tryParse(rawAdministeredAt);
-            if (parsed != null) {
-              administeredAt = parsed.toUtc();
+          if (existing != null) {
+            // Cross-tenant collision guard: NEVER overwrite a record belonging to another tenant
+            if (existing.tenantId != tenantId) {
+              continue;
+            }
+            // Conflict resolution: protect un-synced offline local mutations from blind server overwrites
+            if (existing.syncStatus != 'synced') {
+              continue;
             }
           }
 
-          DateTime createdAt = now;
-          final rawCreatedAt = item['created_at']?.toString();
-          if (rawCreatedAt != null && rawCreatedAt.isNotEmpty) {
-            final parsed = DateTime.tryParse(rawCreatedAt);
-            if (parsed != null) {
-              createdAt = parsed.toUtc();
-            }
-          }
+          final createdAt = (existing != null)
+              ? existing.createdAt
+              : (_parseUtc(item['created_at']) ?? administeredAt);
 
           await db.into(db.doseAdministrationsTable).insertOnConflictUpdate(
             DoseAdministrationsTableCompanion(
@@ -779,5 +797,28 @@ class ConflictResolver {
         }
       }
     });
+  }
+
+  /// Extracts the first non-null and non-blank string from a map for given candidate keys.
+  static String? _firstNonBlank(Map<dynamic, dynamic> m, List<String> keys) {
+    for (final k in keys) {
+      final val = m[k];
+      if (val != null) {
+        final s = val.toString().trim();
+        if (s.isNotEmpty) return s;
+      }
+    }
+    return null;
+  }
+
+  /// Parses an ISO-8601 or SQL datetime string strictly into a UTC DateTime object.
+  static DateTime? _parseUtc(dynamic val) {
+    if (val == null) return null;
+    final s = val.toString().trim();
+    if (s.isEmpty) return null;
+    final hasTz = RegExp(r'(Z|[+-]\d{2}:?\d{2})$').hasMatch(s);
+    final formatted = hasTz ? s : '${s.replaceFirst(' ', 'T')}Z';
+    final parsed = DateTime.tryParse(formatted);
+    return parsed?.toUtc();
   }
 }

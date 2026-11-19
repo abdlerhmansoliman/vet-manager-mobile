@@ -917,7 +917,6 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           'medicine_name': savedDose.medicineName,
           'dose_quantity': savedDose.doseQuantity,
           'dose_amount': savedDose.doseQuantity,
-          'dose_amount_base_units': savedDose.doseQuantity,
           'unit': savedDose.unit,
           'route': savedDose.route,
           'route_administered': savedDose.route,
