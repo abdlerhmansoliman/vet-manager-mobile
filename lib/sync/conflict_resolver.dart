@@ -730,7 +730,7 @@ class ConflictResolver {
           if (rawQty != null) {
             final parsedQty = Decimal.tryParse(rawQty);
             if (parsedQty == null || parsedQty <= Decimal.zero) continue;
-            doseQty = rawQty;
+            doseQty = parsedQty.toStringAsFixed(4);
           } else {
             // Check base unit pair if display quantity was omitted
             final rawBaseQty = _firstNonBlank(item, ['dose_amount_base_units']);
@@ -738,7 +738,7 @@ class ConflictResolver {
             if (rawBaseQty != null && baseUnit != null) {
               final parsedBaseQty = Decimal.tryParse(rawBaseQty);
               if (parsedBaseQty == null || parsedBaseQty <= Decimal.zero) continue;
-              doseQty = rawBaseQty;
+              doseQty = parsedBaseQty.toStringAsFixed(4);
               unit = baseUnit;
             }
           }
@@ -751,8 +751,15 @@ class ConflictResolver {
           final administeredAt = _parseUtc(item['administered_at']) ?? _parseUtc(item['created_at']);
           if (administeredAt == null) continue;
 
-          final vetId = _firstNonBlank(item, ['administered_by_user_id', 'veterinarian_id']) ?? caseRow.primaryVeterinarianId;
-          final vetName = _firstNonBlank(item, ['veterinarian_name']) ?? caseRow.primaryVeterinarianName ?? 'Attending Clinician';
+          // Legally required administering clinician: must never fabricate a clinician
+          final vetId = _firstNonBlank(item, ['administered_by_user_id', 'veterinarian_id']);
+          if (vetId == null) continue;
+
+          final vetName = _firstNonBlank(item, ['veterinarian_name']) ??
+              (vetId == caseRow.primaryVeterinarianId ? caseRow.primaryVeterinarianName : null) ??
+              (vetId == visitRow.veterinarianId ? visitRow.veterinarianName : null);
+          if (vetName == null) continue;
+
           final notes = _firstNonBlank(item, ['clinical_notes', 'notes']);
 
           // Multi-tenant isolation & offline local mutation protection:
@@ -799,11 +806,13 @@ class ConflictResolver {
     });
   }
 
-  /// Extracts the first non-null and non-blank string from a map for given candidate keys.
+  static final _tzSuffix = RegExp(r'([zZ]|[+-]\d{2}(:?\d{2})?)$');
+
+  /// Extracts the first non-null and non-blank scalar string from a map for given candidate keys.
   static String? _firstNonBlank(Map<dynamic, dynamic> m, List<String> keys) {
     for (final k in keys) {
       final val = m[k];
-      if (val != null) {
+      if (val is String || val is num) {
         final s = val.toString().trim();
         if (s.isNotEmpty) return s;
       }
@@ -811,14 +820,16 @@ class ConflictResolver {
     return null;
   }
 
-  /// Parses an ISO-8601 or SQL datetime string strictly into a UTC DateTime object.
+  /// Parses an ISO-8601, SQL datetime string, or epoch milliseconds strictly into a UTC DateTime object.
   static DateTime? _parseUtc(dynamic val) {
     if (val == null) return null;
+    if (val is int) return DateTime.fromMillisecondsSinceEpoch(val, isUtc: true);
+    if (val is! String && val is! num) return null;
     final s = val.toString().trim();
     if (s.isEmpty) return null;
-    final hasTz = RegExp(r'(Z|[+-]\d{2}:?\d{2})$').hasMatch(s);
-    final formatted = hasTz ? s : '${s.replaceFirst(' ', 'T')}Z';
-    final parsed = DateTime.tryParse(formatted);
+    final normalized = s.replaceFirst(' ', 'T');
+    final withTz = _tzSuffix.hasMatch(normalized) ? normalized : '${normalized}Z';
+    final parsed = DateTime.tryParse(withTz);
     return parsed?.toUtc();
   }
 }
