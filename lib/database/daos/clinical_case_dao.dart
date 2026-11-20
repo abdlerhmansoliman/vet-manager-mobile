@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+import '../../sync/conflict_resolver.dart';
 import '../app_database.dart';
 import '../tables/clients_table.dart';
 import '../tables/patients_table.dart';
@@ -901,15 +901,20 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
   }) {
     return transaction(() async {
       final now = DateTime.now().toUtc();
-      var effectiveCompanion = doseCompanion;
-      if (doseCompanion.doseQuantity.present) {
-        final d = Decimal.tryParse(doseCompanion.doseQuantity.value.trim());
-        if (d != null && d > Decimal.zero) {
-          effectiveCompanion = effectiveCompanion.copyWith(
-            doseQuantity: Value(d.toStringAsFixed(4)),
-          );
-        }
+      if (!doseCompanion.doseQuantity.present) {
+        throw ArgumentError('doseQuantity is required');
       }
+      final normalized = ConflictResolver.normalizeDoseQty(doseCompanion.doseQuantity.value);
+      if (normalized == null) {
+        throw ArgumentError.value(
+          doseCompanion.doseQuantity.value,
+          'doseQuantity',
+          'must be a positive decimal with at most 4 decimal places',
+        );
+      }
+      final effectiveCompanion = doseCompanion.copyWith(
+        doseQuantity: Value(normalized),
+      );
       final savedDose = await into(doseAdministrationsTable).insertReturning(effectiveCompanion);
 
       // Touch visit updatedAt

@@ -1006,6 +1006,13 @@ void main() {
       expect(reasons['dose-inv-14'], 'invalid_administered_at');
       expect(reasons['dose-inv-15'], 'invalid_administered_at');
       expect(reasons['dose-inv-16'], 'administered_at_in_future');
+
+      // Verify raw payload snapshot is captured in rejections
+      final inv1 = resolver.recentRejections.firstWhere((r) => r.entityId == 'dose-inv-1');
+      expect(inv1.payload, isNotNull);
+      final inv1Payload = jsonDecode(inv1.payload!) as Map<String, dynamic>;
+      expect(inv1Payload['id'], 'dose-inv-1');
+      expect(inv1Payload['medicine_name'], 'Amoxicillin');
     });
 
     test('ConflictResolver preserves un-synced offline dose from being overwritten by server delta', () async {
@@ -1583,6 +1590,182 @@ void main() {
       expect(payload['administered_by_user_id'], 'vet-1');
       // Crucial: Must NEVER contain dose_amount_base_units unless converted
       expect(payload.containsKey('dose_amount_base_units'), isFalse);
+    });
+
+    test('ClinicalCaseDao.recordDoseAdministration fails closed and throws ArgumentError on invalid dose quantities', () async {
+      const tenantId = 'tenant-alpha';
+      final now = DateTime.now().toUtc();
+
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-dao-fail-1',
+              tenantId: tenantId,
+              name: 'Owner',
+              phonePrimary: '555-4321',
+              clientType: const Value('individual'),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-dao-fail-1',
+              tenantId: tenantId,
+              clientId: 'c-dao-fail-1',
+              nameOrTag: 'Max',
+              species: 'Canine',
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-dao-fail-1',
+              tenantId: tenantId,
+              caseNumber: 'CAS-DAO-002',
+              patientId: 'pat-dao-fail-1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'Checkup',
+              admittedAt: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-dao-fail-1',
+              tenantId: tenantId,
+              caseId: 'case-dao-fail-1',
+              patientId: 'pat-dao-fail-1',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'DAO Fail Visit',
+              visitDate: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      DoseAdministrationsTableCompanion makeCompanion(String id, String? qty) {
+        return DoseAdministrationsTableCompanion.insert(
+          id: id,
+          tenantId: tenantId,
+          visitId: 'visit-dao-fail-1',
+          caseId: 'case-dao-fail-1',
+          patientId: 'pat-dao-fail-1',
+          medicineName: 'Cephalexin 500mg',
+          doseQuantity: qty ?? '',
+          unit: 'tablets',
+          route: 'PO',
+          veterinarianId: 'vet-1',
+          veterinarianName: 'Dr. John Miller',
+          administeredAt: now,
+          createdAt: now,
+          syncStatus: const Value('pending_create'),
+        );
+      }
+
+      // 1. More than 4 decimals
+      expect(
+        () => db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: tenantId,
+          doseCompanion: makeCompanion('fail-1', '0.00004'),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // 2. Scientific notation
+      expect(
+        () => db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: tenantId,
+          doseCompanion: makeCompanion('fail-2', '1e3'),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // 3. Negative quantity
+      expect(
+        () => db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: tenantId,
+          doseCompanion: makeCompanion('fail-3', '-1'),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // 4. Non-numeric
+      expect(
+        () => db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: tenantId,
+          doseCompanion: makeCompanion('fail-4', 'abc'),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // Verify fail-closed atomicity: neither dose administrations nor sync queue have any rows for failed IDs
+      final savedDoses = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.like('fail-%')))
+          .get();
+      expect(savedDoses, isEmpty);
+
+      final queued = await (db.select(db.syncQueueTable)
+            ..where((q) => q.entityId.like('fail-%')))
+          .get();
+      expect(queued, isEmpty);
+    });
+
+    test('ConflictResolver.parseUtc handles subsecond precision up to 9 digits and strictly validates timezone offsets', () {
+      // 9 fraction digits (subsecond precision to microseconds)
+      final dt9 = ConflictResolver.parseUtc('2026-11-19T10:00:00.123456789Z');
+      expect(dt9, isNotNull);
+      expect(dt9!.toIso8601String(), '2026-11-19T10:00:00.123456Z');
+
+      // 3 fraction digits (milliseconds)
+      final dt3 = ConflictResolver.parseUtc('2026-11-19T10:00:00.123Z');
+      expect(dt3, isNotNull);
+      expect(dt3!.millisecond, 123);
+
+      // Timezone offsets at boundary (+14:00 is max allowed by ISO 8601)
+      final maxOffset = ConflictResolver.parseUtc('2026-11-19T14:00:00+14:00');
+      expect(maxOffset, isNotNull);
+      expect(maxOffset!.toIso8601String(), '2026-11-19T00:00:00.000Z');
+
+      // Invalid timezone offsets (> 14h or invalid minutes)
+      expect(ConflictResolver.parseUtc('2026-11-19T10:00:00+14:01'), isNull);
+      expect(ConflictResolver.parseUtc('2026-11-19T10:00:00+15:00'), isNull);
+      expect(ConflictResolver.parseUtc('2026-11-19T10:00:00-15:00'), isNull);
+      expect(ConflictResolver.parseUtc('2026-11-19T10:00:00+05:60'), isNull);
+
+      // Calendar rollover
+      expect(ConflictResolver.parseUtc('2026-02-29T10:00:00Z'), isNull); // 2026 not leap year
+      expect(ConflictResolver.parseUtc('2026-04-31T10:00:00Z'), isNull); // April has 30 days
+      expect(ConflictResolver.parseUtc('2026-11-19 25:00:00'), isNull);  // Hour 25
+    });
+
+    test('ConflictResolver caps recentRejections at 500 items and logs malformed non-map items', () async {
+      const tenantId = 'tenant-alpha';
+
+      // Non-map item in list logs 'malformed_item'
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': ['not_a_map', 12345],
+        },
+      );
+
+      final malformed = resolver.recentRejections.where((r) => r.reason == 'malformed_item').toList();
+      expect(malformed.length, 2);
+
+      // Ingest deltas to exceed 500 rejections and verify cap
+      final overflow = List.generate(510, (i) => 'not_a_map');
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {'dose_administrations': overflow},
+      );
+
+      expect(resolver.recentRejections.length, 500);
     });
   });
 }

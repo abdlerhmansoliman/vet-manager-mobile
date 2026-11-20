@@ -71,6 +71,25 @@ class PushAckResult {
   }
 }
 
+/// Record of a rejected or quarantined sync delta with optional raw payload snapshot.
+class SyncRejection {
+  final String entityType;
+  final String? entityId;
+  final String reason;
+  final String tenantId;
+  final DateTime timestamp;
+  final String? payload;
+
+  const SyncRejection({
+    required this.entityType,
+    required this.entityId,
+    required this.reason,
+    required this.tenantId,
+    required this.timestamp,
+    this.payload,
+  });
+}
+
 /// Force-Reconcile & Immutable Append-Only Conflict Resolver.
 ///
 /// Ambulatory veterinarians work in rural environments where offline collisions occur.
@@ -80,44 +99,35 @@ class PushAckResult {
 /// 2. Automatic FEFO Spillover: Reattributes depleted vial deductions to next available container.
 /// 3. Discrepancy Flagging: Logs stock discrepancy alerts while preserving full ledger audit trails.
 /// 4. Append-Only SOAP Notes: Medical progress notes and addenda are strictly additive.
-/// Record of a rejected or quarantined sync delta.
-class SyncRejection {
-  final String entityType;
-  final String? entityId;
-  final String reason;
-  final String tenantId;
-  final DateTime timestamp;
-
-  const SyncRejection({
-    required this.entityType,
-    required this.entityId,
-    required this.reason,
-    required this.tenantId,
-    required this.timestamp,
-  });
-}
-
 class ConflictResolver {
   final AppDatabase db;
+  final DateTime Function() _clock;
 
-  /// In-memory audit trail of rejected or quarantined sync mutations.
+  /// In-memory audit trail of rejected or quarantined sync mutations (capped to 500 to prevent leaks).
   final List<SyncRejection> recentRejections = [];
 
-  ConflictResolver({required this.db});
+  ConflictResolver({
+    required this.db,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? (() => DateTime.now().toUtc());
 
-  void _logReject(String tenantId, String entityType, String? id, String reason) {
+  void _logReject(String tenantId, String entityType, String? id, String reason, [Map<String, dynamic>? payload]) {
+    if (recentRejections.length >= 500) {
+      recentRejections.removeAt(0);
+    }
     recentRejections.add(SyncRejection(
       entityType: entityType,
       entityId: id,
       reason: reason,
       tenantId: tenantId,
-      timestamp: DateTime.now().toUtc(),
+      timestamp: _clock(),
+      payload: payload != null ? jsonEncode(payload) : null,
     ));
   }
 
   /// Processes server acknowledgment for an outbound mutation.
   Future<void> resolvePushAck(PushAckResult ack) async {
-    final now = DateTime.now().toUtc();
+    final now = _clock();
 
     switch (ack.status) {
       case PushAckStatus.applied:
@@ -243,7 +253,7 @@ class ConflictResolver {
     required String tenantId,
     required Map<String, dynamic> deltas,
   }) async {
-    final now = DateTime.now().toUtc();
+    final now = _clock();
 
     await db.transaction(() async {
       // 1. Clients
@@ -723,14 +733,17 @@ class ConflictResolver {
       // 9. Dose Administrations
       if (deltas['dose_administrations'] is List) {
         for (final rawItem in deltas['dose_administrations'] as List) {
-          if (rawItem is! Map) continue;
+          if (rawItem is! Map) {
+            _logReject(tenantId, 'dose_administrations', null, 'malformed_item');
+            continue;
+          }
           final item = Map<String, dynamic>.from(rawItem);
 
           final doseId = _firstNonBlank(item, ['id']);
           final caseId = _firstNonBlank(item, ['case_id']);
           final visitId = _firstNonBlank(item, ['visit_id']);
           if (doseId == null || caseId == null || visitId == null) {
-            _logReject(tenantId, 'dose_administrations', doseId, 'missing_identifiers');
+            _logReject(tenantId, 'dose_administrations', doseId, 'missing_identifiers', item);
             continue;
           }
 
@@ -739,7 +752,7 @@ class ConflictResolver {
                 ..where((c) => c.id.equals(caseId) & c.tenantId.equals(tenantId)))
               .getSingleOrNull();
           if (caseRow == null) {
-            _logReject(tenantId, 'dose_administrations', doseId, 'case_not_found');
+            _logReject(tenantId, 'dose_administrations', doseId, 'case_not_found', item);
             continue;
           }
 
@@ -750,20 +763,20 @@ class ConflictResolver {
                     v.caseId.equals(caseId)))
               .getSingleOrNull();
           if (visitRow == null) {
-            _logReject(tenantId, 'dose_administrations', doseId, 'visit_case_mismatch');
+            _logReject(tenantId, 'dose_administrations', doseId, 'visit_case_mismatch', item);
             continue;
           }
 
           final patientId = _firstNonBlank(item, ['patient_id']) ?? caseRow.patientId;
           if (patientId != caseRow.patientId || visitRow.patientId != patientId) {
-            _logReject(tenantId, 'dose_administrations', doseId, 'patient_mismatch');
+            _logReject(tenantId, 'dose_administrations', doseId, 'patient_mismatch', item);
             continue;
           }
 
           // Strictly require clinical data: medicine name, valid decimal quantity > 0, unit, route, and administered_at
           final medicineName = _firstNonBlank(item, ['medicine_name', 'product_name']);
           if (medicineName == null) {
-            _logReject(tenantId, 'dose_administrations', doseId, 'missing_medicine_name');
+            _logReject(tenantId, 'dose_administrations', doseId, 'missing_medicine_name', item);
             continue;
           }
 
@@ -773,9 +786,9 @@ class ConflictResolver {
           String? doseQty;
 
           if (rawQty != null) {
-            final normalized = _normalizeQty(rawQty);
+            final normalized = normalizeDoseQty(rawQty);
             if (normalized == null) {
-              _logReject(tenantId, 'dose_administrations', doseId, 'invalid_quantity');
+              _logReject(tenantId, 'dose_administrations', doseId, 'invalid_quantity', item);
               continue;
             }
             doseQty = normalized;
@@ -784,45 +797,45 @@ class ConflictResolver {
             final rawBaseQty = _firstNonBlank(item, ['dose_amount_base_units']);
             final baseUnit = _firstNonBlank(item, ['base_unit']);
             if (rawBaseQty != null && baseUnit != null) {
-              final normalized = _normalizeQty(rawBaseQty);
+              final normalized = normalizeDoseQty(rawBaseQty);
               if (normalized == null) {
-                _logReject(tenantId, 'dose_administrations', doseId, 'invalid_quantity');
+                _logReject(tenantId, 'dose_administrations', doseId, 'invalid_quantity', item);
                 continue;
               }
               doseQty = normalized;
               unit = baseUnit;
             } else if (rawBaseQty != null && baseUnit == null) {
-              _logReject(tenantId, 'dose_administrations', doseId, 'missing_unit');
+              _logReject(tenantId, 'dose_administrations', doseId, 'missing_unit', item);
               continue;
             }
           }
 
           if (doseQty == null || unit == null) {
-            _logReject(tenantId, 'dose_administrations', doseId, doseQty == null ? 'invalid_quantity' : 'missing_unit');
+            _logReject(tenantId, 'dose_administrations', doseId, doseQty == null ? 'invalid_quantity' : 'missing_unit', item);
             continue;
           }
 
           final route = _firstNonBlank(item, ['route', 'route_administered']);
           if (route == null) {
-            _logReject(tenantId, 'dose_administrations', doseId, 'missing_route');
+            _logReject(tenantId, 'dose_administrations', doseId, 'missing_route', item);
             continue;
           }
 
           // AdministeredAt must be legally present and valid; never fallback to created_at
           final administeredAt = _parseUtc(item['administered_at']);
           if (administeredAt == null) {
-            _logReject(tenantId, 'dose_administrations', doseId, 'invalid_administered_at');
+            _logReject(tenantId, 'dose_administrations', doseId, 'invalid_administered_at', item);
             continue;
           }
-          if (administeredAt.isAfter(DateTime.now().toUtc().add(const Duration(minutes: 5)))) {
-            _logReject(tenantId, 'dose_administrations', doseId, 'administered_at_in_future');
+          if (administeredAt.isAfter(_clock().add(const Duration(minutes: 5)))) {
+            _logReject(tenantId, 'dose_administrations', doseId, 'administered_at_in_future', item);
             continue;
           }
 
           // Legally required administering clinician: must never fabricate a clinician
           final vetId = _firstNonBlank(item, ['administered_by_user_id', 'veterinarian_id']);
           if (vetId == null) {
-            _logReject(tenantId, 'dose_administrations', doseId, 'missing_administering_clinician');
+            _logReject(tenantId, 'dose_administrations', doseId, 'missing_administering_clinician', item);
             continue;
           }
 
@@ -830,7 +843,7 @@ class ConflictResolver {
               (vetId == caseRow.primaryVeterinarianId ? caseRow.primaryVeterinarianName : null) ??
               (vetId == visitRow.veterinarianId ? visitRow.veterinarianName : null);
           if (vetName == null) {
-            _logReject(tenantId, 'dose_administrations', doseId, 'missing_veterinarian_name');
+            _logReject(tenantId, 'dose_administrations', doseId, 'missing_veterinarian_name', item);
             continue;
           }
 
@@ -844,12 +857,12 @@ class ConflictResolver {
           if (existing != null) {
             // Cross-tenant collision guard: NEVER overwrite a record belonging to another tenant
             if (existing.tenantId != tenantId) {
-              _logReject(tenantId, 'dose_administrations', doseId, 'cross_tenant_collision');
+              _logReject(tenantId, 'dose_administrations', doseId, 'cross_tenant_collision', item);
               continue;
             }
             // Conflict resolution: protect un-synced offline local mutations from blind server overwrites
             if (existing.syncStatus != 'synced') {
-              _logReject(tenantId, 'dose_administrations', doseId, 'local_pending_mutation');
+              _logReject(tenantId, 'dose_administrations', doseId, 'local_pending_mutation', item);
               continue;
             }
           }
@@ -885,7 +898,7 @@ class ConflictResolver {
   static final _qtyRe = RegExp(r'^\d{1,7}(\.\d{1,4})?$');
 
   /// Strictly validates and normalizes decimal quantities (max 4 decimal places, no exponents/signs, no rounding).
-  static String? _normalizeQty(String raw) {
+  static String? normalizeDoseQty(String raw) {
     final trimmed = raw.trim();
     if (!_qtyRe.hasMatch(trimmed)) return null;
     final d = Decimal.tryParse(trimmed);
@@ -894,7 +907,7 @@ class ConflictResolver {
   }
 
   static final _isoRe = RegExp(
-    r'^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?\s?([zZ]|[+-]\d{2}(?::?\d{2})?)?$',
+    r'^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?\s?([zZ]|[+-]\d{2}(?::?\d{2})?)?$',
   );
 
   /// Extracts the first non-null and non-blank scalar string from a map for given candidate keys.
@@ -910,7 +923,9 @@ class ConflictResolver {
   }
 
   /// Parses an ISO-8601 or SQL datetime string strictly into a UTC DateTime object.
-  /// Rejects date-only strings, malformed offsets, and calendar rollover (e.g. Feb 30).
+  /// Rejects date-only strings, out-of-range timezone offsets, and calendar rollover (e.g. Feb 30).
+  static DateTime? parseUtc(dynamic val) => _parseUtc(val);
+
   static DateTime? _parseUtc(dynamic val) {
     if (val == null) return null;
     if (val is! String) return null;
@@ -944,6 +959,9 @@ class ConflictResolver {
     final digits = tz.substring(1).replaceAll(':', '');
     final hours = int.parse(digits.substring(0, 2));
     final minutes = digits.length >= 4 ? int.parse(digits.substring(2, 4)) : 0;
+    if (hours > 14 || (hours == 14 && minutes > 0) || minutes > 59) {
+      return null;
+    }
     final off = Duration(hours: hours, minutes: minutes);
     return wall.subtract(off * sign);
   }
