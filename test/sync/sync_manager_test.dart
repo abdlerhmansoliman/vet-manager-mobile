@@ -36,9 +36,11 @@ void main() {
     open.overrideFor(OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
   });
 
+  final fixedNow = DateTime.utc(2026, 11, 20, 12, 0, 0);
+
   setUp(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
-    resolver = ConflictResolver(db: db);
+    resolver = ConflictResolver(db: db, clock: () => fixedNow);
     mockApiClient = MockApiClient();
     mockDio = MockDio();
     mockStorage = MockSecureStorageService();
@@ -572,7 +574,7 @@ void main() {
 
     test('ConflictResolver ingests dose_administrations deltas into local database', () async {
       const tenantId = 'tenant-alpha';
-      final now = DateTime.now().toUtc();
+      final now = fixedNow;
 
       // Seed parent hierarchy: client -> patient -> case -> visit
       await db.into(db.clientsTable).insert(
@@ -672,7 +674,7 @@ void main() {
 
     test('ConflictResolver rejects doses with mismatched hierarchy, missing required fields, or non-decimal quantities', () async {
       const tenantId = 'tenant-alpha';
-      final now = DateTime.now().toUtc();
+      final now = fixedNow;
 
       // Seed valid hierarchy
       await db.into(db.clientsTable).insert(
@@ -1017,7 +1019,7 @@ void main() {
 
     test('ConflictResolver preserves un-synced offline dose from being overwritten by server delta', () async {
       const tenantId = 'tenant-alpha';
-      final now = DateTime.now().toUtc();
+      final now = fixedNow;
 
       // Seed valid hierarchy
       await db.into(db.clientsTable).insert(
@@ -1131,7 +1133,7 @@ void main() {
     });
 
     test('ConflictResolver enforces multi-tenant isolation and prevents cross-tenant overwrites with positive control', () async {
-      final now = DateTime.now().toUtc();
+      final now = fixedNow;
 
       // 1. Seed tenant-alpha hierarchy
       await db.into(db.clientsTable).insert(
@@ -1403,18 +1405,19 @@ void main() {
         tenantId: tenantId,
         deltas: {
           'dose_administrations': [
-            // Update to existing dose: must preserve original createdAt
+            // Update to existing dose: must preserve original createdAt while allowing notes update
             {
               'id': 'dose-upd-1',
               'case_id': 'case-upd-1',
               'visit_id': 'visit-upd-1',
               'patient_id': 'pat-upd-1',
-              'medicine_name': 'Carprofen 25mg Modified',
-              'dose_quantity': '1.5000',
+              'medicine_name': 'Carprofen 25mg',
+              'dose_quantity': '1.0000',
               'unit': 'tablets',
               'route': 'PO',
+              'clinical_notes': 'Updated clinical note from post-op check',
               'administered_by_user_id': 'vet-1',
-              'administered_at': updateTime.toIso8601String(),
+              'administered_at': initialTime.toIso8601String(),
               'created_at': updateTime.toIso8601String(),
             },
             // Base-unit fallback dose: dose_amount_base_units + base_unit and numeric double
@@ -1464,8 +1467,9 @@ void main() {
             ..where((d) => d.id.equals('dose-upd-1')))
           .getSingle();
 
-      expect(updatedDose.medicineName, 'Carprofen 25mg Modified');
-      expect(updatedDose.doseQuantity, '1.5000');
+      expect(updatedDose.medicineName, 'Carprofen 25mg');
+      expect(updatedDose.doseQuantity, '1.0000');
+      expect(updatedDose.clinicalNotes, 'Updated clinical note from post-op check');
       // Crucial: Original createdAt must be preserved!
       expect(updatedDose.createdAt.toUtc(), initialTime);
 
@@ -1493,7 +1497,7 @@ void main() {
 
     test('ClinicalCaseDao.recordDoseAdministration creates valid outbound sync mutation without dose_amount_base_units', () async {
       const tenantId = 'tenant-dao-test';
-      final now = DateTime.now().toUtc();
+      final now = fixedNow;
 
       // Seed parent records
       await db.into(db.clientsTable).insert(
@@ -1594,7 +1598,7 @@ void main() {
 
     test('ClinicalCaseDao.recordDoseAdministration fails closed and throws ArgumentError on invalid dose quantities', () async {
       const tenantId = 'tenant-alpha';
-      final now = DateTime.now().toUtc();
+      final now = fixedNow;
 
       await db.into(db.clientsTable).insert(
             ClientsTableCompanion.insert(
@@ -1669,8 +1673,8 @@ void main() {
       }
 
       // 1. More than 4 decimals
-      expect(
-        () => db.clinicalCaseDao.recordDoseAdministration(
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
           tenantId: tenantId,
           doseCompanion: makeCompanion('fail-1', '0.00004'),
         ),
@@ -1678,8 +1682,8 @@ void main() {
       );
 
       // 2. Scientific notation
-      expect(
-        () => db.clinicalCaseDao.recordDoseAdministration(
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
           tenantId: tenantId,
           doseCompanion: makeCompanion('fail-2', '1e3'),
         ),
@@ -1687,8 +1691,8 @@ void main() {
       );
 
       // 3. Negative quantity
-      expect(
-        () => db.clinicalCaseDao.recordDoseAdministration(
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
           tenantId: tenantId,
           doseCompanion: makeCompanion('fail-3', '-1'),
         ),
@@ -1696,10 +1700,41 @@ void main() {
       );
 
       // 4. Non-numeric
-      expect(
-        () => db.clinicalCaseDao.recordDoseAdministration(
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
           tenantId: tenantId,
           doseCompanion: makeCompanion('fail-4', 'abc'),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // 5. Tenant mismatch
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: 'tenant-other',
+          doseCompanion: makeCompanion('fail-5', '1.0000'),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // 6. Non-existent visit
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: tenantId,
+          doseCompanion: makeCompanion('fail-6', '1.0000').copyWith(
+            visitId: const Value('non-existent-visit'),
+          ),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // 7. Visit belongs to a different case
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: tenantId,
+          doseCompanion: makeCompanion('fail-7', '1.0000').copyWith(
+            caseId: const Value('case-different-1'),
+          ),
         ),
         throwsA(isA<ArgumentError>()),
       );
@@ -1716,6 +1751,349 @@ void main() {
       expect(queued, isEmpty);
     });
 
+    test('ConflictResolver enforces strict boundary for future administered_at timestamps', () async {
+      const tenantId = 'tenant-alpha';
+
+      // Seed parent hierarchy
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-bnd-1',
+              tenantId: tenantId,
+              name: 'Boundary Owner',
+              phonePrimary: '555-7777',
+              clientType: const Value('individual'),
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-bnd-1',
+              tenantId: tenantId,
+              clientId: 'c-bnd-1',
+              nameOrTag: 'Buster',
+              species: 'Canine',
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-bnd-1',
+              tenantId: tenantId,
+              caseNumber: 'CAS-BND-001',
+              patientId: 'pat-bnd-1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'Boundary Test',
+              admittedAt: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-bnd-1',
+              tenantId: tenantId,
+              caseId: 'case-bnd-1',
+              patientId: 'pat-bnd-1',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'Boundary Visit',
+              visitDate: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      // Within 5 minutes (+4m59s) -> MUST BE ACCEPTED
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-bnd-accepted',
+              'case_id': 'case-bnd-1',
+              'visit_id': 'visit-bnd-1',
+              'patient_id': 'pat-bnd-1',
+              'medicine_name': 'Accepted Future Boundary Drug',
+              'dose_quantity': '1.0000',
+              'unit': 'ml',
+              'route': 'SQ',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.add(const Duration(minutes: 4, seconds: 59)).toIso8601String(),
+            },
+            // Beyond 5 minutes (+5m01s) -> MUST BE REJECTED
+            {
+              'id': 'dose-bnd-rejected',
+              'case_id': 'case-bnd-1',
+              'visit_id': 'visit-bnd-1',
+              'patient_id': 'pat-bnd-1',
+              'medicine_name': 'Rejected Future Boundary Drug',
+              'dose_quantity': '1.0000',
+              'unit': 'ml',
+              'route': 'SQ',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.add(const Duration(minutes: 5, seconds: 1)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final accepted = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.equals('dose-bnd-accepted')))
+          .getSingleOrNull();
+      expect(accepted, isNotNull);
+
+      final rejected = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.equals('dose-bnd-rejected')))
+          .getSingleOrNull();
+      expect(rejected, isNull);
+
+      expect(
+        resolver.recentRejections.any((r) => r.entityId == 'dose-bnd-rejected' && r.reason == 'administered_at_in_future'),
+        isTrue,
+      );
+    });
+
+    test('ConflictResolver strictly rejects clinical mutations to already-synced doses as immutable_record', () async {
+      const tenantId = 'tenant-alpha';
+
+      // Seed valid hierarchy
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-imm-1',
+              tenantId: tenantId,
+              name: 'Immutable Owner',
+              phonePrimary: '555-2222',
+              clientType: const Value('individual'),
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-imm-1',
+              tenantId: tenantId,
+              clientId: 'c-imm-1',
+              nameOrTag: 'Luna',
+              species: 'Feline',
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-imm-1',
+              tenantId: tenantId,
+              caseNumber: 'CAS-IMM-001',
+              patientId: 'pat-imm-1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'Immutable Test',
+              admittedAt: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-imm-1',
+              tenantId: tenantId,
+              caseId: 'case-imm-1',
+              patientId: 'pat-imm-1',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'Immutable Visit',
+              visitDate: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      // Seed already-synced dose
+      await db.into(db.doseAdministrationsTable).insert(
+            DoseAdministrationsTableCompanion.insert(
+              id: 'dose-imm-1',
+              tenantId: tenantId,
+              visitId: 'visit-imm-1',
+              caseId: 'case-imm-1',
+              patientId: 'pat-imm-1',
+              medicineName: 'Original Morphine 10mg',
+              doseQuantity: '1.0000',
+              unit: 'ml',
+              route: 'IV',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              administeredAt: fixedNow.subtract(const Duration(hours: 1)),
+              createdAt: fixedNow.subtract(const Duration(hours: 1)),
+              syncStatus: const Value('synced'),
+            ),
+          );
+
+      // Inbound delta attempts to tamper with medication name and quantity
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-imm-1',
+              'case_id': 'case-imm-1',
+              'visit_id': 'visit-imm-1',
+              'patient_id': 'pat-imm-1',
+              'medicine_name': 'Tampered Drug Name',
+              'dose_quantity': '5.0000',
+              'unit': 'ml',
+              'route': 'IV',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(hours: 1)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      // Database record must NOT be modified
+      final record = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.equals('dose-imm-1')))
+          .getSingle();
+
+      expect(record.medicineName, 'Original Morphine 10mg');
+      expect(record.doseQuantity, '1.0000');
+
+      // Rejection must be audited as immutable_record
+      expect(
+        resolver.recentRejections.any((r) => r.entityId == 'dose-imm-1' && r.reason == 'immutable_record'),
+        isTrue,
+      );
+    });
+
+    test('ConflictResolver persists rejections to sync_quarantine and recovers retryable records out-of-order', () async {
+      const tenantId = 'tenant-alpha';
+
+      // 1. Ingest dose delta before its case and visit exist in database
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-quarantine-1',
+              'case_id': 'case-late-1',
+              'visit_id': 'visit-late-1',
+              'patient_id': 'pat-late-1',
+              'medicine_name': 'Cefazolin 1g',
+              'dose_quantity': '2.0000',
+              'unit': 'vial',
+              'route': 'IV',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(hours: 2)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      // Dose not yet in relational table
+      final initialDose = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.equals('dose-quarantine-1')))
+          .getSingleOrNull();
+      expect(initialDose, isNull);
+
+      // Verify persisted in sync_quarantine SQLite table with is_retryable = 1
+      final quarantined = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-quarantine-1')],
+      ).get();
+
+      expect(quarantined.length, 1);
+      expect(quarantined.first.data['reason'], 'case_not_found');
+      expect(quarantined.first.data['is_retryable'], 1);
+      expect(quarantined.first.data['payload'], contains('Cefazolin 1g'));
+
+      // 2. Now parent case and visit arrive in a later delta batch
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-late-1',
+              tenantId: tenantId,
+              name: 'Late Owner',
+              phonePrimary: '555-8888',
+              clientType: const Value('individual'),
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-late-1',
+              tenantId: tenantId,
+              clientId: 'c-late-1',
+              nameOrTag: 'Late Patient',
+              species: 'Equine',
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-late-1',
+              tenantId: tenantId,
+              caseNumber: 'CAS-LATE-001',
+              patientId: 'pat-late-1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'Delayed Case',
+              admittedAt: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-late-1',
+              tenantId: tenantId,
+              caseId: 'case-late-1',
+              patientId: 'pat-late-1',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'Delayed Visit',
+              visitDate: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      // Trigger delta ingestion (empty dose list will trigger quarantine recovery)
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {'dose_administrations': <Map<String, dynamic>>[]},
+      );
+
+      // Quarantined dose must now be recovered into relational table
+      final recoveredDose = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.equals('dose-quarantine-1')))
+          .getSingleOrNull();
+
+      expect(recoveredDose, isNotNull);
+      expect(recoveredDose!.medicineName, 'Cefazolin 1g');
+      expect(recoveredDose.doseQuantity, '2.0000');
+
+      // Must be cleanly deleted from sync_quarantine
+      final remainingQuarantine = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-quarantine-1')],
+      ).get();
+
+      expect(remainingQuarantine, isEmpty);
+    });
+
     test('ConflictResolver.parseUtc handles subsecond precision up to 9 digits and strictly validates timezone offsets', () {
       // 9 fraction digits (subsecond precision to microseconds)
       final dt9 = ConflictResolver.parseUtc('2026-11-19T10:00:00.123456789Z');
@@ -1727,15 +2105,20 @@ void main() {
       expect(dt3, isNotNull);
       expect(dt3!.millisecond, 123);
 
-      // Timezone offsets at boundary (+14:00 is max allowed by ISO 8601)
+      // Timezone offsets at boundary (+14:00 is max allowed, -12:00 is min allowed)
       final maxOffset = ConflictResolver.parseUtc('2026-11-19T14:00:00+14:00');
       expect(maxOffset, isNotNull);
       expect(maxOffset!.toIso8601String(), '2026-11-19T00:00:00.000Z');
 
-      // Invalid timezone offsets (> 14h or invalid minutes)
+      final minOffset = ConflictResolver.parseUtc('2026-11-19T00:00:00-12:00');
+      expect(minOffset, isNotNull);
+      expect(minOffset!.toIso8601String(), '2026-11-19T12:00:00.000Z');
+
+      // Invalid timezone offsets (> 14h, < -12h, or invalid minutes)
       expect(ConflictResolver.parseUtc('2026-11-19T10:00:00+14:01'), isNull);
       expect(ConflictResolver.parseUtc('2026-11-19T10:00:00+15:00'), isNull);
-      expect(ConflictResolver.parseUtc('2026-11-19T10:00:00-15:00'), isNull);
+      expect(ConflictResolver.parseUtc('2026-11-19T10:00:00-12:01'), isNull);
+      expect(ConflictResolver.parseUtc('2026-11-19T10:00:00-13:00'), isNull);
       expect(ConflictResolver.parseUtc('2026-11-19T10:00:00+05:60'), isNull);
 
       // Calendar rollover
@@ -1744,7 +2127,7 @@ void main() {
       expect(ConflictResolver.parseUtc('2026-11-19 25:00:00'), isNull);  // Hour 25
     });
 
-    test('ConflictResolver caps recentRejections at 500 items and logs malformed non-map items', () async {
+    test('ConflictResolver caps recentRejections at 500 items and preserves FIFO eviction order', () async {
       const tenantId = 'tenant-alpha';
 
       // Non-map item in list logs 'malformed_item'
@@ -1758,14 +2141,19 @@ void main() {
       final malformed = resolver.recentRejections.where((r) => r.reason == 'malformed_item').toList();
       expect(malformed.length, 2);
 
-      // Ingest deltas to exceed 500 rejections and verify cap
-      final overflow = List.generate(510, (i) => 'not_a_map');
+      // Ingest deltas with distinct IDs to verify FIFO eviction order
+      final items = List.generate(510, (i) => {'id': 'overflow-$i', 'invalid': true});
       await resolver.applyServerDeltas(
         tenantId: tenantId,
-        deltas: {'dose_administrations': overflow},
+        deltas: {'dose_administrations': items},
       );
 
       expect(resolver.recentRejections.length, 500);
+
+      // First 12 items (2 from malformed + overflow-0..9) were evicted.
+      // The oldest surviving overflow item must be overflow-10.
+      expect(resolver.recentRejections.first.entityId, 'overflow-10');
+      expect(resolver.recentRejections.last.entityId, 'overflow-509');
     });
   });
 }

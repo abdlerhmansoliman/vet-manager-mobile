@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
-import '../../sync/conflict_resolver.dart';
+import '../../core/validation/dose_validators.dart';
 import '../app_database.dart';
 import '../tables/clients_table.dart';
 import '../tables/patients_table.dart';
@@ -904,7 +904,7 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
       if (!doseCompanion.doseQuantity.present) {
         throw ArgumentError('doseQuantity is required');
       }
-      final normalized = ConflictResolver.normalizeDoseQty(doseCompanion.doseQuantity.value);
+      final normalized = DoseValidators.normalizeDoseQty(doseCompanion.doseQuantity.value);
       if (normalized == null) {
         throw ArgumentError.value(
           doseCompanion.doseQuantity.value,
@@ -912,7 +912,26 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           'must be a positive decimal with at most 4 decimal places',
         );
       }
+
+      if (doseCompanion.tenantId.present && doseCompanion.tenantId.value != tenantId) {
+        throw ArgumentError('tenantId mismatch: companion has ${doseCompanion.tenantId.value}, expected $tenantId');
+      }
+
+      final visitId = doseCompanion.visitId.value;
+      final visit = await (select(visitsTable)
+            ..where((v) => v.id.equals(visitId) & v.tenantId.equals(tenantId)))
+          .getSingleOrNull();
+      if (visit == null) {
+        throw ArgumentError('Referenced visit $visitId does not exist or does not belong to tenant $tenantId');
+      }
+
+      final caseId = doseCompanion.caseId.value;
+      if (visit.caseId != caseId) {
+        throw ArgumentError('Visit $visitId belongs to case ${visit.caseId}, not $caseId');
+      }
+
       final effectiveCompanion = doseCompanion.copyWith(
+        tenantId: Value(tenantId),
         doseQuantity: Value(normalized),
       );
       final savedDose = await into(doseAdministrationsTable).insertReturning(effectiveCompanion);
