@@ -11485,6 +11485,589 @@ class SpeciesTableCompanion extends UpdateCompanion<SpeciesData> {
   }
 }
 
+class $SyncQuarantineTableTable extends SyncQuarantineTable
+    with TableInfo<$SyncQuarantineTableTable, SyncQuarantineData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncQuarantineTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _entityTypeMeta =
+      const VerificationMeta('entityType');
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+      'entity_type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _entityIdMeta =
+      const VerificationMeta('entityId');
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+      'entity_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+      'reason', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _isRetryableMeta =
+      const VerificationMeta('isRetryable');
+  @override
+  late final GeneratedColumn<bool> isRetryable = GeneratedColumn<bool>(
+      'is_retryable', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_retryable" IN (0, 1))'));
+  static const VerificationMeta _payloadMeta =
+      const VerificationMeta('payload');
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+      'payload', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _attemptsMeta =
+      const VerificationMeta('attempts');
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+      'attempts', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _firstSeenAtMeta =
+      const VerificationMeta('firstSeenAt');
+  @override
+  late final GeneratedColumn<DateTime> firstSeenAt = GeneratedColumn<DateTime>(
+      'first_seen_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _lastSeenAtMeta =
+      const VerificationMeta('lastSeenAt');
+  @override
+  late final GeneratedColumn<DateTime> lastSeenAt = GeneratedColumn<DateTime>(
+      'last_seen_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        tenantId,
+        entityType,
+        entityId,
+        reason,
+        isRetryable,
+        payload,
+        attempts,
+        firstSeenAt,
+        lastSeenAt,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_quarantine';
+  @override
+  VerificationContext validateIntegrity(Insertable<SyncQuarantineData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+          _entityTypeMeta,
+          entityType.isAcceptableOrUnknown(
+              data['entity_type']!, _entityTypeMeta));
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(_entityIdMeta,
+          entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta));
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(_reasonMeta,
+          reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta));
+    } else if (isInserting) {
+      context.missing(_reasonMeta);
+    }
+    if (data.containsKey('is_retryable')) {
+      context.handle(
+          _isRetryableMeta,
+          isRetryable.isAcceptableOrUnknown(
+              data['is_retryable']!, _isRetryableMeta));
+    } else if (isInserting) {
+      context.missing(_isRetryableMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(_payloadMeta,
+          payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta));
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(_attemptsMeta,
+          attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta));
+    }
+    if (data.containsKey('first_seen_at')) {
+      context.handle(
+          _firstSeenAtMeta,
+          firstSeenAt.isAcceptableOrUnknown(
+              data['first_seen_at']!, _firstSeenAtMeta));
+    } else if (isInserting) {
+      context.missing(_firstSeenAtMeta);
+    }
+    if (data.containsKey('last_seen_at')) {
+      context.handle(
+          _lastSeenAtMeta,
+          lastSeenAt.isAcceptableOrUnknown(
+              data['last_seen_at']!, _lastSeenAtMeta));
+    } else if (isInserting) {
+      context.missing(_lastSeenAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+        {tenantId, entityType, entityId},
+      ];
+  @override
+  SyncQuarantineData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncQuarantineData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      entityType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}entity_type'])!,
+      entityId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}entity_id'])!,
+      reason: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}reason'])!,
+      isRetryable: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_retryable'])!,
+      payload: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payload']),
+      attempts: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}attempts'])!,
+      firstSeenAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}first_seen_at'])!,
+      lastSeenAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}last_seen_at'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $SyncQuarantineTableTable createAlias(String alias) {
+    return $SyncQuarantineTableTable(attachedDatabase, alias);
+  }
+}
+
+class SyncQuarantineData extends DataClass
+    implements Insertable<SyncQuarantineData> {
+  /// Primary UUID identifier for quarantine record
+  final String id;
+
+  /// Practice tenant isolation identifier
+  final String tenantId;
+
+  /// Type of entity quarantined (e.g. 'dose_administrations')
+  final String entityType;
+
+  /// Target entity identifier
+  final String entityId;
+
+  /// Forensic classification reason for quarantine or rejection
+  final String reason;
+
+  /// Whether the payload is eligible for automatic out-of-order recovery
+  final bool isRetryable;
+
+  /// Raw snapshot of incoming payload JSON
+  final String? payload;
+
+  /// Number of ingestion attempts recorded for this quarantined item
+  final int attempts;
+
+  /// Timestamp when the item was first quarantined
+  final DateTime firstSeenAt;
+
+  /// Timestamp when the item was most recently seen or retried
+  final DateTime lastSeenAt;
+
+  /// Record creation timestamp
+  final DateTime createdAt;
+  const SyncQuarantineData(
+      {required this.id,
+      required this.tenantId,
+      required this.entityType,
+      required this.entityId,
+      required this.reason,
+      required this.isRetryable,
+      this.payload,
+      required this.attempts,
+      required this.firstSeenAt,
+      required this.lastSeenAt,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<String>(entityId);
+    map['reason'] = Variable<String>(reason);
+    map['is_retryable'] = Variable<bool>(isRetryable);
+    if (!nullToAbsent || payload != null) {
+      map['payload'] = Variable<String>(payload);
+    }
+    map['attempts'] = Variable<int>(attempts);
+    map['first_seen_at'] = Variable<DateTime>(firstSeenAt);
+    map['last_seen_at'] = Variable<DateTime>(lastSeenAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SyncQuarantineTableCompanion toCompanion(bool nullToAbsent) {
+    return SyncQuarantineTableCompanion(
+      id: Value(id),
+      tenantId: Value(tenantId),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      reason: Value(reason),
+      isRetryable: Value(isRetryable),
+      payload: payload == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payload),
+      attempts: Value(attempts),
+      firstSeenAt: Value(firstSeenAt),
+      lastSeenAt: Value(lastSeenAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SyncQuarantineData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncQuarantineData(
+      id: serializer.fromJson<String>(json['id']),
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      reason: serializer.fromJson<String>(json['reason']),
+      isRetryable: serializer.fromJson<bool>(json['isRetryable']),
+      payload: serializer.fromJson<String?>(json['payload']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      firstSeenAt: serializer.fromJson<DateTime>(json['firstSeenAt']),
+      lastSeenAt: serializer.fromJson<DateTime>(json['lastSeenAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tenantId': serializer.toJson<String>(tenantId),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<String>(entityId),
+      'reason': serializer.toJson<String>(reason),
+      'isRetryable': serializer.toJson<bool>(isRetryable),
+      'payload': serializer.toJson<String?>(payload),
+      'attempts': serializer.toJson<int>(attempts),
+      'firstSeenAt': serializer.toJson<DateTime>(firstSeenAt),
+      'lastSeenAt': serializer.toJson<DateTime>(lastSeenAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SyncQuarantineData copyWith(
+          {String? id,
+          String? tenantId,
+          String? entityType,
+          String? entityId,
+          String? reason,
+          bool? isRetryable,
+          Value<String?> payload = const Value.absent(),
+          int? attempts,
+          DateTime? firstSeenAt,
+          DateTime? lastSeenAt,
+          DateTime? createdAt}) =>
+      SyncQuarantineData(
+        id: id ?? this.id,
+        tenantId: tenantId ?? this.tenantId,
+        entityType: entityType ?? this.entityType,
+        entityId: entityId ?? this.entityId,
+        reason: reason ?? this.reason,
+        isRetryable: isRetryable ?? this.isRetryable,
+        payload: payload.present ? payload.value : this.payload,
+        attempts: attempts ?? this.attempts,
+        firstSeenAt: firstSeenAt ?? this.firstSeenAt,
+        lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  SyncQuarantineData copyWithCompanion(SyncQuarantineTableCompanion data) {
+    return SyncQuarantineData(
+      id: data.id.present ? data.id.value : this.id,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      entityType:
+          data.entityType.present ? data.entityType.value : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      isRetryable:
+          data.isRetryable.present ? data.isRetryable.value : this.isRetryable,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      firstSeenAt:
+          data.firstSeenAt.present ? data.firstSeenAt.value : this.firstSeenAt,
+      lastSeenAt:
+          data.lastSeenAt.present ? data.lastSeenAt.value : this.lastSeenAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncQuarantineData(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('reason: $reason, ')
+          ..write('isRetryable: $isRetryable, ')
+          ..write('payload: $payload, ')
+          ..write('attempts: $attempts, ')
+          ..write('firstSeenAt: $firstSeenAt, ')
+          ..write('lastSeenAt: $lastSeenAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, tenantId, entityType, entityId, reason,
+      isRetryable, payload, attempts, firstSeenAt, lastSeenAt, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncQuarantineData &&
+          other.id == this.id &&
+          other.tenantId == this.tenantId &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.reason == this.reason &&
+          other.isRetryable == this.isRetryable &&
+          other.payload == this.payload &&
+          other.attempts == this.attempts &&
+          other.firstSeenAt == this.firstSeenAt &&
+          other.lastSeenAt == this.lastSeenAt &&
+          other.createdAt == this.createdAt);
+}
+
+class SyncQuarantineTableCompanion extends UpdateCompanion<SyncQuarantineData> {
+  final Value<String> id;
+  final Value<String> tenantId;
+  final Value<String> entityType;
+  final Value<String> entityId;
+  final Value<String> reason;
+  final Value<bool> isRetryable;
+  final Value<String?> payload;
+  final Value<int> attempts;
+  final Value<DateTime> firstSeenAt;
+  final Value<DateTime> lastSeenAt;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const SyncQuarantineTableCompanion({
+    this.id = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.isRetryable = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.firstSeenAt = const Value.absent(),
+    this.lastSeenAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncQuarantineTableCompanion.insert({
+    required String id,
+    required String tenantId,
+    required String entityType,
+    required String entityId,
+    required String reason,
+    required bool isRetryable,
+    this.payload = const Value.absent(),
+    this.attempts = const Value.absent(),
+    required DateTime firstSeenAt,
+    required DateTime lastSeenAt,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        tenantId = Value(tenantId),
+        entityType = Value(entityType),
+        entityId = Value(entityId),
+        reason = Value(reason),
+        isRetryable = Value(isRetryable),
+        firstSeenAt = Value(firstSeenAt),
+        lastSeenAt = Value(lastSeenAt),
+        createdAt = Value(createdAt);
+  static Insertable<SyncQuarantineData> custom({
+    Expression<String>? id,
+    Expression<String>? tenantId,
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<String>? reason,
+    Expression<bool>? isRetryable,
+    Expression<String>? payload,
+    Expression<int>? attempts,
+    Expression<DateTime>? firstSeenAt,
+    Expression<DateTime>? lastSeenAt,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (reason != null) 'reason': reason,
+      if (isRetryable != null) 'is_retryable': isRetryable,
+      if (payload != null) 'payload': payload,
+      if (attempts != null) 'attempts': attempts,
+      if (firstSeenAt != null) 'first_seen_at': firstSeenAt,
+      if (lastSeenAt != null) 'last_seen_at': lastSeenAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncQuarantineTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? tenantId,
+      Value<String>? entityType,
+      Value<String>? entityId,
+      Value<String>? reason,
+      Value<bool>? isRetryable,
+      Value<String?>? payload,
+      Value<int>? attempts,
+      Value<DateTime>? firstSeenAt,
+      Value<DateTime>? lastSeenAt,
+      Value<DateTime>? createdAt,
+      Value<int>? rowid}) {
+    return SyncQuarantineTableCompanion(
+      id: id ?? this.id,
+      tenantId: tenantId ?? this.tenantId,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      reason: reason ?? this.reason,
+      isRetryable: isRetryable ?? this.isRetryable,
+      payload: payload ?? this.payload,
+      attempts: attempts ?? this.attempts,
+      firstSeenAt: firstSeenAt ?? this.firstSeenAt,
+      lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (isRetryable.present) {
+      map['is_retryable'] = Variable<bool>(isRetryable.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (firstSeenAt.present) {
+      map['first_seen_at'] = Variable<DateTime>(firstSeenAt.value);
+    }
+    if (lastSeenAt.present) {
+      map['last_seen_at'] = Variable<DateTime>(lastSeenAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncQuarantineTableCompanion(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('reason: $reason, ')
+          ..write('isRetryable: $isRetryable, ')
+          ..write('payload: $payload, ')
+          ..write('attempts: $attempts, ')
+          ..write('firstSeenAt: $firstSeenAt, ')
+          ..write('lastSeenAt: $lastSeenAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -11510,6 +12093,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $InventoryMovementLedgerTableTable inventoryMovementLedgerTable =
       $InventoryMovementLedgerTableTable(this);
   late final $SpeciesTableTable speciesTable = $SpeciesTableTable(this);
+  late final $SyncQuarantineTableTable syncQuarantineTable =
+      $SyncQuarantineTableTable(this);
   late final ClientPatientDao clientPatientDao =
       ClientPatientDao(this as AppDatabase);
   late final ClinicalCaseDao clinicalCaseDao =
@@ -11534,7 +12119,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         inventoryBatchesTable,
         inventoryContainersTable,
         inventoryMovementLedgerTable,
-        speciesTable
+        speciesTable,
+        syncQuarantineTable
       ];
 }
 
@@ -20004,6 +20590,274 @@ typedef $$SpeciesTableTableProcessedTableManager = ProcessedTableManager<
     ),
     SpeciesData,
     PrefetchHooks Function()>;
+typedef $$SyncQuarantineTableTableCreateCompanionBuilder
+    = SyncQuarantineTableCompanion Function({
+  required String id,
+  required String tenantId,
+  required String entityType,
+  required String entityId,
+  required String reason,
+  required bool isRetryable,
+  Value<String?> payload,
+  Value<int> attempts,
+  required DateTime firstSeenAt,
+  required DateTime lastSeenAt,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$SyncQuarantineTableTableUpdateCompanionBuilder
+    = SyncQuarantineTableCompanion Function({
+  Value<String> id,
+  Value<String> tenantId,
+  Value<String> entityType,
+  Value<String> entityId,
+  Value<String> reason,
+  Value<bool> isRetryable,
+  Value<String?> payload,
+  Value<int> attempts,
+  Value<DateTime> firstSeenAt,
+  Value<DateTime> lastSeenAt,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$SyncQuarantineTableTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncQuarantineTableTable> {
+  $$SyncQuarantineTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+      column: $table.entityType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get entityId => $composableBuilder(
+      column: $table.entityId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reason => $composableBuilder(
+      column: $table.reason, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isRetryable => $composableBuilder(
+      column: $table.isRetryable, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payload => $composableBuilder(
+      column: $table.payload, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get attempts => $composableBuilder(
+      column: $table.attempts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get firstSeenAt => $composableBuilder(
+      column: $table.firstSeenAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastSeenAt => $composableBuilder(
+      column: $table.lastSeenAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$SyncQuarantineTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncQuarantineTableTable> {
+  $$SyncQuarantineTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+      column: $table.entityType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get entityId => $composableBuilder(
+      column: $table.entityId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+      column: $table.reason, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isRetryable => $composableBuilder(
+      column: $table.isRetryable, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+      column: $table.payload, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get attempts => $composableBuilder(
+      column: $table.attempts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get firstSeenAt => $composableBuilder(
+      column: $table.firstSeenAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastSeenAt => $composableBuilder(
+      column: $table.lastSeenAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SyncQuarantineTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncQuarantineTableTable> {
+  $$SyncQuarantineTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+      column: $table.entityType, builder: (column) => column);
+
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<bool> get isRetryable => $composableBuilder(
+      column: $table.isRetryable, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get firstSeenAt => $composableBuilder(
+      column: $table.firstSeenAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSeenAt => $composableBuilder(
+      column: $table.lastSeenAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$SyncQuarantineTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $SyncQuarantineTableTable,
+    SyncQuarantineData,
+    $$SyncQuarantineTableTableFilterComposer,
+    $$SyncQuarantineTableTableOrderingComposer,
+    $$SyncQuarantineTableTableAnnotationComposer,
+    $$SyncQuarantineTableTableCreateCompanionBuilder,
+    $$SyncQuarantineTableTableUpdateCompanionBuilder,
+    (
+      SyncQuarantineData,
+      BaseReferences<_$AppDatabase, $SyncQuarantineTableTable,
+          SyncQuarantineData>
+    ),
+    SyncQuarantineData,
+    PrefetchHooks Function()> {
+  $$SyncQuarantineTableTableTableManager(
+      _$AppDatabase db, $SyncQuarantineTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncQuarantineTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncQuarantineTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncQuarantineTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> tenantId = const Value.absent(),
+            Value<String> entityType = const Value.absent(),
+            Value<String> entityId = const Value.absent(),
+            Value<String> reason = const Value.absent(),
+            Value<bool> isRetryable = const Value.absent(),
+            Value<String?> payload = const Value.absent(),
+            Value<int> attempts = const Value.absent(),
+            Value<DateTime> firstSeenAt = const Value.absent(),
+            Value<DateTime> lastSeenAt = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SyncQuarantineTableCompanion(
+            id: id,
+            tenantId: tenantId,
+            entityType: entityType,
+            entityId: entityId,
+            reason: reason,
+            isRetryable: isRetryable,
+            payload: payload,
+            attempts: attempts,
+            firstSeenAt: firstSeenAt,
+            lastSeenAt: lastSeenAt,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String tenantId,
+            required String entityType,
+            required String entityId,
+            required String reason,
+            required bool isRetryable,
+            Value<String?> payload = const Value.absent(),
+            Value<int> attempts = const Value.absent(),
+            required DateTime firstSeenAt,
+            required DateTime lastSeenAt,
+            required DateTime createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SyncQuarantineTableCompanion.insert(
+            id: id,
+            tenantId: tenantId,
+            entityType: entityType,
+            entityId: entityId,
+            reason: reason,
+            isRetryable: isRetryable,
+            payload: payload,
+            attempts: attempts,
+            firstSeenAt: firstSeenAt,
+            lastSeenAt: lastSeenAt,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$SyncQuarantineTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $SyncQuarantineTableTable,
+    SyncQuarantineData,
+    $$SyncQuarantineTableTableFilterComposer,
+    $$SyncQuarantineTableTableOrderingComposer,
+    $$SyncQuarantineTableTableAnnotationComposer,
+    $$SyncQuarantineTableTableCreateCompanionBuilder,
+    $$SyncQuarantineTableTableUpdateCompanionBuilder,
+    (
+      SyncQuarantineData,
+      BaseReferences<_$AppDatabase, $SyncQuarantineTableTable,
+          SyncQuarantineData>
+    ),
+    SyncQuarantineData,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -20043,4 +20897,6 @@ class $AppDatabaseManager {
               _db, _db.inventoryMovementLedgerTable);
   $$SpeciesTableTableTableManager get speciesTable =>
       $$SpeciesTableTableTableManager(_db, _db.speciesTable);
+  $$SyncQuarantineTableTableTableManager get syncQuarantineTable =>
+      $$SyncQuarantineTableTableTableManager(_db, _db.syncQuarantineTable);
 }

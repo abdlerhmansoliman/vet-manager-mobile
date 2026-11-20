@@ -40,6 +40,7 @@ void main() {
 
   setUp(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
+    db.clinicalCaseDao.customClock = () => fixedNow;
     resolver = ConflictResolver(db: db, clock: () => fixedNow);
     mockApiClient = MockApiClient();
     mockDio = MockDio();
@@ -2405,6 +2406,406 @@ void main() {
       expect(qFuture.length, 1);
       expect(qFuture.first.data['reason'], 'administered_at_in_future');
       expect(qFuture.first.data['is_retryable'], 0); // Terminal!
+    });
+
+    test('B1 regression: Quarantine X (v1) clears on direct success of X (v2) in same batch', () async {
+      const tenantId = 'tenant-alpha';
+
+      // 1. Ingest dose X (v1) which fails case_not_found and is quarantined
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-b1-regress',
+              'case_id': 'case-b1-1',
+              'visit_id': 'visit-b1-1',
+              'patient_id': 'pat-b1-1',
+              'medicine_name': 'Cefazolin 1g',
+              'dose_quantity': '1.0000',
+              'unit': 'vial',
+              'route': 'IV',
+              'clinical_notes': 'v1 notes (stale)',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(hours: 1)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final q1 = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-b1-regress')],
+      ).get();
+      expect(q1.length, 1);
+      expect(q1.first.data['payload'], contains('v1 notes (stale)'));
+
+      // 2. Deliver parents and corrected dose X (v2) in the SAME batch
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'clients': [
+            {
+              'id': 'c-b1-1',
+              'name': 'Owner B1',
+              'phone_primary': '555-1111',
+            },
+          ],
+          'patients': [
+            {
+              'id': 'pat-b1-1',
+              'client_id': 'c-b1-1',
+              'name_or_tag': 'Patient B1',
+            },
+          ],
+          'cases': [
+            {
+              'id': 'case-b1-1',
+              'patient_id': 'pat-b1-1',
+              'case_number': 'CAS-B1-001',
+              'primary_veterinarian_id': 'vet-1',
+            },
+          ],
+          'visits': [
+            {
+              'id': 'visit-b1-1',
+              'case_id': 'case-b1-1',
+              'title': 'Visit B1',
+            },
+          ],
+          'dose_administrations': [
+            {
+              'id': 'dose-b1-regress',
+              'case_id': 'case-b1-1',
+              'visit_id': 'visit-b1-1',
+              'patient_id': 'pat-b1-1',
+              'medicine_name': 'Cefazolin 1g',
+              'dose_quantity': '1.0000',
+              'unit': 'vial',
+              'route': 'IV',
+              'clinical_notes': 'v2 notes (corrected)',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(hours: 1)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      // Verify relational table has v2 notes
+      final saved = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.equals('dose-b1-regress')))
+          .getSingle();
+      expect(saved.clinicalNotes, 'v2 notes (corrected)');
+
+      // Verify quarantine row is completely deleted
+      final remaining = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-b1-regress')],
+      ).get();
+      expect(remaining, isEmpty);
+
+      // Verify no immutable_record rejection was falsely raised by stale v1 replay
+      expect(
+        resolver.recentRejections.any((r) => r.entityId == 'dose-b1-regress' && r.reason == 'immutable_record'),
+        isFalse,
+      );
+    });
+
+    test('B2 regression: DAO persists trimmed values and prevents false immutable_record on server echo', () async {
+      const tenantId = 'tenant-alpha';
+
+      // Seed parent hierarchy
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-b2-1',
+              tenantId: tenantId,
+              name: 'Owner B2',
+              phonePrimary: '555-2222',
+              clientType: const Value('individual'),
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-b2-1',
+              tenantId: tenantId,
+              clientId: 'c-b2-1',
+              nameOrTag: 'Patient B2',
+              species: 'Canine',
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-b2-1',
+              tenantId: tenantId,
+              caseNumber: 'CAS-B2-001',
+              patientId: 'pat-b2-1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'B2 Test',
+              admittedAt: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-b2-1',
+              tenantId: tenantId,
+              caseId: 'case-b2-1',
+              patientId: 'pat-b2-1',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'Visit B2',
+              visitDate: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      // Author locally with untrimmed whitespace around IDs and clinical strings
+      final created = await db.clinicalCaseDao.recordDoseAdministration(
+        tenantId: tenantId,
+        doseCompanion: DoseAdministrationsTableCompanion.insert(
+          id: 'dose-b2-trim',
+          tenantId: tenantId,
+          visitId: '  visit-b2-1  ',
+          caseId: '  case-b2-1  ',
+          patientId: '  pat-b2-1  ',
+          medicineName: '  Cephalexin 500mg  ',
+          doseQuantity: '1.0000',
+          unit: '  capsule  ',
+          route: '  PO  ',
+          veterinarianId: '  vet-1  ',
+          veterinarianName: '  Dr. John Miller  ',
+          administeredAt: fixedNow.subtract(const Duration(minutes: 30)),
+          createdAt: fixedNow.subtract(const Duration(minutes: 30)),
+        ),
+      );
+
+      // Verify persisted row has cleanly trimmed fields
+      expect(created.visitId, 'visit-b2-1');
+      expect(created.caseId, 'case-b2-1');
+      expect(created.patientId, 'pat-b2-1');
+      expect(created.medicineName, 'Cephalexin 500mg');
+      expect(created.unit, 'capsule');
+      expect(created.route, 'PO');
+      expect(created.veterinarianId, 'vet-1');
+
+      // Now server echoes the record back; must match cleanly without immutable_record false positive
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-b2-trim',
+              'case_id': 'case-b2-1',
+              'visit_id': 'visit-b2-1',
+              'patient_id': 'pat-b2-1',
+              'medicine_name': 'Cephalexin 500mg',
+              'dose_quantity': '1.0000',
+              'unit': 'capsule',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(minutes: 30)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      expect(
+        resolver.recentRejections.any((r) => r.entityId == 'dose-b2-trim'),
+        isFalse,
+      );
+    });
+
+    test('Recovery reclassification: Quarantined retryable row becomes terminal on hierarchy mismatch', () async {
+      const tenantId = 'tenant-alpha';
+
+      // 1. Dose arrives with non-existent case and visit -> quarantined as case_not_found (is_retryable = 1)
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-mismatch-rec',
+              'case_id': 'case-mismatch-1',
+              'visit_id': 'visit-mismatch-1',
+              'patient_id': 'pat-mismatch-1',
+              'medicine_name': 'Metronidazole 250mg',
+              'dose_quantity': '1.0000',
+              'unit': 'tablet',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(hours: 1)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final qInit = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-mismatch-rec')],
+      ).get();
+      expect(qInit.first.data['reason'], 'case_not_found');
+      expect(qInit.first.data['is_retryable'], 1);
+
+      // 2. Deliver case and visit, but visit belongs to case-other instead of case-mismatch-1
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'clients': [
+            {'id': 'c-mismatch-1', 'name': 'Owner'},
+          ],
+          'patients': [
+            {'id': 'pat-mismatch-1', 'client_id': 'c-mismatch-1', 'name_or_tag': 'Patient'},
+          ],
+          'cases': [
+            {'id': 'case-mismatch-1', 'patient_id': 'pat-mismatch-1', 'case_number': 'CAS-01', 'primary_veterinarian_id': 'vet-1'},
+            {'id': 'case-other-2', 'patient_id': 'pat-mismatch-1', 'case_number': 'CAS-02', 'primary_veterinarian_id': 'vet-1'},
+          ],
+          'visits': [
+            {'id': 'visit-mismatch-1', 'case_id': 'case-other-2', 'title': 'Visit for other case'},
+          ],
+        },
+      );
+
+      final qUpdated = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-mismatch-rec')],
+      ).get();
+      expect(qUpdated.first.data['reason'], 'visit_case_mismatch');
+      expect(qUpdated.first.data['is_retryable'], 0);
+    });
+
+    test('Terminal-to-retryable downgrade protection (M-b): terminal rows never flipped to retryable', () async {
+      const tenantId = 'tenant-alpha';
+
+      // 1. Seed base hierarchy
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-term-1',
+              tenantId: tenantId,
+              name: 'Owner Term',
+              phonePrimary: '555-9999',
+              clientType: const Value('individual'),
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-term-1',
+              tenantId: tenantId,
+              clientId: 'c-term-1',
+              nameOrTag: 'Patient Term',
+              species: 'Equine',
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-term-1',
+              tenantId: tenantId,
+              caseNumber: 'CAS-TERM-001',
+              patientId: 'pat-term-1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'Term Test',
+              admittedAt: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-term-1',
+              tenantId: tenantId,
+              caseId: 'case-term-1',
+              patientId: 'pat-term-1',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'Visit Term',
+              visitDate: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      // 2. Ingest dose with future timestamp (terminal rejection, is_retryable = 0)
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-term-protect',
+              'case_id': 'case-term-1',
+              'visit_id': 'visit-term-1',
+              'patient_id': 'pat-term-1',
+              'medicine_name': 'Morphine',
+              'dose_quantity': '1.0000',
+              'unit': 'ml',
+              'route': 'IV',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.add(const Duration(minutes: 30)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final qTerm = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-term-protect')],
+      ).get();
+      expect(qTerm.first.data['is_retryable'], 0);
+      final firstSeenAt = qTerm.first.data['first_seen_at'];
+
+      // 3. Later redelivery has a missing visit (ordinarily retryable)
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-term-protect',
+              'case_id': 'case-term-1',
+              'visit_id': 'visit-missing-now',
+              'patient_id': 'pat-term-1',
+              'medicine_name': 'Morphine',
+              'dose_quantity': '1.0000',
+              'unit': 'ml',
+              'route': 'IV',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(minutes: 10)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final qAfter = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-term-protect')],
+      ).get();
+
+      // is_retryable MUST REMAIN 0 (MIN(0, 1) == 0)
+      expect(qAfter.first.data['is_retryable'], 0);
+      // first_seen_at must be preserved
+      expect(qAfter.first.data['first_seen_at'], firstSeenAt);
+      // attempts must be incremented to 2
+      expect(qAfter.first.data['attempts'], 2);
     });
 
     test('ConflictResolver.parseUtc handles subsecond precision up to 9 digits and strictly validates timezone offsets', () {

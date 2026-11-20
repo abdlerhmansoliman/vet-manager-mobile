@@ -145,28 +145,17 @@ class ConflictResolver {
     DateTime Function()? clock,
   }) : _clock = clock ?? (() => DateTime.now().toUtc());
 
-  /// Ensures sync_quarantine table exists with unique index on (tenant_id, entity_type, entity_id)
-  Future<void> _ensureQuarantineTable() async {
-    await db.customStatement('''
-      CREATE TABLE IF NOT EXISTS sync_quarantine (
-        id TEXT PRIMARY KEY,
-        tenant_id TEXT NOT NULL,
-        entity_type TEXT NOT NULL,
-        entity_id TEXT NOT NULL,
-        reason TEXT NOT NULL,
-        is_retryable INTEGER NOT NULL,
-        payload TEXT,
-        created_at TEXT NOT NULL
-      );
-    ''');
-    await db.customStatement('''
-      CREATE UNIQUE INDEX IF NOT EXISTS idx_sync_quarantine_dedup
-      ON sync_quarantine (tenant_id, entity_type, entity_id);
-    ''');
+  /// Clears an entity from sync_quarantine upon successful ingestion (B1)
+  Future<void> _clearQuarantine(String tenantId, String entityType, String entityId) async {
+    await db.customStatement(
+      'DELETE FROM sync_quarantine WHERE tenant_id = ? AND entity_type = ? AND entity_id = ?',
+      [tenantId, entityType, entityId],
+    );
   }
 
   /// Records rejected or quarantined delta into transaction buffer and persists to sync_quarantine.
   /// Fails closed: does not swallow SQLite persistence errors so the transaction aborts rather than losing records.
+  /// Upsert logic (M-b) preserves created_at / first_seen_at and prevents terminal state downgrade via MIN(is_retryable).
   Future<void> _recordReject({
     required String tenantId,
     required String entityType,
@@ -196,16 +185,15 @@ class ConflictResolver {
 
     final entityId = (id != null && id.trim().isNotEmpty) ? id.trim() : 'unidentified_${_uuid.v7()}';
 
-    await _ensureQuarantineTable();
-
     await db.customStatement('''
-      INSERT INTO sync_quarantine (id, tenant_id, entity_type, entity_id, reason, is_retryable, payload, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO sync_quarantine (id, tenant_id, entity_type, entity_id, reason, is_retryable, payload, attempts, first_seen_at, last_seen_at, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)
       ON CONFLICT(tenant_id, entity_type, entity_id) DO UPDATE SET
         reason = excluded.reason,
-        is_retryable = excluded.is_retryable,
         payload = excluded.payload,
-        created_at = excluded.created_at;
+        is_retryable = MIN(sync_quarantine.is_retryable, excluded.is_retryable),
+        attempts = sync_quarantine.attempts + 1,
+        last_seen_at = excluded.last_seen_at;
     ''', [
       _uuid.v7(),
       tenantId,
@@ -213,7 +201,9 @@ class ConflictResolver {
       entityId,
       reason,
       isRetryable ? 1 : 0,
-      snap ?? '',
+      snap,
+      ts.toIso8601String(),
+      ts.toIso8601String(),
       ts.toIso8601String(),
     ]);
   }
@@ -828,6 +818,8 @@ class ConflictResolver {
         }
       }
 
+      final directlyIngestedIds = <String>{};
+
       // 9. Dose Administrations (Inbound deltas)
       if (deltas['dose_administrations'] is List) {
         for (final rawItem in deltas['dose_administrations'] as List) {
@@ -844,14 +836,32 @@ class ConflictResolver {
           }
           final item = Map<String, dynamic>.from(rawItem);
           final doseId = _firstNonBlank(item, ['id']);
-          final outcome = await _ingestDose(tenantId, item, now);
-          if (!outcome.isSuccess) {
+          try {
+            final outcome = await _ingestDose(tenantId, item, now);
+            if (outcome.isSuccess) {
+              if (doseId != null) {
+                await _clearQuarantine(tenantId, 'dose_administrations', doseId);
+                directlyIngestedIds.add(doseId);
+              }
+            } else {
+              await _recordReject(
+                tenantId: tenantId,
+                entityType: 'dose_administrations',
+                id: doseId,
+                reason: outcome.failureReason!,
+                isRetryable: outcome.status == IngestStatus.retryable,
+                buffer: pendingRejections,
+                payload: item,
+              );
+            }
+          } catch (_) {
+            // Fail-safe savepoint isolation (B5): record terminal exception for this dose
             await _recordReject(
               tenantId: tenantId,
               entityType: 'dose_administrations',
               id: doseId,
-              reason: outcome.failureReason!,
-              isRetryable: outcome.status == IngestStatus.retryable,
+              reason: 'ingest_exception',
+              isRetryable: false,
               buffer: pendingRejections,
               payload: item,
             );
@@ -861,9 +871,8 @@ class ConflictResolver {
 
       // 10. Out-of-order quarantine recovery (Unconditional at transaction end)
       // Evaluates retryable quarantined records for this tenant across batches
-      await _ensureQuarantineTable();
       final quarantinedRows = await db.customSelect(
-        'SELECT id, payload FROM sync_quarantine WHERE tenant_id = ? AND entity_type = ? AND is_retryable = 1',
+        'SELECT id, entity_id, payload FROM sync_quarantine WHERE tenant_id = ? AND entity_type = ? AND is_retryable = 1',
         variables: [
           Variable<String>(tenantId),
           const Variable<String>('dose_administrations'),
@@ -871,9 +880,18 @@ class ConflictResolver {
       ).get();
 
       for (final qRow in quarantinedRows) {
+        final qEntityId = qRow.data['entity_id'] as String?;
+        if (qEntityId != null && directlyIngestedIds.contains(qEntityId)) {
+          // Already ingested in this transaction via direct delta with newer payload (B1)
+          continue;
+        }
+
         final qPayloadStr = qRow.data['payload'] as String?;
         if (qPayloadStr == null || qPayloadStr == '<unencodable>') {
-          await db.customStatement('DELETE FROM sync_quarantine WHERE id = ?', [qRow.data['id']]);
+          await db.customStatement(
+            'UPDATE sync_quarantine SET is_retryable = 0, reason = ?, last_seen_at = ? WHERE id = ?',
+            ['corrupt_quarantine_payload', now.toIso8601String(), qRow.data['id']],
+          );
           continue;
         }
 
@@ -881,12 +899,18 @@ class ConflictResolver {
         try {
           final decoded = jsonDecode(qPayloadStr);
           if (decoded is! Map) {
-            await db.customStatement('DELETE FROM sync_quarantine WHERE id = ?', [qRow.data['id']]);
+            await db.customStatement(
+              'UPDATE sync_quarantine SET is_retryable = 0, reason = ?, last_seen_at = ? WHERE id = ?',
+              ['corrupt_quarantine_payload', now.toIso8601String(), qRow.data['id']],
+            );
             continue;
           }
           qMap = Map<String, dynamic>.from(decoded);
         } catch (_) {
-          await db.customStatement('DELETE FROM sync_quarantine WHERE id = ?', [qRow.data['id']]);
+          await db.customStatement(
+            'UPDATE sync_quarantine SET is_retryable = 0, reason = ?, last_seen_at = ? WHERE id = ?',
+            ['corrupt_quarantine_payload', now.toIso8601String(), qRow.data['id']],
+          );
           continue;
         }
 
@@ -895,8 +919,14 @@ class ConflictResolver {
           await db.customStatement('DELETE FROM sync_quarantine WHERE id = ?', [qRow.data['id']]);
         } else if (outcome.status == IngestStatus.terminal) {
           await db.customStatement(
-            'UPDATE sync_quarantine SET is_retryable = 0, reason = ? WHERE id = ?',
-            [outcome.failureReason, qRow.data['id']],
+            'UPDATE sync_quarantine SET is_retryable = 0, reason = ?, last_seen_at = ? WHERE id = ?',
+            [outcome.failureReason, now.toIso8601String(), qRow.data['id']],
+          );
+        } else {
+          // Still retryable, but update reason (e.g. case_not_found -> visit_not_found) and increment attempts (M-a, M-c)
+          await db.customStatement(
+            'UPDATE sync_quarantine SET reason = ?, attempts = attempts + 1, last_seen_at = ? WHERE id = ?',
+            [outcome.failureReason, now.toIso8601String(), qRow.data['id']],
           );
         }
       }
@@ -1035,8 +1065,12 @@ class ConflictResolver {
       // Immutable dose administration guard: clinical dose records are strictly append-only.
       // Protect medicine name, normalized dosage quantity, unit, route, visitId, caseId, patientId, vetId, and timestamp.
       final existingQty = DoseValidators.normalizeDoseQty(existing.doseQuantity);
+      final isQtyMatch = existingQty != null
+          ? existingQty == doseQty
+          : (Decimal.tryParse(existing.doseQuantity) != null &&
+             Decimal.tryParse(existing.doseQuantity) == Decimal.tryParse(doseQty));
       if (existing.medicineName != medicineName ||
-          existingQty != doseQty ||
+          !isQtyMatch ||
           existing.unit != unit ||
           existing.route != route ||
           existing.visitId != visitId ||

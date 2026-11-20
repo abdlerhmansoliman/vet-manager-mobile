@@ -80,8 +80,13 @@ class VisitDetailBundle {
 ])
 class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseDaoMixin {
   final Uuid _uuid;
+  final DateTime Function() _clock;
+  DateTime Function()? customClock;
+  DateTime Function() get clock => customClock ?? _clock;
 
-  ClinicalCaseDao(super.db, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+  ClinicalCaseDao(super.db, {Uuid? uuid, DateTime Function()? clock})
+      : _uuid = uuid ?? const Uuid(),
+        _clock = clock ?? (() => DateTime.now().toUtc());
 
   /// Streams all active (non-deleted, non-closed) clinical cases for a tenant,
   /// ordered by emergency priority (critical -> urgent -> routine) and admission time.
@@ -900,7 +905,7 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
     bool enqueueSync = true,
   }) {
     return transaction(() async {
-      final now = DateTime.now().toUtc();
+      final now = clock();
       if (!doseCompanion.visitId.present || doseCompanion.visitId.value.trim().isEmpty) {
         throw ArgumentError('visitId is required');
       }
@@ -919,6 +924,7 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
       if (!doseCompanion.medicineName.present || doseCompanion.medicineName.value.trim().isEmpty) {
         throw ArgumentError('medicineName is required');
       }
+      final medicineName = doseCompanion.medicineName.value.trim();
 
       if (!doseCompanion.doseQuantity.present) {
         throw ArgumentError('doseQuantity is required');
@@ -935,21 +941,41 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
       if (!doseCompanion.unit.present || doseCompanion.unit.value.trim().isEmpty) {
         throw ArgumentError('unit is required');
       }
+      final unit = doseCompanion.unit.value.trim();
 
       if (!doseCompanion.route.present || doseCompanion.route.value.trim().isEmpty) {
         throw ArgumentError('route is required');
       }
+      final route = doseCompanion.route.value.trim();
 
       if (!doseCompanion.veterinarianId.present || doseCompanion.veterinarianId.value.trim().isEmpty) {
         throw ArgumentError('veterinarianId is required');
       }
+      final vetId = doseCompanion.veterinarianId.value.trim();
+      final vetName = doseCompanion.veterinarianName.present
+          ? doseCompanion.veterinarianName.value.trim()
+          : null;
 
       if (!doseCompanion.administeredAt.present) {
         throw ArgumentError('administeredAt is required');
       }
+      final adminAt = doseCompanion.administeredAt.value;
+      if (adminAt.toUtc().isAfter(now.add(const Duration(minutes: 5)))) {
+        throw ArgumentError.value(adminAt, 'administeredAt', 'cannot be in the future beyond clock skew allowance');
+      }
 
       if (doseCompanion.tenantId.present && doseCompanion.tenantId.value != tenantId) {
         throw ArgumentError('tenantId mismatch: companion has ${doseCompanion.tenantId.value}, expected $tenantId');
+      }
+
+      final caseRow = await (select(clinicalCasesTable)
+            ..where((c) => c.id.equals(caseId) & c.tenantId.equals(tenantId)))
+          .getSingleOrNull();
+      if (caseRow == null) {
+        throw ArgumentError('Referenced case $caseId does not exist or does not belong to tenant $tenantId');
+      }
+      if (caseRow.patientId != patientId) {
+        throw ArgumentError('Case $caseId belongs to patient ${caseRow.patientId}, not $patientId');
       }
 
       final visit = await (select(visitsTable)
@@ -969,13 +995,21 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
 
       final effectiveCompanion = doseCompanion.copyWith(
         tenantId: Value(tenantId),
+        visitId: Value(visitId),
+        caseId: Value(caseId),
+        patientId: Value(patientId),
+        medicineName: Value(medicineName),
         doseQuantity: Value(normalized),
+        unit: Value(unit),
+        route: Value(route),
+        veterinarianId: Value(vetId),
+        veterinarianName: vetName != null ? Value(vetName) : const Value.absent(),
       );
       final savedDose = await into(doseAdministrationsTable).insertReturning(effectiveCompanion);
 
       // Touch visit updatedAt
-      await (update(visitsTable)..where((v) => v.id.equals(savedDose.visitId))).write(
-        VisitsTableCompanion(updatedAt: Value(DateTime.now())),
+      await (update(visitsTable)..where((v) => v.id.equals(visitId))).write(
+        VisitsTableCompanion(updatedAt: Value(now)),
       );
 
       if (enqueueSync) {
