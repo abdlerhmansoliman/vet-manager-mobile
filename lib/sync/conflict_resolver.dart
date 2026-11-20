@@ -95,6 +95,31 @@ class SyncRejection {
   });
 }
 
+/// Outcome status of an attempt to ingest a dose delta into relational storage.
+enum IngestStatus {
+  success,
+  retryable,
+  terminal,
+}
+
+/// Detailed result of dose delta ingestion with failure classification.
+class IngestOutcome {
+  final IngestStatus status;
+  final String? failureReason;
+
+  const IngestOutcome.success()
+      : status = IngestStatus.success,
+        failureReason = null;
+
+  const IngestOutcome.retryable(this.failureReason)
+      : status = IngestStatus.retryable;
+
+  const IngestOutcome.terminal(this.failureReason)
+      : status = IngestStatus.terminal;
+
+  bool get isSuccess => status == IngestStatus.success;
+}
+
 /// Force-Reconcile & Immutable Append-Only Conflict Resolver.
 ///
 /// Ambulatory veterinarians work in rural environments where offline collisions occur.
@@ -120,17 +145,37 @@ class ConflictResolver {
     DateTime Function()? clock,
   }) : _clock = clock ?? (() => DateTime.now().toUtc());
 
-  Future<void> _logReject(
-    String tenantId,
-    String entityType,
-    String? id,
-    String reason, [
-    Map<String, dynamic>? payload,
-  ]) async {
-    while (_recentRejections.length >= 500) {
-      _recentRejections.removeFirst();
-    }
+  /// Ensures sync_quarantine table exists with unique index on (tenant_id, entity_type, entity_id)
+  Future<void> _ensureQuarantineTable() async {
+    await db.customStatement('''
+      CREATE TABLE IF NOT EXISTS sync_quarantine (
+        id TEXT PRIMARY KEY,
+        tenant_id TEXT NOT NULL,
+        entity_type TEXT NOT NULL,
+        entity_id TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        is_retryable INTEGER NOT NULL,
+        payload TEXT,
+        created_at TEXT NOT NULL
+      );
+    ''');
+    await db.customStatement('''
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_sync_quarantine_dedup
+      ON sync_quarantine (tenant_id, entity_type, entity_id);
+    ''');
+  }
 
+  /// Records rejected or quarantined delta into transaction buffer and persists to sync_quarantine.
+  /// Fails closed: does not swallow SQLite persistence errors so the transaction aborts rather than losing records.
+  Future<void> _recordReject({
+    required String tenantId,
+    required String entityType,
+    required String? id,
+    required String reason,
+    required bool isRetryable,
+    required List<SyncRejection> buffer,
+    Map<String, dynamic>? payload,
+  }) async {
     String? snap;
     try {
       snap = payload != null ? jsonEncode(payload) : null;
@@ -139,13 +184,7 @@ class ConflictResolver {
     }
 
     final ts = _clock();
-    final isRetryable = const {
-      'case_not_found',
-      'visit_case_mismatch',
-      'administered_at_in_future',
-    }.contains(reason);
-
-    _recentRejections.add(SyncRejection(
+    buffer.add(SyncRejection(
       entityType: entityType,
       entityId: id,
       reason: reason,
@@ -155,39 +194,33 @@ class ConflictResolver {
       isRetryable: isRetryable,
     ));
 
-    // Persist to sync_quarantine SQLite table inside current transaction for forensics and out-of-order recovery
-    try {
-      await db.customStatement('''
-        CREATE TABLE IF NOT EXISTS sync_quarantine (
-          id TEXT PRIMARY KEY,
-          tenant_id TEXT NOT NULL,
-          entity_type TEXT NOT NULL,
-          entity_id TEXT,
-          reason TEXT NOT NULL,
-          is_retryable INTEGER NOT NULL,
-          payload TEXT,
-          created_at TEXT NOT NULL
-        );
-      ''');
+    final entityId = (id != null && id.trim().isNotEmpty) ? id.trim() : 'unidentified_${_uuid.v7()}';
 
-      await db.customInsert(
-        'INSERT INTO sync_quarantine (id, tenant_id, entity_type, entity_id, reason, is_retryable, payload, created_at) '
-        'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        variables: [
-          Variable<String>(_uuid.v7()),
-          Variable<String>(tenantId),
-          Variable<String>(entityType),
-          Variable<String>(id ?? ''),
-          Variable<String>(reason),
-          Variable<int>(isRetryable ? 1 : 0),
-          Variable<String>(snap ?? ''),
-          Variable<String>(ts.toIso8601String()),
-        ],
-      );
-    } catch (_) {
-      // Best-effort database quarantine logging
-    }
+    await _ensureQuarantineTable();
+
+    await db.customStatement('''
+      INSERT INTO sync_quarantine (id, tenant_id, entity_type, entity_id, reason, is_retryable, payload, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(tenant_id, entity_type, entity_id) DO UPDATE SET
+        reason = excluded.reason,
+        is_retryable = excluded.is_retryable,
+        payload = excluded.payload,
+        created_at = excluded.created_at;
+    ''', [
+      _uuid.v7(),
+      tenantId,
+      entityType,
+      entityId,
+      reason,
+      isRetryable ? 1 : 0,
+      snap ?? '',
+      ts.toIso8601String(),
+    ]);
   }
+
+  /// Second-level precision timestamp comparison for Drift/SQLite UTC dates
+  static bool _sameInstant(DateTime a, DateTime b) =>
+      a.toUtc().millisecondsSinceEpoch ~/ 1000 == b.toUtc().millisecondsSinceEpoch ~/ 1000;
 
   /// Processes server acknowledgment for an outbound mutation.
   Future<void> resolvePushAck(PushAckResult ack) async {
@@ -318,6 +351,7 @@ class ConflictResolver {
     required Map<String, dynamic> deltas,
   }) async {
     final now = _clock();
+    final pendingRejections = <SyncRejection>[];
 
     await db.transaction(() async {
       // 1. Clients
@@ -794,254 +828,251 @@ class ConflictResolver {
         }
       }
 
-      // 9. Dose Administrations
+      // 9. Dose Administrations (Inbound deltas)
       if (deltas['dose_administrations'] is List) {
         for (final rawItem in deltas['dose_administrations'] as List) {
           if (rawItem is! Map) {
-            await _logReject(tenantId, 'dose_administrations', null, 'malformed_item');
+            await _recordReject(
+              tenantId: tenantId,
+              entityType: 'dose_administrations',
+              id: null,
+              reason: 'malformed_item',
+              isRetryable: false,
+              buffer: pendingRejections,
+            );
             continue;
           }
           final item = Map<String, dynamic>.from(rawItem);
-
           final doseId = _firstNonBlank(item, ['id']);
-          final caseId = _firstNonBlank(item, ['case_id']);
-          final visitId = _firstNonBlank(item, ['visit_id']);
-          if (doseId == null || caseId == null || visitId == null) {
-            await _logReject(tenantId, 'dose_administrations', doseId, 'missing_identifiers', item);
-            continue;
+          final outcome = await _ingestDose(tenantId, item, now);
+          if (!outcome.isSuccess) {
+            await _recordReject(
+              tenantId: tenantId,
+              entityType: 'dose_administrations',
+              id: doseId,
+              reason: outcome.failureReason!,
+              isRetryable: outcome.status == IngestStatus.retryable,
+              buffer: pendingRejections,
+              payload: item,
+            );
           }
+        }
+      }
 
-          // Relational consistency: verify case and visit exist and are properly scoped to this tenant and hierarchy
-          final caseRow = await (db.select(db.clinicalCasesTable)
-                ..where((c) => c.id.equals(caseId) & c.tenantId.equals(tenantId)))
-              .getSingleOrNull();
-          if (caseRow == null) {
-            await _logReject(tenantId, 'dose_administrations', doseId, 'case_not_found', item);
-            continue;
-          }
+      // 10. Out-of-order quarantine recovery (Unconditional at transaction end)
+      // Evaluates retryable quarantined records for this tenant across batches
+      await _ensureQuarantineTable();
+      final quarantinedRows = await db.customSelect(
+        'SELECT id, payload FROM sync_quarantine WHERE tenant_id = ? AND entity_type = ? AND is_retryable = 1',
+        variables: [
+          Variable<String>(tenantId),
+          const Variable<String>('dose_administrations'),
+        ],
+      ).get();
 
-          final visitRow = await (db.select(db.visitsTable)
-                ..where((v) =>
-                    v.id.equals(visitId) &
-                    v.tenantId.equals(tenantId) &
-                    v.caseId.equals(caseId)))
-              .getSingleOrNull();
-          if (visitRow == null) {
-            await _logReject(tenantId, 'dose_administrations', doseId, 'visit_case_mismatch', item);
-            continue;
-          }
-
-          final patientId = _firstNonBlank(item, ['patient_id']) ?? caseRow.patientId;
-          if (patientId != caseRow.patientId || visitRow.patientId != patientId) {
-            await _logReject(tenantId, 'dose_administrations', doseId, 'patient_mismatch', item);
-            continue;
-          }
-
-          // Strictly require clinical data: medicine name, valid decimal quantity > 0, unit, route, and administered_at
-          final medicineName = _firstNonBlank(item, ['medicine_name', 'product_name']);
-          if (medicineName == null) {
-            await _logReject(tenantId, 'dose_administrations', doseId, 'missing_medicine_name', item);
-            continue;
-          }
-
-          // Quantity and unit pairing: do not mix base units with display units
-          final rawQty = _firstNonBlank(item, ['dose_quantity', 'dose_amount']);
-          String? unit = _firstNonBlank(item, ['unit']);
-          String? doseQty;
-
-          if (rawQty != null) {
-            final normalized = normalizeDoseQty(rawQty);
-            if (normalized == null) {
-              await _logReject(tenantId, 'dose_administrations', doseId, 'invalid_quantity', item);
-              continue;
-            }
-            doseQty = normalized;
-          } else {
-            // Check base unit pair if display quantity was omitted
-            final rawBaseQty = _firstNonBlank(item, ['dose_amount_base_units']);
-            final baseUnit = _firstNonBlank(item, ['base_unit']);
-            if (rawBaseQty != null && baseUnit != null) {
-              final normalized = normalizeDoseQty(rawBaseQty);
-              if (normalized == null) {
-                await _logReject(tenantId, 'dose_administrations', doseId, 'invalid_quantity', item);
-                continue;
-              }
-              doseQty = normalized;
-              unit = baseUnit;
-            } else if (rawBaseQty != null && baseUnit == null) {
-              await _logReject(tenantId, 'dose_administrations', doseId, 'missing_unit', item);
-              continue;
-            }
-          }
-
-          if (doseQty == null || unit == null) {
-            await _logReject(tenantId, 'dose_administrations', doseId, doseQty == null ? 'invalid_quantity' : 'missing_unit', item);
-            continue;
-          }
-
-          final route = _firstNonBlank(item, ['route', 'route_administered']);
-          if (route == null) {
-            await _logReject(tenantId, 'dose_administrations', doseId, 'missing_route', item);
-            continue;
-          }
-
-          // AdministeredAt must be legally present and valid; never fallback to created_at
-          final administeredAt = parseUtc(item['administered_at']);
-          if (administeredAt == null) {
-            await _logReject(tenantId, 'dose_administrations', doseId, 'invalid_administered_at', item);
-            continue;
-          }
-          if (administeredAt.isAfter(now.add(const Duration(minutes: 5)))) {
-            await _logReject(tenantId, 'dose_administrations', doseId, 'administered_at_in_future', item);
-            continue;
-          }
-
-          // Legally required administering clinician: must never fabricate a clinician
-          final vetId = _firstNonBlank(item, ['administered_by_user_id', 'veterinarian_id']);
-          if (vetId == null) {
-            await _logReject(tenantId, 'dose_administrations', doseId, 'missing_administering_clinician', item);
-            continue;
-          }
-
-          final vetName = _firstNonBlank(item, ['veterinarian_name']) ??
-              (vetId == caseRow.primaryVeterinarianId ? caseRow.primaryVeterinarianName : null) ??
-              (vetId == visitRow.veterinarianId ? visitRow.veterinarianName : null);
-          if (vetName == null) {
-            await _logReject(tenantId, 'dose_administrations', doseId, 'missing_veterinarian_name', item);
-            continue;
-          }
-
-          final notes = _firstNonBlank(item, ['clinical_notes', 'notes']);
-
-          // Multi-tenant isolation & offline local mutation protection:
-          final existing = await (db.select(db.doseAdministrationsTable)
-                ..where((d) => d.id.equals(doseId)))
-              .getSingleOrNull();
-
-          if (existing != null) {
-            // Cross-tenant collision guard: NEVER overwrite a record belonging to another tenant
-            if (existing.tenantId != tenantId) {
-              await _logReject(tenantId, 'dose_administrations', doseId, 'cross_tenant_collision', item);
-              continue;
-            }
-            // Conflict resolution: protect un-synced offline local mutations from blind server overwrites
-            if (existing.syncStatus != 'synced') {
-              await _logReject(tenantId, 'dose_administrations', doseId, 'local_pending_mutation', item);
-              continue;
-            }
-            // Immutable dose administration guard: clinical dose records are strictly append-only.
-            // Reject any server delta attempting to mutate the medicine, dosage quantity, unit, route, or administration timestamp.
-            if (existing.medicineName != medicineName ||
-                existing.doseQuantity != doseQty ||
-                existing.unit != unit ||
-                existing.route != route ||
-                existing.administeredAt.toUtc() != administeredAt.toUtc()) {
-              await _logReject(tenantId, 'dose_administrations', doseId, 'immutable_record', item);
-              continue;
-            }
-          }
-
-          final createdAt = (existing != null)
-              ? existing.createdAt
-              : (parseUtc(item['created_at']) ?? administeredAt);
-
-          await db.into(db.doseAdministrationsTable).insertOnConflictUpdate(
-            DoseAdministrationsTableCompanion(
-              id: Value(doseId),
-              tenantId: Value(tenantId),
-              visitId: Value(visitId),
-              caseId: Value(caseId),
-              patientId: Value(patientId),
-              medicineName: Value(medicineName),
-              doseQuantity: Value(doseQty),
-              unit: Value(unit),
-              route: Value(route),
-              clinicalNotes: Value(notes ?? existing?.clinicalNotes),
-              veterinarianId: Value(vetId),
-              veterinarianName: Value(vetName),
-              administeredAt: Value(administeredAt),
-              createdAt: Value(createdAt),
-              syncStatus: const Value('synced'),
-            ),
-          );
+      for (final qRow in quarantinedRows) {
+        final qPayloadStr = qRow.data['payload'] as String?;
+        if (qPayloadStr == null || qPayloadStr == '<unencodable>') {
+          await db.customStatement('DELETE FROM sync_quarantine WHERE id = ?', [qRow.data['id']]);
+          continue;
         }
 
-        // Out-of-order recovery: retry quarantined records for this tenant whose parents may have arrived in this batch
+        Map<String, dynamic> qMap;
         try {
-          final quarantinedRows = await db.customSelect(
-            'SELECT id, payload FROM sync_quarantine WHERE tenant_id = ? AND entity_type = ? AND is_retryable = 1',
-            variables: [
-              Variable<String>(tenantId),
-              const Variable<String>('dose_administrations'),
-            ],
-          ).get();
-
-          for (final qRow in quarantinedRows) {
-            final qPayloadStr = qRow.data['payload'] as String?;
-            if (qPayloadStr == null || qPayloadStr == '<unencodable>') continue;
-            try {
-              final qItem = jsonDecode(qPayloadStr);
-              if (qItem is! Map) continue;
-              final qMap = Map<String, dynamic>.from(qItem);
-              final qDoseId = _firstNonBlank(qMap, ['id']);
-              final qCaseId = _firstNonBlank(qMap, ['case_id']);
-              final qVisitId = _firstNonBlank(qMap, ['visit_id']);
-              if (qDoseId == null || qCaseId == null || qVisitId == null) continue;
-
-              final qAdminAt = parseUtc(qMap['administered_at']);
-              if (qAdminAt == null || qAdminAt.isAfter(now.add(const Duration(minutes: 5)))) {
-                continue;
-              }
-
-              final caseExists = await (db.select(db.clinicalCasesTable)
-                    ..where((c) => c.id.equals(qCaseId) & c.tenantId.equals(tenantId)))
-                  .getSingleOrNull();
-              final visitExists = await (db.select(db.visitsTable)
-                    ..where((v) => v.id.equals(qVisitId) & v.tenantId.equals(tenantId) & v.caseId.equals(qCaseId)))
-                  .getSingleOrNull();
-
-              if (caseExists != null && visitExists != null) {
-                final qMed = _firstNonBlank(qMap, ['medicine_name', 'product_name']);
-                final qQty = normalizeDoseQty(_firstNonBlank(qMap, ['dose_quantity', 'dose_amount']) ?? '');
-                final qUnit = _firstNonBlank(qMap, ['unit']);
-                final qRoute = _firstNonBlank(qMap, ['route', 'route_administered']);
-                final qVetId = _firstNonBlank(qMap, ['administered_by_user_id', 'veterinarian_id']);
-                final qVetName = _firstNonBlank(qMap, ['veterinarian_name']) ??
-                    (qVetId == caseExists.primaryVeterinarianId ? caseExists.primaryVeterinarianName : null) ??
-                    (qVetId == visitExists.veterinarianId ? visitExists.veterinarianName : null);
-
-                if (qMed != null && qQty != null && qUnit != null && qRoute != null && qAdminAt != null && qVetId != null && qVetName != null) {
-                  await db.into(db.doseAdministrationsTable).insertOnConflictUpdate(
-                    DoseAdministrationsTableCompanion(
-                      id: Value(qDoseId),
-                      tenantId: Value(tenantId),
-                      visitId: Value(qVisitId),
-                      caseId: Value(qCaseId),
-                      patientId: Value(caseExists.patientId),
-                      medicineName: Value(qMed),
-                      doseQuantity: Value(qQty),
-                      unit: Value(qUnit),
-                      route: Value(qRoute),
-                      clinicalNotes: Value(_firstNonBlank(qMap, ['clinical_notes', 'notes'])),
-                      veterinarianId: Value(qVetId),
-                      veterinarianName: Value(qVetName),
-                      administeredAt: Value(qAdminAt),
-                      createdAt: Value(parseUtc(qMap['created_at']) ?? qAdminAt),
-                      syncStatus: const Value('synced'),
-                    ),
-                  );
-
-                  await db.customStatement(
-                    'DELETE FROM sync_quarantine WHERE id = ?',
-                    [qRow.data['id']],
-                  );
-                }
-              }
-            } catch (_) {}
+          final decoded = jsonDecode(qPayloadStr);
+          if (decoded is! Map) {
+            await db.customStatement('DELETE FROM sync_quarantine WHERE id = ?', [qRow.data['id']]);
+            continue;
           }
-        } catch (_) {}
+          qMap = Map<String, dynamic>.from(decoded);
+        } catch (_) {
+          await db.customStatement('DELETE FROM sync_quarantine WHERE id = ?', [qRow.data['id']]);
+          continue;
+        }
+
+        final outcome = await _ingestDose(tenantId, qMap, now);
+        if (outcome.isSuccess) {
+          await db.customStatement('DELETE FROM sync_quarantine WHERE id = ?', [qRow.data['id']]);
+        } else if (outcome.status == IngestStatus.terminal) {
+          await db.customStatement(
+            'UPDATE sync_quarantine SET is_retryable = 0, reason = ? WHERE id = ?',
+            [outcome.failureReason, qRow.data['id']],
+          );
+        }
       }
     });
+
+    // Transaction committed: buffer flushed to in-memory audit log
+    for (final r in pendingRejections) {
+      while (_recentRejections.length >= 500) {
+        _recentRejections.removeFirst();
+      }
+      _recentRejections.add(r);
+    }
+  }
+
+  /// Unified Dose Ingestion Pipeline.
+  /// Shared by direct delta ingestion and out-of-order quarantine recovery.
+  Future<IngestOutcome> _ingestDose(
+    String tenantId,
+    Map<String, dynamic> item,
+    DateTime now,
+  ) async {
+    final doseId = _firstNonBlank(item, ['id']);
+    final caseId = _firstNonBlank(item, ['case_id']);
+    final visitId = _firstNonBlank(item, ['visit_id']);
+    if (doseId == null || caseId == null || visitId == null) {
+      return const IngestOutcome.terminal('missing_identifiers');
+    }
+
+    // Relational consistency: check case exists for this tenant
+    final caseRow = await (db.select(db.clinicalCasesTable)
+          ..where((c) => c.id.equals(caseId) & c.tenantId.equals(tenantId)))
+        .getSingleOrNull();
+    if (caseRow == null) {
+      return const IngestOutcome.retryable('case_not_found');
+    }
+
+    // Check visit exists for this tenant
+    final visitRow = await (db.select(db.visitsTable)
+          ..where((v) => v.id.equals(visitId) & v.tenantId.equals(tenantId)))
+        .getSingleOrNull();
+    if (visitRow == null) {
+      return const IngestOutcome.retryable('visit_not_found');
+    }
+
+    // Check visit belongs to the referenced case
+    if (visitRow.caseId != caseId) {
+      return const IngestOutcome.terminal('visit_case_mismatch');
+    }
+
+    // Patient verification
+    final patientId = _firstNonBlank(item, ['patient_id']) ?? caseRow.patientId;
+    if (patientId != caseRow.patientId || visitRow.patientId != patientId) {
+      return const IngestOutcome.terminal('patient_mismatch');
+    }
+
+    // Strictly require clinical data: medicine name, valid decimal quantity > 0, unit, route, and administered_at
+    final medicineName = _firstNonBlank(item, ['medicine_name', 'product_name']);
+    if (medicineName == null) {
+      return const IngestOutcome.terminal('missing_medicine_name');
+    }
+
+    // Quantity and unit pairing: do not mix base units with display units
+    final rawQty = _firstNonBlank(item, ['dose_quantity', 'dose_amount']);
+    String? unit = _firstNonBlank(item, ['unit']);
+    String? doseQty;
+
+    if (rawQty != null) {
+      final normalized = normalizeDoseQty(rawQty);
+      if (normalized == null) {
+        return const IngestOutcome.terminal('invalid_quantity');
+      }
+      doseQty = normalized;
+    } else {
+      // Check base unit pair if display quantity was omitted
+      final rawBaseQty = _firstNonBlank(item, ['dose_amount_base_units']);
+      final baseUnit = _firstNonBlank(item, ['base_unit']);
+      if (rawBaseQty != null && baseUnit != null) {
+        final normalized = normalizeDoseQty(rawBaseQty);
+        if (normalized == null) {
+          return const IngestOutcome.terminal('invalid_quantity');
+        }
+        doseQty = normalized;
+        unit = baseUnit;
+      } else if (rawBaseQty != null && baseUnit == null) {
+        return const IngestOutcome.terminal('missing_unit');
+      }
+    }
+
+    if (doseQty == null || unit == null) {
+      return IngestOutcome.terminal(doseQty == null ? 'invalid_quantity' : 'missing_unit');
+    }
+
+    final route = _firstNonBlank(item, ['route', 'route_administered']);
+    if (route == null) {
+      return const IngestOutcome.terminal('missing_route');
+    }
+
+    // AdministeredAt must be legally present and valid; never fallback to created_at
+    final administeredAt = parseUtc(item['administered_at']);
+    if (administeredAt == null) {
+      return const IngestOutcome.terminal('invalid_administered_at');
+    }
+    if (administeredAt.isAfter(now.add(const Duration(minutes: 5)))) {
+      return const IngestOutcome.terminal('administered_at_in_future');
+    }
+
+    // Legally required administering clinician: must never fabricate a clinician
+    final vetId = _firstNonBlank(item, ['administered_by_user_id', 'veterinarian_id']);
+    if (vetId == null) {
+      return const IngestOutcome.terminal('missing_administering_clinician');
+    }
+
+    final vetName = _firstNonBlank(item, ['veterinarian_name']) ??
+        (vetId == caseRow.primaryVeterinarianId ? caseRow.primaryVeterinarianName : null) ??
+        (vetId == visitRow.veterinarianId ? visitRow.veterinarianName : null);
+    if (vetName == null) {
+      return const IngestOutcome.terminal('missing_veterinarian_name');
+    }
+
+    final notes = _firstNonBlank(item, ['clinical_notes', 'notes']);
+
+    // Multi-tenant isolation & offline local mutation protection:
+    final existing = await (db.select(db.doseAdministrationsTable)
+          ..where((d) => d.id.equals(doseId)))
+        .getSingleOrNull();
+
+    if (existing != null) {
+      // Cross-tenant collision guard: NEVER overwrite a record belonging to another tenant
+      if (existing.tenantId != tenantId) {
+        return const IngestOutcome.terminal('cross_tenant_collision');
+      }
+      // Conflict resolution: protect un-synced offline local mutations from blind server overwrites
+      if (existing.syncStatus != 'synced') {
+        return const IngestOutcome.terminal('local_pending_mutation');
+      }
+      // Immutable dose administration guard: clinical dose records are strictly append-only.
+      // Protect medicine name, normalized dosage quantity, unit, route, visitId, caseId, patientId, vetId, and timestamp.
+      final existingQty = DoseValidators.normalizeDoseQty(existing.doseQuantity);
+      if (existing.medicineName != medicineName ||
+          existingQty != doseQty ||
+          existing.unit != unit ||
+          existing.route != route ||
+          existing.visitId != visitId ||
+          existing.caseId != caseId ||
+          existing.patientId != patientId ||
+          existing.veterinarianId != vetId ||
+          !_sameInstant(existing.administeredAt, administeredAt)) {
+        return const IngestOutcome.terminal('immutable_record');
+      }
+    }
+
+    final createdAt = (existing != null)
+        ? existing.createdAt
+        : (parseUtc(item['created_at']) ?? administeredAt);
+
+    await db.into(db.doseAdministrationsTable).insertOnConflictUpdate(
+      DoseAdministrationsTableCompanion(
+        id: Value(doseId),
+        tenantId: Value(tenantId),
+        visitId: Value(visitId),
+        caseId: Value(caseId),
+        patientId: Value(patientId),
+        medicineName: Value(medicineName),
+        doseQuantity: Value(doseQty),
+        unit: Value(unit),
+        route: Value(route),
+        clinicalNotes: Value(notes ?? existing?.clinicalNotes),
+        veterinarianId: Value(vetId),
+        veterinarianName: Value(vetName),
+        administeredAt: Value(administeredAt),
+        createdAt: Value(createdAt),
+        syncStatus: const Value('synced'),
+      ),
+    );
+
+    return const IngestOutcome.success();
   }
 
   /// Forwarded to DoseValidators for clean architectural layering and backward compatibility.

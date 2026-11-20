@@ -901,6 +901,25 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
   }) {
     return transaction(() async {
       final now = DateTime.now().toUtc();
+      if (!doseCompanion.visitId.present || doseCompanion.visitId.value.trim().isEmpty) {
+        throw ArgumentError('visitId is required');
+      }
+      final visitId = doseCompanion.visitId.value.trim();
+
+      if (!doseCompanion.caseId.present || doseCompanion.caseId.value.trim().isEmpty) {
+        throw ArgumentError('caseId is required');
+      }
+      final caseId = doseCompanion.caseId.value.trim();
+
+      if (!doseCompanion.patientId.present || doseCompanion.patientId.value.trim().isEmpty) {
+        throw ArgumentError('patientId is required');
+      }
+      final patientId = doseCompanion.patientId.value.trim();
+
+      if (!doseCompanion.medicineName.present || doseCompanion.medicineName.value.trim().isEmpty) {
+        throw ArgumentError('medicineName is required');
+      }
+
       if (!doseCompanion.doseQuantity.present) {
         throw ArgumentError('doseQuantity is required');
       }
@@ -913,11 +932,26 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
         );
       }
 
+      if (!doseCompanion.unit.present || doseCompanion.unit.value.trim().isEmpty) {
+        throw ArgumentError('unit is required');
+      }
+
+      if (!doseCompanion.route.present || doseCompanion.route.value.trim().isEmpty) {
+        throw ArgumentError('route is required');
+      }
+
+      if (!doseCompanion.veterinarianId.present || doseCompanion.veterinarianId.value.trim().isEmpty) {
+        throw ArgumentError('veterinarianId is required');
+      }
+
+      if (!doseCompanion.administeredAt.present) {
+        throw ArgumentError('administeredAt is required');
+      }
+
       if (doseCompanion.tenantId.present && doseCompanion.tenantId.value != tenantId) {
         throw ArgumentError('tenantId mismatch: companion has ${doseCompanion.tenantId.value}, expected $tenantId');
       }
 
-      final visitId = doseCompanion.visitId.value;
       final visit = await (select(visitsTable)
             ..where((v) => v.id.equals(visitId) & v.tenantId.equals(tenantId)))
           .getSingleOrNull();
@@ -925,9 +959,12 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
         throw ArgumentError('Referenced visit $visitId does not exist or does not belong to tenant $tenantId');
       }
 
-      final caseId = doseCompanion.caseId.value;
       if (visit.caseId != caseId) {
         throw ArgumentError('Visit $visitId belongs to case ${visit.caseId}, not $caseId');
+      }
+
+      if (visit.patientId != patientId) {
+        throw ArgumentError('Visit $visitId belongs to patient ${visit.patientId}, not $patientId');
       }
 
       final effectiveCompanion = doseCompanion.copyWith(

@@ -1739,6 +1739,50 @@ void main() {
         throwsA(isA<ArgumentError>()),
       );
 
+      // 8. Absent visitId
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: tenantId,
+          doseCompanion: makeCompanion('fail-8', '1.0000').copyWith(
+            visitId: const Value.absent(),
+          ),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // 9. Absent caseId
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: tenantId,
+          doseCompanion: makeCompanion('fail-9', '1.0000').copyWith(
+            caseId: const Value.absent(),
+          ),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // 10. Absent patientId
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: tenantId,
+          doseCompanion: makeCompanion('fail-10', '1.0000').copyWith(
+            patientId: const Value.absent(),
+          ),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // 11. Patient mismatch between companion and visit
+      await expectLater(
+        db.clinicalCaseDao.recordDoseAdministration(
+          tenantId: tenantId,
+          doseCompanion: makeCompanion('fail-11', '1.0000').copyWith(
+            patientId: const Value('different-patient-id'),
+          ),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
       // Verify fail-closed atomicity: neither dose administrations nor sync queue have any rows for failed IDs
       final savedDoses = await (db.select(db.doseAdministrationsTable)
             ..where((d) => d.id.like('fail-%')))
@@ -1937,7 +1981,34 @@ void main() {
             ),
           );
 
-      // Inbound delta attempts to tamper with medication name and quantity
+      // 1. Inbound delta redelivery with subsecond milliseconds (.456Z) matching same second
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-imm-1',
+              'case_id': 'case-imm-1',
+              'visit_id': 'visit-imm-1',
+              'patient_id': 'pat-imm-1',
+              'medicine_name': 'Original Morphine 10mg',
+              'dose_quantity': '1.0000',
+              'unit': 'ml',
+              'route': 'IV',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': '${fixedNow.subtract(const Duration(hours: 1)).toIso8601String().split('.').first}.456Z',
+            },
+          ],
+        },
+      );
+      // Must NOT be rejected
+      expect(
+        resolver.recentRejections.any((r) => r.entityId == 'dose-imm-1'),
+        isFalse,
+      );
+
+      // 2. Inbound delta attempts to tamper with medication name and quantity
       await resolver.applyServerDeltas(
         tenantId: tenantId,
         deltas: {
@@ -1972,6 +2043,56 @@ void main() {
         resolver.recentRejections.any((r) => r.entityId == 'dose-imm-1' && r.reason == 'immutable_record'),
         isTrue,
       );
+
+      // 3. Inbound delta attempts to tamper with administering clinician (veterinarian_id)
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-imm-1',
+              'case_id': 'case-imm-1',
+              'visit_id': 'visit-imm-1',
+              'patient_id': 'pat-imm-1',
+              'medicine_name': 'Original Morphine 10mg',
+              'dose_quantity': '1.0000',
+              'unit': 'ml',
+              'route': 'IV',
+              'administered_by_user_id': 'vet-tampered',
+              'veterinarian_name': 'Dr. Imposter',
+              'administered_at': fixedNow.subtract(const Duration(hours: 1)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final rejectionsAfterVet = resolver.recentRejections.where((r) => r.entityId == 'dose-imm-1' && r.reason == 'immutable_record').toList();
+      expect(rejectionsAfterVet.length, 2);
+
+      // 4. Inbound delta attempts to tamper with administered_at timestamp (different second)
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-imm-1',
+              'case_id': 'case-imm-1',
+              'visit_id': 'visit-imm-1',
+              'patient_id': 'pat-imm-1',
+              'medicine_name': 'Original Morphine 10mg',
+              'dose_quantity': '1.0000',
+              'unit': 'ml',
+              'route': 'IV',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(hours: 1, seconds: 10)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final rejectionsAfterTs = resolver.recentRejections.where((r) => r.entityId == 'dose-imm-1' && r.reason == 'immutable_record').toList();
+      expect(rejectionsAfterTs.length, 3);
     });
 
     test('ConflictResolver persists rejections to sync_quarantine and recovers retryable records out-of-order', () async {
@@ -2070,10 +2191,10 @@ void main() {
             ),
           );
 
-      // Trigger delta ingestion (empty dose list will trigger quarantine recovery)
+      // Trigger delta ingestion with empty map (unconditional quarantine recovery)
       await resolver.applyServerDeltas(
         tenantId: tenantId,
-        deltas: {'dose_administrations': <Map<String, dynamic>>[]},
+        deltas: {},
       );
 
       // Quarantined dose must now be recovered into relational table
@@ -2092,6 +2213,198 @@ void main() {
       ).get();
 
       expect(remainingQuarantine, isEmpty);
+    });
+
+    test('ConflictResolver deduplicates quarantine entries and classifies retryability strictly', () async {
+      const tenantId = 'tenant-alpha';
+
+      // Seed base case
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-split-1',
+              tenantId: tenantId,
+              name: 'Split Owner',
+              phonePrimary: '555-3333',
+              clientType: const Value('individual'),
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-split-1',
+              tenantId: tenantId,
+              clientId: 'c-split-1',
+              nameOrTag: 'Split Patient',
+              species: 'Canine',
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-split-1',
+              tenantId: tenantId,
+              caseNumber: 'CAS-SPLIT-001',
+              patientId: 'pat-split-1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'Split Test',
+              admittedAt: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-split-2',
+              tenantId: tenantId,
+              caseNumber: 'CAS-SPLIT-002',
+              patientId: 'pat-split-1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'Second Case',
+              admittedAt: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-belonging-to-case-2',
+              tenantId: tenantId,
+              caseId: 'case-split-2',
+              patientId: 'pat-split-1',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'Visit for Case 2',
+              visitDate: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      // 1. visit_not_found: Case exists, but visit does not exist yet -> RETRYABLE
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-split-retry',
+              'case_id': 'case-split-1',
+              'visit_id': 'visit-not-yet-created',
+              'patient_id': 'pat-split-1',
+              'medicine_name': 'Amoxicillin 250mg',
+              'dose_quantity': '1.0000',
+              'unit': 'tablet',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(minutes: 10)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final qRetry1 = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-split-retry')],
+      ).get();
+      expect(qRetry1.length, 1);
+      expect(qRetry1.first.data['reason'], 'visit_not_found');
+      expect(qRetry1.first.data['is_retryable'], 1);
+
+      // 2. Quarantine Deduplication: Redelivery of same item upserts rather than duplicates
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-split-retry',
+              'case_id': 'case-split-1',
+              'visit_id': 'visit-not-yet-created',
+              'patient_id': 'pat-split-1',
+              'medicine_name': 'Amoxicillin 250mg',
+              'dose_quantity': '1.0000',
+              'unit': 'tablet',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(minutes: 10)).toIso8601String(),
+              'clinical_notes': 'Updated delivery snapshot notes',
+            },
+          ],
+        },
+      );
+
+      final qRetryDedup = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-split-retry')],
+      ).get();
+      expect(qRetryDedup.length, 1); // Exact deduplication!
+      expect(qRetryDedup.first.data['payload'], contains('Updated delivery snapshot notes'));
+
+      // 3. visit_case_mismatch: Visit exists, but belongs to case-split-2 instead of case-split-1 -> TERMINAL (is_retryable = 0)
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-split-mismatch',
+              'case_id': 'case-split-1',
+              'visit_id': 'visit-belonging-to-case-2',
+              'patient_id': 'pat-split-1',
+              'medicine_name': 'Amoxicillin 250mg',
+              'dose_quantity': '1.0000',
+              'unit': 'tablet',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.subtract(const Duration(minutes: 10)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final qMismatch = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-split-mismatch')],
+      ).get();
+      expect(qMismatch.length, 1);
+      expect(qMismatch.first.data['reason'], 'visit_case_mismatch');
+      expect(qMismatch.first.data['is_retryable'], 0); // Terminal!
+
+      // 4. administered_at_in_future -> TERMINAL (is_retryable = 0)
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-split-future',
+              'case_id': 'case-split-2',
+              'visit_id': 'visit-belonging-to-case-2',
+              'patient_id': 'pat-split-1',
+              'medicine_name': 'Amoxicillin 250mg',
+              'dose_quantity': '1.0000',
+              'unit': 'tablet',
+              'route': 'PO',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.add(const Duration(minutes: 20)).toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final qFuture = await db.customSelect(
+        'SELECT * FROM sync_quarantine WHERE entity_id = ?',
+        variables: [const Variable<String>('dose-split-future')],
+      ).get();
+      expect(qFuture.length, 1);
+      expect(qFuture.first.data['reason'], 'administered_at_in_future');
+      expect(qFuture.first.data['is_retryable'], 0); // Terminal!
     });
 
     test('ConflictResolver.parseUtc handles subsecond precision up to 9 digits and strictly validates timezone offsets', () {
