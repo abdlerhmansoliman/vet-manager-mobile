@@ -2744,7 +2744,27 @@ void main() {
             ),
           );
 
-      // 2. Ingest dose with future timestamp (terminal rejection, is_retryable = 0)
+      // Seed an existing synced dose to trigger immutable_record
+      await db.into(db.doseAdministrationsTable).insert(
+            DoseAdministrationsTableCompanion.insert(
+              id: 'dose-term-protect',
+              tenantId: tenantId,
+              visitId: 'visit-term-1',
+              caseId: 'case-term-1',
+              patientId: 'pat-term-1',
+              medicineName: 'Morphine',
+              doseQuantity: '1.0000',
+              unit: 'ml',
+              route: 'IV',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              administeredAt: fixedNow,
+              createdAt: fixedNow,
+              syncStatus: const Value('synced'),
+            ),
+          );
+
+      // 2. Ingest dose delta attempting clinical modification (terminal rejection, immutable_record, is_retryable = 0)
       await resolver.applyServerDeltas(
         tenantId: tenantId,
         deltas: {
@@ -2754,13 +2774,13 @@ void main() {
               'case_id': 'case-term-1',
               'visit_id': 'visit-term-1',
               'patient_id': 'pat-term-1',
-              'medicine_name': 'Morphine',
+              'medicine_name': 'Ketamine', // Mutation rejected by immutability guard
               'dose_quantity': '1.0000',
               'unit': 'ml',
               'route': 'IV',
               'administered_by_user_id': 'vet-1',
               'veterinarian_name': 'Dr. John Miller',
-              'administered_at': fixedNow.add(const Duration(minutes: 30)).toIso8601String(),
+              'administered_at': fixedNow.toIso8601String(),
             },
           ],
         },
@@ -2771,6 +2791,7 @@ void main() {
         variables: [const Variable<String>('dose-term-protect')],
       ).get();
       expect(qTerm.first.data['is_retryable'], 0);
+      expect(qTerm.first.data['reason'], 'immutable_record');
       final firstSeenAt = qTerm.first.data['first_seen_at'];
 
       // 3. Later redelivery has a missing visit (ordinarily retryable)
@@ -2783,13 +2804,13 @@ void main() {
               'case_id': 'case-term-1',
               'visit_id': 'visit-missing-now',
               'patient_id': 'pat-term-1',
-              'medicine_name': 'Morphine',
+              'medicine_name': 'Ketamine',
               'dose_quantity': '1.0000',
               'unit': 'ml',
               'route': 'IV',
               'administered_by_user_id': 'vet-1',
               'veterinarian_name': 'Dr. John Miller',
-              'administered_at': fixedNow.subtract(const Duration(minutes: 10)).toIso8601String(),
+              'administered_at': fixedNow.toIso8601String(),
             },
           ],
         },
@@ -2800,12 +2821,393 @@ void main() {
         variables: [const Variable<String>('dose-term-protect')],
       ).get();
 
-      // is_retryable MUST REMAIN 0 (MIN(0, 1) == 0)
+      // is_retryable MUST REMAIN 0 (sticky for immutable_record)
       expect(qAfter.first.data['is_retryable'], 0);
+      expect(qAfter.first.data['reason'], 'immutable_record');
       // first_seen_at must be preserved
       expect(qAfter.first.data['first_seen_at'], firstSeenAt);
       // attempts must be incremented to 2
       expect(qAfter.first.data['attempts'], 2);
+    });
+
+    test('M1: Corrected payload after payload rejection becomes retryable and recovers when visit arrives', () async {
+      const tenantId = 'tenant-alpha';
+
+      // 0. Seed base hierarchy: client, patient, case, initial visit
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-m1',
+              tenantId: tenantId,
+              name: 'Owner M1',
+              phonePrimary: '555-1111',
+              clientType: const Value('individual'),
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-m1',
+              tenantId: tenantId,
+              clientId: 'c-m1',
+              nameOrTag: 'Patient M1',
+              species: 'Canine',
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-m1',
+              tenantId: tenantId,
+              caseNumber: 'CAS-M1',
+              patientId: 'pat-m1',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'M1 test',
+              admittedAt: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-m1',
+              tenantId: tenantId,
+              caseId: 'case-m1',
+              patientId: 'pat-m1',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'Visit M1',
+              visitDate: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      // 1. Ingest dose referencing existing visit-m1, but missing route (payload rejection, is_retryable = 0)
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-m1-test',
+              'case_id': 'case-m1',
+              'visit_id': 'visit-m1',
+              'patient_id': 'pat-m1',
+              'medicine_name': 'Morphine',
+              'dose_quantity': '1.0000',
+              'unit': 'ml',
+              // route missing
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final qInitial = await (db.select(db.syncQuarantineTable)
+            ..where((q) => q.entityId.equals('dose-m1-test')))
+          .getSingle();
+      expect(qInitial.isRetryable, isFalse);
+      expect(qInitial.reason, 'missing_route');
+      expect(qInitial.attempts, 1);
+
+      // 2. Server redelivers corrected payload with route, but pointing to visit-future-m1 which does not exist yet (retryable)
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-m1-test',
+              'case_id': 'case-m1',
+              'visit_id': 'visit-future-m1',
+              'patient_id': 'pat-m1',
+              'medicine_name': 'Morphine',
+              'dose_quantity': '1.0000',
+              'unit': 'ml',
+              'route': 'IV', // Corrected!
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      final qCorrected = await (db.select(db.syncQuarantineTable)
+            ..where((q) => q.entityId.equals('dose-m1-test')))
+          .getSingle();
+      // Must NOT be stuck at 0: payload error was corrected, so it flipped to retryable!
+      expect(qCorrected.isRetryable, isTrue);
+      expect(qCorrected.reason, 'visit_not_found');
+      expect(qCorrected.attempts, 2);
+
+      // 3. Now the missing visit arrives
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'visits': [
+            {
+              'id': 'visit-future-m1',
+              'case_id': 'case-m1',
+              'title': 'Arrived Visit',
+              'visit_type': 'consultation',
+              'visit_date': fixedNow.toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      // 4. Quarantined dose must have recovered and ingested into doseAdministrationsTable
+      final recoveredDose = await (db.select(db.doseAdministrationsTable)
+            ..where((d) => d.id.equals('dose-m1-test')))
+          .getSingleOrNull();
+      expect(recoveredDose, isNotNull);
+      expect(recoveredDose!.route, 'IV');
+
+      // Quarantine table must be cleared of this dose
+      final qFinal = await (db.select(db.syncQuarantineTable)
+            ..where((q) => q.entityId.equals('dose-m1-test')))
+          .getSingleOrNull();
+      expect(qFinal, isNull);
+    });
+
+    test('M2: Legacy untrimmed values in existing records do not trigger false immutable_record rejections', () async {
+      const tenantId = 'tenant-alpha';
+
+      // Seed hierarchy first
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-m2',
+              tenantId: tenantId,
+              name: 'Owner M2',
+              phonePrimary: '555-2222',
+              clientType: const Value('individual'),
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-m2',
+              tenantId: tenantId,
+              clientId: 'c-m2',
+              nameOrTag: 'Patient M2',
+              species: 'Canine',
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-m2',
+              tenantId: tenantId,
+              caseNumber: 'CAS-M2',
+              patientId: 'pat-m2',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'M2 test',
+              admittedAt: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-m2',
+              tenantId: tenantId,
+              caseId: 'case-m2',
+              patientId: 'pat-m2',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'Visit M2',
+              visitDate: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      // Pre-seed an existing row that had leading/trailing whitespace in fields
+      await db.into(db.doseAdministrationsTable).insert(
+            DoseAdministrationsTableCompanion.insert(
+              id: 'dose-untrimmed-legacy',
+              tenantId: tenantId,
+              visitId: 'visit-m2',
+              caseId: 'case-m2',
+              patientId: 'pat-m2',
+              medicineName: '  Morphine Sulfate  ',
+              doseQuantity: '2.5',
+              unit: '  ml  ',
+              route: '  IV  ',
+              veterinarianId: '  vet-1  ',
+              veterinarianName: 'Dr. John Miller',
+              administeredAt: fixedNow,
+              createdAt: fixedNow,
+              syncStatus: const Value('synced'),
+            ),
+          );
+
+      // Ingest trimmed server delta echo
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-untrimmed-legacy',
+              'case_id': 'case-m2',
+              'visit_id': 'visit-m2',
+              'patient_id': 'pat-m2',
+              'medicine_name': 'Morphine Sulfate',
+              'dose_quantity': '2.5000', // Decimal equivalent
+              'unit': 'ml',
+              'route': 'IV',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      // Must succeed cleanly without being rejected as immutable_record
+      final qCheck = await (db.select(db.syncQuarantineTable)
+            ..where((q) => q.entityId.equals('dose-untrimmed-legacy')))
+          .getSingleOrNull();
+      expect(qCheck, isNull);
+    });
+
+    test('M3: Typed read db.select(db.syncQuarantineTable) deserializes DateTime columns without int casting errors', () async {
+      const tenantId = 'tenant-alpha';
+
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'dose_administrations': [
+            {
+              'id': 'dose-m3-typed-test',
+              'case_id': 'case-missing',
+              'visit_id': 'visit-missing',
+              'patient_id': 'pat-term-1',
+              'medicine_name': 'Morphine',
+              'dose_quantity': '1.0',
+              'unit': 'ml',
+              'route': 'IV',
+              'administered_by_user_id': 'vet-1',
+              'veterinarian_name': 'Dr. John Miller',
+              'administered_at': fixedNow.toIso8601String(),
+            },
+          ],
+        },
+      );
+
+      // Typed Drift read: this would throw if DateTime was stored as TEXT string
+      final rows = await (db.select(db.syncQuarantineTable)
+            ..where((q) => q.entityId.equals('dose-m3-typed-test')))
+          .get();
+      expect(rows.length, 1);
+      final row = rows.first;
+      expect(row.firstSeenAt, isA<DateTime>());
+      expect(row.lastSeenAt, isA<DateTime>());
+      expect(row.firstSeenAt.toUtc(), fixedNow.toUtc());
+    });
+
+    test('B5-R: Savepoint isolation prevents throwing recovery from aborting batch sync', () async {
+      const tenantId = 'tenant-alpha';
+
+      // Seed hierarchy
+      await db.into(db.clientsTable).insert(
+            ClientsTableCompanion.insert(
+              id: 'c-b5r',
+              tenantId: tenantId,
+              name: 'Owner B5R',
+              phonePrimary: '555-3333',
+              clientType: const Value('individual'),
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-b5r',
+              tenantId: tenantId,
+              clientId: 'c-b5r',
+              nameOrTag: 'Patient B5R',
+              species: 'Canine',
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+      await db.into(db.clinicalCasesTable).insert(
+            ClinicalCasesTableCompanion.insert(
+              id: 'case-b5r',
+              tenantId: tenantId,
+              caseNumber: 'CAS-B5R',
+              patientId: 'pat-b5r',
+              primaryVeterinarianId: 'vet-1',
+              chiefComplaint: 'B5R test',
+              admittedAt: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+      await db.into(db.visitsTable).insert(
+            VisitsTableCompanion.insert(
+              id: 'visit-b5r',
+              tenantId: tenantId,
+              caseId: 'case-b5r',
+              patientId: 'pat-b5r',
+              veterinarianId: 'vet-1',
+              veterinarianName: 'Dr. John Miller',
+              title: 'Visit B5R',
+              visitDate: fixedNow,
+              createdAt: fixedNow,
+              updatedAt: fixedNow,
+            ),
+          );
+
+      // Manually insert a malformed quarantine row with invalid administered_at
+      await db.into(db.syncQuarantineTable).insert(
+            SyncQuarantineTableCompanion.insert(
+              id: 'poison-pill-id',
+              tenantId: tenantId,
+              entityType: 'dose_administrations',
+              entityId: 'poison-pill-dose',
+              reason: 'visit_not_found',
+              isRetryable: true,
+              payload: const Value('{"id": "poison-pill-dose", "case_id": "case-b5r", "visit_id": "visit-b5r", "patient_id": "pat-b5r", "medicine_name": "Morphine", "dose_quantity": "1.0", "unit": "ml", "route": "IV", "administered_by_user_id": "vet-1", "veterinarian_name": "Dr. John Miller", "administered_at": "invalid-datetime"}'),
+              firstSeenAt: fixedNow,
+              lastSeenAt: fixedNow,
+              createdAt: fixedNow,
+            ),
+          );
+
+      // Apply batch containing a new client delta
+      await resolver.applyServerDeltas(
+        tenantId: tenantId,
+        deltas: {
+          'clients': [
+            {
+              'id': 'client-b5r-ok',
+              'name': 'B5-R Survived Client',
+              'phone_primary': '555-1234',
+            },
+          ],
+        },
+      );
+
+      // Verify the client delta succeeded and was committed
+      final savedClient = await (db.select(db.clientsTable)
+            ..where((c) => c.id.equals('client-b5r-ok')))
+          .getSingleOrNull();
+      expect(savedClient, isNotNull);
+      expect(savedClient!.name, 'B5-R Survived Client');
+
+      // Verify poison pill row in quarantine was marked terminal and did not poison transaction
+      final poisonRow = await (db.select(db.syncQuarantineTable)
+            ..where((q) => q.id.equals('poison-pill-id')))
+          .getSingle();
+      expect(poisonRow.isRetryable, isFalse);
+      expect(poisonRow.reason, 'invalid_administered_at');
     });
 
     test('ConflictResolver.parseUtc handles subsecond precision up to 9 digits and strictly validates timezone offsets', () {
