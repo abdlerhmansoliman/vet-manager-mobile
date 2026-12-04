@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:local_auth/local_auth.dart';
 import '../../../core/errors/app_exceptions.dart';
@@ -20,6 +22,7 @@ abstract class IAuthRepository {
   Future<void> logout();
   Future<AuthUser?> getCurrentUser();
   Future<bool> hasActiveSession();
+  Future<AuthSession?> restoreSession();
 
   Future<bool> isBiometricsAvailable();
   Future<bool> authenticateWithBiometrics({String reason});
@@ -88,9 +91,10 @@ class AuthRepository implements IAuthRepository {
       final sessionData = response.data!;
       final session = AuthSession.fromJson(sessionData);
 
-      // Persist auth tokens and active tenant in hardware-backed storage
+      // Persist auth tokens, active tenant, and serialized session in hardware-backed storage
       await _storageService.setAuthToken(session.token);
       await _storageService.setTenantId(session.tenant.id);
+      await _storageService.write('auth_session', jsonEncode(session.toJson()));
 
       return session;
     } on DioException catch (e) {
@@ -134,6 +138,30 @@ class AuthRepository implements IAuthRepository {
     final token = await _storageService.getAuthToken();
     final tenantId = await _storageService.getTenantId();
     return token != null && token.isNotEmpty && tenantId != null && tenantId.isNotEmpty;
+  }
+
+  @override
+  Future<AuthSession?> restoreSession() async {
+    final active = await hasActiveSession();
+    if (!active) return null;
+
+    final rawSession = await _storageService.read('auth_session');
+    if (rawSession == null || rawSession.isEmpty) {
+      await _storageService.clearSession();
+      return null;
+    }
+
+    try {
+      final decoded = jsonDecode(rawSession);
+      if (decoded is Map<String, dynamic>) {
+        return AuthSession.fromJson(decoded);
+      }
+    } catch (_) {
+      // Corrupted cached session; clear so user can re-authenticate cleanly
+    }
+
+    await _storageService.clearSession();
+    return null;
   }
 
   @override

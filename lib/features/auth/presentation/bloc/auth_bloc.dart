@@ -38,7 +38,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return;
     }
 
-    // Default to password login as requested and bypass biometric lock
+    final session = await _authRepository.restoreSession();
+    if (session != null) {
+      emit(AuthAuthenticated(session, availableClinics: [session.tenant]));
+      return;
+    }
+
     emit(const AuthUnauthenticated());
   }
 

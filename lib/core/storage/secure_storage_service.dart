@@ -31,6 +31,7 @@ abstract class ISecureStorageService {
 class SecureStorageService implements ISecureStorageService {
   static const String _kAuthToken = 'auth_token';
   static const String _kTenantId = 'tenant_id';
+  static const String _kAuthSession = 'auth_session';
   static const String _kRefreshToken = 'refresh_token';
   static const String _kDoctorPin = 'doctor_pin';
   static const String _kBiometricEnabled = 'biometric_enabled';
@@ -118,6 +119,7 @@ class SecureStorageService implements ISecureStorageService {
   Future<void> clearSession() async {
     await _storage.delete(key: _kAuthToken);
     await _storage.delete(key: _kTenantId);
+    await _storage.delete(key: _kAuthSession);
     await _storage.delete(key: _kRefreshToken);
   }
 

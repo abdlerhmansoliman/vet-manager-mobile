@@ -63,6 +63,20 @@ void main() {
     );
 
     blocTest<AuthBloc, AuthState>(
+      'emits [AuthLoading, AuthAuthenticated] on AuthCheckRequested when active session is restored',
+      build: () {
+        when(() => mockRepository.hasActiveSession()).thenAnswer((_) async => true);
+        when(() => mockRepository.restoreSession()).thenAnswer((_) async => sampleSession);
+        return AuthBloc(authRepository: mockRepository);
+      },
+      act: (bloc) => bloc.add(const AuthCheckRequested()),
+      expect: () => [
+        const AuthLoading(message: 'Checking session...'),
+        const AuthAuthenticated(sampleSession, availableClinics: [sampleTenantA]),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
       'emits [AuthLoading, AuthPasswordRequired] on AuthEmailSubmitted when exactly 1 clinic is found',
       build: () {
         when(() => mockRepository.resolveTenants('jane@alphavet.com'))

@@ -74,6 +74,7 @@ void main() {
     test('login authenticates against tenant and saves token and tenant ID', () async {
       when(() => mockStorage.setAuthToken(any())).thenAnswer((_) async {});
       when(() => mockStorage.setTenantId(any())).thenAnswer((_) async {});
+      when(() => mockStorage.write(any(), any())).thenAnswer((_) async {});
 
       when(
         () => mockApiClient.post<Map<String, dynamic>>(
@@ -116,6 +117,22 @@ void main() {
       expect(session.tenant.id, equals('tenant-alpha'));
       verify(() => mockStorage.setAuthToken('secret-scoped-token')).called(1);
       verify(() => mockStorage.setTenantId('tenant-alpha')).called(1);
+      verify(() => mockStorage.write('auth_session', any())).called(1);
+    });
+
+    test('restoreSession returns persisted AuthSession when token, tenant ID, and cached session exist', () async {
+      when(() => mockStorage.getAuthToken()).thenAnswer((_) async => 'secret-scoped-token');
+      when(() => mockStorage.getTenantId()).thenAnswer((_) async => 'tenant-alpha');
+      when(() => mockStorage.read('auth_session')).thenAnswer(
+        (_) async => '{"token":"secret-scoped-token","user":{"id":"user-1","name":"Dr. Emily Rose","email":"emily@alpha.com","role":"veterinarian","is_active":true},"tenant":{"id":"tenant-alpha","name":"Alpha Animal Hospital","slug":"alpha","status":"active","plan":"pro"},"capabilities":["prescribe"]}',
+      );
+
+      final restored = await repository.restoreSession();
+
+      expect(restored, isNotNull);
+      expect(restored!.token, equals('secret-scoped-token'));
+      expect(restored.user.email, equals('emily@alpha.com'));
+      expect(restored.tenant.id, equals('tenant-alpha'));
     });
 
     test('logout clears secure storage session', () async {
