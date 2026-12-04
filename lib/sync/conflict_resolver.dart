@@ -145,19 +145,22 @@ class ConflictResolver {
     DateTime Function()? clock,
   }) : _clock = clock ?? (() => DateTime.now().toUtc());
 
-  /// Clears an entity from sync_quarantine upon successful ingestion (B1)
+  /// Clears an entity from sync_quarantine upon successful ingestion (B1).
+  /// Blocker 1: Preserves security rejections (cross_tenant_collision, immutable_record) so forensic evidence is not erased by subsequent echos.
   Future<void> _clearQuarantine(String tenantId, String entityType, String entityId) async {
     await (db.delete(db.syncQuarantineTable)
           ..where((q) =>
               q.tenantId.equals(tenantId) &
               q.entityType.equals(entityType) &
-              q.entityId.equals(entityId)))
+              q.entityId.equals(entityId) &
+              (q.reason.isNull() |
+                  q.reason.isNotIn(const ['cross_tenant_collision', 'immutable_record']))))
         .go();
   }
 
   /// Records rejected or quarantined delta into transaction buffer and persists to sync_quarantine.
   /// Fails closed: does not swallow SQLite persistence errors so the transaction aborts rather than losing records.
-  /// M1: Keeps terminal state sticky only for identity/security rejections (cross_tenant_collision, immutable_record).
+  /// M1: Keeps terminal state, reason, and original payload sticky for identity/security rejections (cross_tenant_collision, immutable_record).
   /// M3: Encodes DateTime timestamps using Drift's type-mapped Variable<DateTime>(ts) to maintain integer epoch compatibility.
   Future<void> _recordReject({
     required String tenantId,
@@ -197,7 +200,10 @@ class ConflictResolver {
           WHEN sync_quarantine.reason IN ('cross_tenant_collision', 'immutable_record')
             THEN sync_quarantine.reason
           ELSE excluded.reason END,
-        payload = excluded.payload,
+        payload = CASE
+          WHEN sync_quarantine.reason IN ('cross_tenant_collision', 'immutable_record')
+            THEN sync_quarantine.payload
+          ELSE excluded.payload END,
         is_retryable = CASE
           WHEN sync_quarantine.reason IN ('cross_tenant_collision', 'immutable_record')
             THEN MIN(sync_quarantine.is_retryable, excluded.is_retryable)

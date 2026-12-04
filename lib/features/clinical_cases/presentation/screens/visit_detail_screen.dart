@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:printing/printing.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_styles.dart';
+import '../../../../core/errors/app_exceptions.dart';
 import '../../../../core/widgets/animated_pressable.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../domain/entities/visit_entity.dart';
@@ -49,6 +51,7 @@ class VisitDetailScreen extends StatelessWidget {
         caseId: caseId,
         visitId: visitId,
         initialVisit: initialVisit,
+        caseRepository: effectiveRepo,
       );
     }
 
@@ -59,6 +62,7 @@ class VisitDetailScreen extends StatelessWidget {
         caseId: caseId,
         visitId: visitId,
         initialVisit: initialVisit,
+        caseRepository: effectiveRepo,
       ),
     );
   }
@@ -68,11 +72,13 @@ class _VisitDetailView extends StatefulWidget {
   final String caseId;
   final String visitId;
   final VisitEntity? initialVisit;
+  final ICaseRepository? caseRepository;
 
   const _VisitDetailView({
     required this.caseId,
     required this.visitId,
     this.initialVisit,
+    this.caseRepository,
   });
 
   @override
@@ -80,6 +86,62 @@ class _VisitDetailView extends StatefulWidget {
 }
 
 class _VisitDetailViewState extends State<_VisitDetailView> {
+  bool _isExportingPdf = false;
+
+  ICaseRepository? _resolveCaseRepo(BuildContext context) {
+    if (widget.caseRepository != null) return widget.caseRepository;
+    try {
+      return RepositoryProvider.of<ICaseRepository>(context);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String _mapExportError(BuildContext context, Object e) {
+    if (e is NotFoundException) {
+      return context.l10n.pdfExportNotSynced;
+    }
+    if (e is NetworkException) {
+      return context.l10n.pdfExportNoConnection;
+    }
+    if (e is AppException) {
+      return e.message;
+    }
+    return context.l10n.pdfExportFailedGeneric;
+  }
+
+  Future<void> _exportVisitPdf(VisitEntity visit) async {
+    if (_isExportingPdf) return;
+
+    final repo = _resolveCaseRepo(context);
+    if (repo == null) {
+      AppSnackbar.showError(context, context.l10n.pdfExportUnavailable);
+      return;
+    }
+
+    setState(() => _isExportingPdf = true);
+
+    try {
+      final bytes = await repo.getVisitPdf(visit.id);
+      if (!mounted) return;
+
+      final shortId = visit.id.length >= 8 ? visit.id.substring(0, 8) : visit.id;
+      final filename = 'Visit_${shortId}_Report.pdf';
+
+      await Printing.layoutPdf(
+        onLayout: (format) async => bytes,
+        name: filename,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackbar.showError(context, _mapExportError(context, e));
+    } finally {
+      if (mounted) {
+        setState(() => _isExportingPdf = false);
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -160,6 +222,30 @@ class _VisitDetailViewState extends State<_VisitDetailView> {
                   icon: const Icon(Icons.edit_outlined, color: AppColors.primaryEmerald),
                   tooltip: context.l10n.editVisit,
                   onPressed: () => _showEditVisitDialog(context, visit),
+                ),
+              if (_isExportingPdf)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Center(
+                    child: Semantics(
+                      label: context.l10n.generatingPdf,
+                      child: const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primaryEmerald,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                IconButton(
+                  key: const Key('export_visit_pdf_button'),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.primaryEmerald),
+                  tooltip: context.l10n.exportVisitPdf,
+                  onPressed: () => _exportVisitPdf(visit),
                 ),
               Padding(
                 padding: const EdgeInsets.only(right: 16),

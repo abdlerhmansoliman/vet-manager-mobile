@@ -1,20 +1,25 @@
 import 'dart:ffi';
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sqlite3/open.dart';
+import 'package:vet_manager_mobile/core/errors/app_exceptions.dart';
+import 'package:vet_manager_mobile/core/network/api_client.dart';
 import 'package:vet_manager_mobile/core/storage/secure_storage_service.dart';
 import 'package:vet_manager_mobile/database/app_database.dart';
 import 'package:vet_manager_mobile/database/daos/clinical_case_dao.dart';
 import 'package:vet_manager_mobile/features/clinical_cases/data/repositories/case_repository_impl.dart';
 
 class MockSecureStorageService extends Mock implements ISecureStorageService {}
+class MockApiClient extends Mock implements ApiClient {}
 
 void main() {
   late AppDatabase db;
   late ClinicalCaseDao dao;
   late MockSecureStorageService mockStorage;
+  late MockApiClient mockApiClient;
   late CaseRepositoryImpl repository;
 
   setUpAll(() {
@@ -25,11 +30,13 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     dao = db.clinicalCaseDao;
     mockStorage = MockSecureStorageService();
+    mockApiClient = MockApiClient();
     when(() => mockStorage.getTenantId()).thenAnswer((_) async => 'tenant-test');
 
     repository = CaseRepositoryImpl(
       dao: dao,
       storageService: mockStorage,
+      apiClient: mockApiClient,
     );
 
     // Seed master Client and Patient
@@ -268,6 +275,150 @@ void main() {
       final caseDetail = await repository.getCaseDetail(summary.id);
       expect(caseDetail!.visits.length, 2);
       expect(caseDetail.visits.any((v) => v.id == visit.id), isTrue);
+    });
+
+    group('PDF generation & export', () {
+      test('getVisitPdf returns Uint8List on HTTP 200 with valid magic bytes', () async {
+        final dummyBytes = [37, 80, 68, 70, 45, 49, 46, 52]; // "%PDF-1.4"
+        when(() => mockApiClient.get<List<int>>(
+              '/visits/visit-123/pdf',
+              cancelToken: any(named: 'cancelToken'),
+              options: any(named: 'options'),
+            )).thenAnswer((_) async => Response<List<int>>(
+              data: dummyBytes,
+              statusCode: 200,
+              requestOptions: RequestOptions(path: '/visits/visit-123/pdf'),
+            ));
+
+        final result = await repository.getVisitPdf('visit-123');
+        expect(result, isA<Uint8List>());
+        expect(result, equals(dummyBytes));
+      });
+
+      test('getVisitPdf throws ServerException on empty payload', () async {
+        when(() => mockApiClient.get<List<int>>(
+              '/visits/visit-123/pdf',
+              cancelToken: any(named: 'cancelToken'),
+              options: any(named: 'options'),
+            )).thenAnswer((_) async => Response<List<int>>(
+              data: <int>[],
+              statusCode: 200,
+              requestOptions: RequestOptions(path: '/visits/visit-123/pdf'),
+            ));
+
+        await expectLater(
+          repository.getVisitPdf('visit-123'),
+          throwsA(isA<ServerException>()),
+        );
+      });
+
+      test('getVisitPdf throws ServerException on invalid magic bytes', () async {
+        final invalidBytes = [60, 104, 116, 109, 108, 62]; // "<html>"
+        when(() => mockApiClient.get<List<int>>(
+              '/visits/visit-123/pdf',
+              cancelToken: any(named: 'cancelToken'),
+              options: any(named: 'options'),
+            )).thenAnswer((_) async => Response<List<int>>(
+              data: invalidBytes,
+              statusCode: 200,
+              requestOptions: RequestOptions(path: '/visits/visit-123/pdf'),
+            ));
+
+        await expectLater(
+          repository.getVisitPdf('visit-123'),
+          throwsA(isA<ServerException>()),
+        );
+      });
+
+      test('getVisitPdf translates binary JSON error payload into domain AppException', () async {
+        final errorBytes = [
+          ...'{ "message": "Visit encounter not found." }'.codeUnits
+        ];
+        when(() => mockApiClient.get<List<int>>(
+              '/visits/visit-123/pdf',
+              cancelToken: any(named: 'cancelToken'),
+              options: any(named: 'options'),
+            )).thenThrow(DioException(
+          requestOptions: RequestOptions(path: '/visits/visit-123/pdf'),
+          response: Response(
+            statusCode: 404,
+            data: errorBytes,
+            requestOptions: RequestOptions(path: '/visits/visit-123/pdf'),
+          ),
+          type: DioExceptionType.badResponse,
+        ));
+
+        await expectLater(
+          repository.getVisitPdf('visit-123'),
+          throwsA(isA<NotFoundException>().having(
+            (e) => e.message,
+            'message',
+            'Visit encounter not found.',
+          )),
+        );
+      });
+
+      test('getCasePdf returns Uint8List on HTTP 200 with valid magic bytes', () async {
+        final dummyBytes = [37, 80, 68, 70, 45, 49, 46, 52]; // "%PDF-1.4"
+        when(() => mockApiClient.get<List<int>>(
+              '/cases/case-456/pdf',
+              cancelToken: any(named: 'cancelToken'),
+              options: any(named: 'options'),
+            )).thenAnswer((_) async => Response<List<int>>(
+              data: dummyBytes,
+              statusCode: 200,
+              requestOptions: RequestOptions(path: '/cases/case-456/pdf'),
+            ));
+
+        final result = await repository.getCasePdf('case-456');
+        expect(result, isA<Uint8List>());
+        expect(result, equals(dummyBytes));
+      });
+
+      test('getCasePdf throws ServerException on empty payload', () async {
+        when(() => mockApiClient.get<List<int>>(
+              '/cases/case-456/pdf',
+              cancelToken: any(named: 'cancelToken'),
+              options: any(named: 'options'),
+            )).thenAnswer((_) async => Response<List<int>>(
+              data: <int>[],
+              statusCode: 200,
+              requestOptions: RequestOptions(path: '/cases/case-456/pdf'),
+            ));
+
+        await expectLater(
+          repository.getCasePdf('case-456'),
+          throwsA(isA<ServerException>()),
+        );
+      });
+
+      test('getCasePdf translates binary JSON error payload into domain AppException', () async {
+        final errorBytes = [
+          ...'{ "message": "Clinical case not found." }'.codeUnits
+        ];
+        when(() => mockApiClient.get<List<int>>(
+              '/cases/case-456/pdf',
+              cancelToken: any(named: 'cancelToken'),
+              options: any(named: 'options'),
+            )).thenThrow(DioException(
+          requestOptions: RequestOptions(path: '/cases/case-456/pdf'),
+          response: Response(
+            statusCode: 404,
+            data: errorBytes,
+            requestOptions: RequestOptions(path: '/cases/case-456/pdf'),
+          ),
+          type: DioExceptionType.badResponse,
+        ));
+
+        await expectLater(
+          repository.getCasePdf('case-456'),
+          throwsA(isA<NotFoundException>().having(
+            (e) => e.message,
+            'message',
+            'Clinical case not found.',
+          )),
+        );
+      });
     });
   });
 }

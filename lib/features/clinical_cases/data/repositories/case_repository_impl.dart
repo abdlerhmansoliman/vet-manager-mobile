@@ -1,6 +1,10 @@
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../core/errors/app_exceptions.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/error_interceptor.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../database/app_database.dart';
 import '../../../../database/daos/clinical_case_dao.dart';
@@ -15,14 +19,17 @@ import '../../domain/repositories/case_repository.dart';
 class CaseRepositoryImpl implements ICaseRepository {
   final ClinicalCaseDao _dao;
   final ISecureStorageService _storageService;
+  final ApiClient _apiClient;
   final Uuid _uuid;
 
   CaseRepositoryImpl({
     required ClinicalCaseDao dao,
     required ISecureStorageService storageService,
+    ApiClient? apiClient,
     Uuid? uuid,
   })  : _dao = dao,
         _storageService = storageService,
+        _apiClient = apiClient ?? ApiClient(storageService: storageService),
         _uuid = uuid ?? const Uuid();
 
   Future<String> _getTenantId() async {
@@ -407,6 +414,69 @@ class CaseRepositoryImpl implements ICaseRepository {
       title: title,
       visitType: visitType,
       tenantId: tenantId,
+    );
+  }
+
+  static const _pdfMagic = [0x25, 0x50, 0x44, 0x46, 0x2D]; // "%PDF-"
+  static const _maxPdfBytes = 50 * 1024 * 1024; // 50MB safety ceiling
+
+  Uint8List _validatePdf(Response<List<int>> response, String emptyMessage) {
+    final data = response.data;
+    if (data == null || data.isEmpty) {
+      throw ServerException(message: emptyMessage);
+    }
+    final contentType = response.headers.value(Headers.contentTypeHeader) ?? '';
+    if (contentType.isNotEmpty && !contentType.toLowerCase().contains('pdf')) {
+      throw const ServerException(message: 'Unexpected response type for PDF export.');
+    }
+    if (data.length < _pdfMagic.length ||
+        !List.generate(_pdfMagic.length, (i) => data[i] == _pdfMagic[i]).every((b) => b)) {
+      throw const ServerException(message: 'Received invalid PDF document from server.');
+    }
+    if (data.length > _maxPdfBytes) {
+      throw const ServerException(message: 'PDF document exceeds maximum supported size.');
+    }
+    return data is Uint8List ? data : Uint8List.fromList(data);
+  }
+
+  Future<Uint8List> _downloadPdf(
+    String path,
+    String emptyMessage, {
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final response = await _apiClient.get<List<int>>(
+        path,
+        cancelToken: cancelToken,
+        options: Options(
+          responseType: ResponseType.bytes,
+          receiveTimeout: const Duration(seconds: 90),
+          headers: const {
+            'Accept': 'application/pdf',
+          },
+        ),
+      );
+      return _validatePdf(response, emptyMessage);
+    } on DioException catch (e) {
+      throw ErrorInterceptor.parseDioException(e);
+    }
+  }
+
+  @override
+  Future<Uint8List> getVisitPdf(String visitId) async {
+    final safeId = Uri.encodeComponent(visitId.trim());
+    return _downloadPdf(
+      '/visits/$safeId/pdf',
+      'Failed to retrieve visit PDF: empty response received.',
+    );
+  }
+
+  @override
+  Future<Uint8List> getCasePdf(String caseId) async {
+    final safeId = Uri.encodeComponent(caseId.trim());
+    return _downloadPdf(
+      '/cases/$safeId/pdf',
+      'Failed to retrieve case study PDF: empty response received.',
     );
   }
 

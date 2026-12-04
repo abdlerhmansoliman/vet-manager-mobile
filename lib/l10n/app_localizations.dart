@@ -2077,6 +2077,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Species added successfully'**
   String get speciesAddedSuccessfully;
+
+  /// No description provided for @exportVisitPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Visit PDF'**
+  String get exportVisitPdf;
+
+  /// No description provided for @exportCasePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Case Dossier PDF'**
+  String get exportCasePdf;
+
+  /// No description provided for @generatingPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating PDF...'**
+  String get generatingPdf;
+
+  /// No description provided for @pdfExportNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Network connection required to generate PDF report'**
+  String get pdfExportNoConnection;
+
+  /// No description provided for @pdfExportNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sync this record before exporting PDF'**
+  String get pdfExportNotSynced;
+
+  /// No description provided for @pdfExportFailedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to generate PDF report. Please try again.'**
+  String get pdfExportFailedGeneric;
+
+  /// No description provided for @pdfExportUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF export is currently unavailable'**
+  String get pdfExportUnavailable;
 }
 
 class _AppLocalizationsDelegate

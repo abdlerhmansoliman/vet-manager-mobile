@@ -12,3 +12,8 @@
 # Biometric & Secure Storage
 -keep class androidx.biometric.** { *; }
 -keep class androidx.security.crypto.** { *; }
+
+# Flutter Play Store deferred components (unused unless deferred components are configured)
+-dontwarn com.google.android.play.core.splitcompat.**
+-dontwarn com.google.android.play.core.splitinstall.**
+-dontwarn com.google.android.play.core.tasks.**

@@ -59,6 +59,7 @@ void main() async {
   final caseRepo = CaseRepositoryImpl(
     dao: db.clinicalCaseDao,
     storageService: storageService,
+    apiClient: apiClient,
   );
 
   final staffRepo = StaffRepositoryImpl(apiClient: apiClient);

@@ -56,7 +56,10 @@ class DoseValidators {
     }
 
     final tz = m[8];
-    if (tz == null || tz == 'Z' || tz == 'z') {
+    if (tz == null) {
+      return wall;
+    }
+    if (tz == 'Z' || tz == 'z') {
       return wall;
     }
 

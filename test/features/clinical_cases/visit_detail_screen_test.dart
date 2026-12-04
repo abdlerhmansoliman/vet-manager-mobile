@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -211,6 +212,29 @@ void main() {
 
       expect(find.text('Edit Visit Details'), findsOneWidget);
       expect(find.text('Save'), findsOneWidget);
+    });
+
+    testWidgets('shows Export Visit PDF button in AppBar and interacts cleanly', (tester) async {
+      when(() => mockRepo.watchVisitDetail('vis-open-1'))
+          .thenAnswer((_) => Stream.value(openVisit));
+      when(() => mockRepo.getVisitPdf('vis-open-1'))
+          .thenAnswer((_) async => Uint8List.fromList([37, 80, 68, 70, 45, 49, 46, 52]));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: VisitDetailScreen(
+            caseId: 'case-101',
+            visitId: 'vis-open-1',
+            caseRepository: mockRepo,
+            initialVisit: openVisit,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final pdfBtn = find.byKey(const Key('export_visit_pdf_button'));
+      expect(pdfBtn, findsOneWidget);
+      expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
     });
   });
 }

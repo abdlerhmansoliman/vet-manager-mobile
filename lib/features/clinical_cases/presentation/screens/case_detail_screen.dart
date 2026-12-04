@@ -1,12 +1,14 @@
-import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../core/localization/l10n_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:printing/printing.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_styles.dart';
+import '../../../../core/errors/app_exceptions.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/widgets/animal_species_avatar.dart';
 import '../../../../core/widgets/animated_pressable.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/triage_priority_badge.dart';
 import '../../domain/entities/case_entity.dart';
 import '../../domain/entities/visit_entity.dart';
@@ -94,6 +96,7 @@ class _CaseDetailView extends StatefulWidget {
 
 class _CaseDetailViewState extends State<_CaseDetailView> {
   String _visitFilter = 'all';
+  bool _isExportingPdf = false;
 
   ICaseRepository? _resolveCaseRepo(BuildContext context) {
     if (widget.repository != null) return widget.repository;
@@ -101,6 +104,58 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
       return RepositoryProvider.of<ICaseRepository>(context);
     } catch (_) {
       return null;
+    }
+  }
+
+  String _mapExportError(BuildContext context, Object e) {
+    if (e is NotFoundException) {
+      return context.l10n.pdfExportNotSynced;
+    }
+    if (e is NetworkException) {
+      return context.l10n.pdfExportNoConnection;
+    }
+    if (e is AppException) {
+      return e.message;
+    }
+    return context.l10n.pdfExportFailedGeneric;
+  }
+
+  Future<void> _exportCasePdf(
+    String caseId,
+    String caseNumber,
+  ) async {
+    if (_isExportingPdf) return;
+
+    final repo = _resolveCaseRepo(context);
+    if (repo == null) {
+      AppSnackbar.showError(context, context.l10n.pdfExportUnavailable);
+      return;
+    }
+
+    setState(() => _isExportingPdf = true);
+
+    try {
+      final bytes = await repo.getCasePdf(caseId);
+      if (!mounted) return;
+
+      String safeCaseNumber = caseNumber.replaceAll(RegExp(r'[^\w\-]'), '_');
+      if (safeCaseNumber.replaceAll('_', '').isEmpty) {
+        final shortId = caseId.length >= 8 ? caseId.substring(0, 8) : caseId;
+        safeCaseNumber = shortId;
+      }
+      final filename = 'Case_${safeCaseNumber}_Dossier.pdf';
+
+      await Printing.layoutPdf(
+        onLayout: (format) async => bytes,
+        name: filename,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackbar.showError(context, _mapExportError(context, e));
+    } finally {
+      if (mounted) {
+        setState(() => _isExportingPdf = false);
+      }
     }
   }
 
@@ -193,6 +248,30 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
               ),
             ),
             actions: [
+              if (_isExportingPdf)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Center(
+                    child: Semantics(
+                      label: context.l10n.generatingPdf,
+                      child: const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primaryEmerald,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                IconButton(
+                  key: const Key('export_case_pdf_button'),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.primaryEmerald),
+                  tooltip: context.l10n.exportCasePdf,
+                  onPressed: () => _exportCasePdf(summary.id, summary.caseNumber),
+                ),
               Padding(
                 padding: const EdgeInsets.only(right: 16),
                 child: Center(

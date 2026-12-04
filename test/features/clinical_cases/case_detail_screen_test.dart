@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -259,5 +260,24 @@ void main() {
     expect(find.byType(StartVisitSheet), findsOneWidget);
     expect(find.text('Start New Visit Encounter'), findsOneWidget);
     expect(find.text('Begin Visit Encounter'), findsOneWidget);
+  });
+
+  testWidgets('CaseDetailScreen renders Export Case PDF button in AppBar', (tester) async {
+    when(() => mockRepo.getCasePdf('case-test-1'))
+        .thenAnswer((_) async => Uint8List.fromList([37, 80, 68, 70, 45, 49, 46, 52]));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CaseDetailScreen(
+          caseId: 'case-test-1',
+          repository: mockRepo,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final pdfBtn = find.byKey(const Key('export_case_pdf_button'));
+    expect(pdfBtn, findsOneWidget);
+    expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
   });
 }

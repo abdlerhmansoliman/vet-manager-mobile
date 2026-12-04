@@ -1032,4 +1032,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speciesAddedSuccessfully => 'Species added successfully';
+
+  @override
+  String get exportVisitPdf => 'Export Visit PDF';
+
+  @override
+  String get exportCasePdf => 'Export Case Dossier PDF';
+
+  @override
+  String get generatingPdf => 'Generating PDF...';
+
+  @override
+  String get pdfExportNoConnection =>
+      'Network connection required to generate PDF report';
+
+  @override
+  String get pdfExportNotSynced =>
+      'Please sync this record before exporting PDF';
+
+  @override
+  String get pdfExportFailedGeneric =>
+      'Unable to generate PDF report. Please try again.';
+
+  @override
+  String get pdfExportUnavailable => 'PDF export is currently unavailable';
 }

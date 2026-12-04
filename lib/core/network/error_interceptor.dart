@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import '../errors/app_exceptions.dart';
 
@@ -73,7 +74,12 @@ class ErrorInterceptor extends Interceptor {
     }
 
     final statusCode = response.statusCode;
-    final data = response.data;
+    dynamic data = response.data;
+    if (data is List<int> && data.length <= 64 * 1024) {
+      try {
+        data = jsonDecode(utf8.decode(data));
+      } catch (_) {}
+    }
     String? message;
 
     if (data is Map<String, dynamic>) {

@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import '../entities/case_entity.dart';
 import '../entities/progress_note_entity.dart';
 import '../entities/visit_entity.dart';
@@ -133,4 +134,11 @@ abstract class ICaseRepository {
     String? title,
     String? visitType,
   });
+
+  /// Generates and downloads the single clinical visit encounter report PDF from the backend.
+  Future<Uint8List> getVisitPdf(String visitId);
+
+  /// Generates and downloads the comprehensive clinical case study dossier PDF from the backend.
+  Future<Uint8List> getCasePdf(String caseId);
 }
+

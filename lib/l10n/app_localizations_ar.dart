@@ -1023,4 +1023,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get speciesAddedSuccessfully => 'تمت إضافة النوع الحيواني بنجاح';
+
+  @override
+  String get exportVisitPdf => 'تصدير تقرير الزيارة PDF';
+
+  @override
+  String get exportCasePdf => 'تصدير ملف الحالة PDF';
+
+  @override
+  String get generatingPdf => 'جاري إنشاء ملف PDF...';
+
+  @override
+  String get pdfExportNoConnection =>
+      'الاتصال بالإنترنت مطلوب لإنشاء تقرير PDF';
+
+  @override
+  String get pdfExportNotSynced =>
+      'يرجى مزامنة هذا السجل مع الخادم قبل تصدير ملف PDF';
+
+  @override
+  String get pdfExportFailedGeneric =>
+      'تعذر إنشاء تقرير PDF. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get pdfExportUnavailable => 'خدمة تصدير PDF غير متوفرة حالياً';
 }

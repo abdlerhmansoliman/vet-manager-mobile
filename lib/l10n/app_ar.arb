@@ -329,5 +329,12 @@
   "newSpecies": "نوع جديد",
   "enterSpeciesName": "أدخل اسم النوع الحيواني",
   "speciesNameHint": "مثال: إبل، صقر، أرنب...",
-  "speciesAddedSuccessfully": "تمت إضافة النوع الحيواني بنجاح"
+  "speciesAddedSuccessfully": "تمت إضافة النوع الحيواني بنجاح",
+  "exportVisitPdf": "تصدير تقرير الزيارة PDF",
+  "exportCasePdf": "تصدير ملف الحالة PDF",
+  "generatingPdf": "جاري إنشاء ملف PDF...",
+  "pdfExportNoConnection": "الاتصال بالإنترنت مطلوب لإنشاء تقرير PDF",
+  "pdfExportNotSynced": "يرجى مزامنة هذا السجل مع الخادم قبل تصدير ملف PDF",
+  "pdfExportFailedGeneric": "تعذر إنشاء تقرير PDF. يرجى المحاولة مرة أخرى.",
+  "pdfExportUnavailable": "خدمة تصدير PDF غير متوفرة حالياً"
 }

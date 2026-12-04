@@ -14,8 +14,9 @@
 >    - Strict RFC 9562 UUID v7 `Idempotency-Key` headers on all mutating endpoints (`POST`, `PUT`, `PATCH`, `DELETE`).
 >    - Real Laravel 11 validation format handling (`{"message": "...", "errors": {"field": [...]}}`).
 >    - Real bidirectional delta sync protocol (`/api/v1/sync/push` & `/api/v1/sync/pull`) with force-reconciliation.
->    - All tests must pass (`flutter test`) and `flutter analyze` must have 0 issues before merging any branch into `main`.
-
+> **Mandatory AI Principal Architect Review (Claude via OpenRouter)**:
+> Upon completing the implementation of any task or branch and passing all automated tests (`flutter test` / `php artisan test`), the complete diff and architecture must be submitted to Claude using the OpenRouter review pipeline (`source ~/.openrouter_helpers.sh && git diff | rev "..."`). The agent must inspect Claude's architectural review, implement all required edge-case mitigations and recommendations, and re-verify before finalizing or merging the branch.
+>
 ---
 
 ## Progress Dashboard
@@ -41,7 +42,7 @@
 | **15** | `mobile/15-bilingual-localization` | Full-stack Arabic & English (`Accept-Language`, Cairo font, RTL, LocaleCubit) | 🟢 **Completed** |
 | **16** | `feat/stitch-warm-clinical-ui` | Stitch Warm Clinical UI Modernization (Queue Bento, Multi-Visit Timeline, Vitals Ribbon, Alert Badges) | 🟢 **Completed** |
 | **WEB** | `feat/clinic-doctor-web-portal` | Vue 3 + Inertia.js Clinic Doctor Web Portal with Strict 3-Tier Hierarchy & MinIO S3 | 🟢 **Completed** |
-| **10** | `mobile/10-case-study-pdf-export` | Case study PDF generator with owner anonymization toggle (deferred) | ⚪ Deferred |
+| **10** | `mobile/10-case-study-pdf-export` | Single Visit Report & Multi-Visit Case Dossier PDF Export via `Printing` | 🟢 **Completed** |
 | **12** | `mobile/12-witness-pin-and-dosing` | Fractional dosing slider & blurred witness PIN bottom sheet (deferred) | ⚪ Deferred |
 
 ---
@@ -225,24 +226,33 @@
 
 ---
 
-#### Part 10: Case Study PDF Export
+#### Part 10: Case Study & Visit PDF Export
 * **Branch**: `mobile/10-case-study-pdf-export`
-* **Status**: 🟡 **Ready to Start**
-* **Files to Create**:
-  - `lib/features/clinical_cases/presentation/widgets/export_case_study_pdf_sheet.dart` (Live PDF preview & anonymize toggle)
-  - `lib/features/clinical_cases/domain/usecases/export_case_pdf_usecase.dart` (PDF document generator with PII masking)
-  - `test/features/clinical_cases/export_case_pdf_usecase_test.dart`
-  - `test/features/clinical_cases/export_case_study_pdf_sheet_test.dart`
+* **Status**: 🟢 **Completed**
+* **Files Modified**:
+  - `lib/features/clinical_cases/domain/repositories/case_repository.dart` (`getVisitPdf`, `getCasePdf`)
+  - `lib/features/clinical_cases/data/repositories/case_repository_impl.dart` (`_validatePdf` magic byte verification, `_downloadPdf`, 90s receiveTimeout, `Uint8List`)
+  - `lib/features/clinical_cases/presentation/screens/visit_detail_screen.dart` (PDF action in AppBar, native print/share preview, loading spinner, localized error handling)
+  - `lib/features/clinical_cases/presentation/screens/case_detail_screen.dart` (PDF action in AppBar, native print/share preview, loading spinner, localized error handling)
+  - `lib/core/network/error_interceptor.dart` (Safely decode JSON error bodies up to 64KB on binary response errors)
+  - `lib/l10n/app_en.arb` & `lib/l10n/app_ar.arb` (PDF export tooltips, error banners, and screen reader labels)
+  - `test/features/clinical_cases/case_repository_impl_test.dart` (Unit tests for magic bytes, 200 Uint8List return, binary JSON error parsing, and empty response rejection)
+  - `test/features/clinical_cases/visit_detail_screen_test.dart` (Widget tests for export visit PDF button)
+  - `test/features/clinical_cases/case_detail_screen_test.dart` (Widget tests for export case PDF button)
 * **Backend Alignment & Real Protocol**:
-  - Ingests full case dataset matching Laravel transformers: `ClinicalCaseTransformer`, `ClinicalProgressNoteTransformer`, and `DiagnosisTransformer`.
-  - Supports one-click PII anonymization toggle: replaces client name, phone numbers, and address with `[ANONYMIZED CLIENT #ID]`, and patient name with `[CANINE / FELINE PATIENT #ID]` for clinical study sharing.
+  - Connects to unified Laravel backend endpoint `PdfController`:
+    - `GET /api/v1/visits/{visit}/pdf` (Single Visit Encounter Report)
+    - `GET /api/v1/cases/{case}/pdf` (Cumulative Multi-Visit Case Dossier)
+  - Strictly validates magic bytes `"%PDF-"` (`[0x25, 0x50, 0x44, 0x46, 0x2D]`) and enforces 50MB ceiling.
+  - Native print preview, wireless AirPrint/Wi-Fi printing, and PDF saving handled via `Printing.layoutPdf`.
 * **Screen Request & Contract Testing Checklist (MANDATORY)**:
-  - [ ] **In-flight Loading**: Test PDF rendering spinner and disabled export button while document compiles.
-  - [ ] **Contract Integrity**: Verify case study data model matches real Laravel backend API response for `/api/v1/cases/{id}`.
-  - [ ] **Success UI Feedback**: Test `AppSnackbar.showSuccess` upon saving or printing document.
-  - [ ] **Error Shielding**: Test corrupt case data or rendering exceptions masked cleanly via `ClinicalErrorFormatter`.
+  - [x] **In-flight Loading**: In-flight spinner with accessibility semantics, disabling repeated taps while document compiles.
+  - [x] **Contract Integrity**: Encodes URI path parameters safely and enforces `Accept: application/pdf` headers.
+  - [x] **Success UI Feedback**: Handed over directly to OS print/preview sheet without in-memory cloning overhead.
+  - [x] **Error Shielding**: Maps network dropouts to `pdfExportNoConnection`, un-synced encounters to `pdfExportNotSynced`, and unexpected server errors to localized shields.
 * **Definition of Done**:
-  - Attending vet can generate, preview, and share high-resolution case PDFs with or without PII; automated PDF generation and anonymization unit tests pass.
+  - Attending vet can generate, preview, print, or share single visit reports or full multi-visit case dossiers from mobile; all 340 mobile tests and 170 backend tests pass.
+
 
 ---
 

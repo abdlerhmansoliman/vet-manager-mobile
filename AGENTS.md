@@ -164,3 +164,20 @@ Whenever ANY modification is made to the backend or mobile codebase:
 - Every mobile change must pass static analysis (`flutter analyze` with 0 issues) and all unit/widget tests (`flutter test`).
 - Zero unverified code is ever merged or reported as complete.
 
+### 6.6 Mandatory Bilingual Localization (Zero Untranslated UI)
+Every user-facing task, feature, screen, component, modal, validation error, badge, or notification across both Mobile and Web platforms MUST include complete, high-quality bilingual translations (Arabic & English) as an immutable definition of done:
+- **Mobile Localization Standards (Flutter `l10n` / ARB)**:
+  - Central localization files: `lib/l10n/app_en.arb` and `lib/l10n/app_ar.arb`.
+  - Flutter widgets must use `AppLocalizations.of(context)!.<key>`.
+  - Run `flutter gen-l10n` after any ARB file modification.
+  - Zero hardcoded strings in `Text`, `SnackBar`, dialog titles, or input validation messages.
+  - Full RTL/LTR directional support (`Directionality`, `start`/`end` alignments).
+- **Web Localization Standards (`laravel-vue-i18n`)**:
+  - Central dictionary files: `lang/en.json` and `lang/ar.json`.
+  - Vue templates must use `$t('...')` and scripts must use `trans('...')`.
+  - Zero translation bloat over HTTP: Inertia middleware (`HandleInertiaRequests.php`) must NEVER pass translation dictionaries. All translations are compiled by Vite into client-side chunks loaded on demand.
+  - Zero hardcoded UI text or ad-hoc ternary language checks (`isAr ? ... : ...`).
+  - Full RTL/LTR layout parity: Use Tailwind logical properties and `rtl:` variants.
+- **Task Completion Gate**: Any task touching user interface where Arabic or English strings are missing, hardcoded, or untranslated will be rejected immediately as incomplete.
+
+

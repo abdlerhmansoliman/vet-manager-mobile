@@ -332,5 +332,12 @@
   "newSpecies": "New Species",
   "enterSpeciesName": "Enter Species Name",
   "speciesNameHint": "e.g. Camel, Falcon, Rabbit...",
-  "speciesAddedSuccessfully": "Species added successfully"
+  "speciesAddedSuccessfully": "Species added successfully",
+  "exportVisitPdf": "Export Visit PDF",
+  "exportCasePdf": "Export Case Dossier PDF",
+  "generatingPdf": "Generating PDF...",
+  "pdfExportNoConnection": "Network connection required to generate PDF report",
+  "pdfExportNotSynced": "Please sync this record before exporting PDF",
+  "pdfExportFailedGeneric": "Unable to generate PDF report. Please try again.",
+  "pdfExportUnavailable": "PDF export is currently unavailable"
 }
