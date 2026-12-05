@@ -1,13 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:vet_manager_mobile/features/clinical_cases/domain/entities/inventory_product_option.dart';
 import 'package:vet_manager_mobile/features/clinical_cases/domain/entities/prescription_item.dart';
 import 'package:vet_manager_mobile/features/clinical_cases/presentation/widgets/administer_medication_sheet.dart';
+import 'package:vet_manager_mobile/l10n/app_localizations.dart';
 
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
+
+  const testProducts = [
+    InventoryProductOption(
+      id: 'prod-meloxicam-01',
+      sku: 'MEL-001',
+      name: 'Meloxicam 1.5mg/ml',
+      baseUnit: 'ml',
+      currentStockQty: '50',
+    ),
+  ];
 
   Widget buildTestSheet({
     required void Function({
@@ -17,6 +29,9 @@ void main() {
     }) onConfirm,
   }) {
     return MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Builder(
           builder: (context) {
@@ -25,6 +40,7 @@ void main() {
                 AdministerMedicationSheet.show(
                   context: context,
                   defaultVetName: 'Dr. Jane Smith, DVM',
+                  initialProducts: testProducts,
                   onConfirm: onConfirm,
                 );
               },
@@ -95,7 +111,7 @@ void main() {
       await tester.tap(find.text('Confirm & Administer Dose'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Medication name required'), findsOneWidget);
+      expect(find.text('Please select a medication from clinic inventory'), findsOneWidget);
       expect(find.text('Dose required'), findsOneWidget);
     });
 
@@ -115,9 +131,12 @@ void main() {
       await tester.tap(find.text('Open Administer Sheet'));
       await tester.pumpAndSettle();
 
-      // Enter medicine name
-      final medFinder = find.widgetWithText(TextFormField, 'Search or enter medication name (e.g. Meloxicam, Ketamine)...');
-      await tester.enterText(medFinder, 'Meloxicam 1.5mg/ml');
+      // Search and select medication from clinic inventory
+      final medFinder = find.widgetWithText(TextFormField, 'Search clinic inventory by name or SKU...');
+      await tester.enterText(medFinder, 'Meloxicam');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Meloxicam 1.5mg/ml').last);
       await tester.pumpAndSettle();
 
       // Enter dose
@@ -139,6 +158,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(submittedPrescription, isNotNull);
+      expect(submittedPrescription!.productId, 'prod-meloxicam-01');
       expect(submittedPrescription!.medicineName, 'Meloxicam 1.5mg/ml');
       expect(submittedPrescription!.doseQuantity, '2.5');
       expect(submittedPrescription!.unit, 'ml');
