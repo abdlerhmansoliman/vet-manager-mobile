@@ -20,6 +20,7 @@ import '../bloc/cases_board_bloc.dart';
 import '../bloc/cases_board_event.dart';
 import '../bloc/cases_board_state.dart';
 import '../widgets/case_card.dart';
+import '../widgets/searchable_vet_picker.dart';
 
 /// Clinical Triage Board screen presenting Routine, Urgent, and Critical encounters.
 class CasesBoardScreen extends StatelessWidget {
@@ -949,6 +950,13 @@ class _CasesBoardViewState extends State<_CasesBoardView> {
     final complaintController = TextEditingController();
     final patientIdController = TextEditingController();
     String selectedPriority = 'routine';
+    StaffEntity? selectedVet;
+
+    final authState = context.read<AuthBloc?>()?.state;
+    final canAssignDoctor =
+        authState is AuthAuthenticated &&
+        authState.session.hasPermission('cases.assign_doctor');
+    final l10n = context.l10n;
 
     showDialog<void>(
       context: context,
@@ -1001,6 +1009,49 @@ class _CasesBoardViewState extends State<_CasesBoardView> {
                   ],
                   onChanged: (v) => setDialogState(() => selectedPriority = v ?? 'routine'),
                 ),
+                if (canAssignDoctor) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    l10n.attendingVeterinarian,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textCharcoal,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () async {
+                      final picked = await SearchableVetPicker.show(
+                        ctx,
+                        selectedVetId: selectedVet?.id,
+                      );
+                      if (picked != null) {
+                        setDialogState(() => selectedVet = picked);
+                      }
+                    },
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        suffixIcon: const Icon(Icons.search),
+                      ),
+                      child: Text(
+                        selectedVet?.name ?? l10n.assignAttendingDoctor,
+                        style: TextStyle(
+                          color: selectedVet != null
+                              ? AppColors.textCharcoal
+                              : AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -1023,6 +1074,8 @@ class _CasesBoardViewState extends State<_CasesBoardView> {
                     caseNumber: caseNumber,
                     chiefComplaint: complaint,
                     priority: selectedPriority,
+                    primaryVeterinarianId: selectedVet?.id,
+                    primaryVeterinarianName: selectedVet?.name,
                   );
                 }
                 if (context.mounted) {

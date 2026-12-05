@@ -350,5 +350,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "attendingVeterinarian": "الطبيب البيطري المسؤول",
+  "assignAttendingDoctor": "تعيين الطبيب المسؤول...",
+  "searchDoctorHint": "ابحث عن طبيب بالاسم أو الدور...",
+  "autoAssignToMe": "تعيين تلقائي لي",
+  "noMatchingDoctors": "لا يوجد أطباء مطابقون للبحث.",
+  "reassignDoctor": "تغيير الطبيب المسؤول"
 }

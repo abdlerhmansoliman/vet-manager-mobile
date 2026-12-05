@@ -18,6 +18,7 @@ class CaseDetailBloc extends Bloc<CaseDetailEvent, CaseDetailState> {
     on<CaseAddendumAdded>(_onAddendumAdded);
     on<CaseDiagnosesUpdated>(_onDiagnosesUpdated);
     on<CaseChiefComplaintUpdated>(_onChiefComplaintUpdated);
+    on<CaseVeterinarianChanged>(_onVeterinarianChanged);
   }
 
   Future<void> _onLoaded(
@@ -172,6 +173,31 @@ class CaseDetailBloc extends Bloc<CaseDetailEvent, CaseDetailState> {
       ));
     } catch (e) {
       emit(state.copyWith(errorMessage: ClinicalErrorFormatter.format(e, fallbackMessage: 'Failed to update chief complaint. Please try again.')));
+    }
+  }
+
+  Future<void> _onVeterinarianChanged(
+    CaseVeterinarianChanged event,
+    Emitter<CaseDetailState> emit,
+  ) async {
+    final detail = state.caseDetail;
+    if (detail == null) return;
+    try {
+      await _repository.updateAttendingVeterinarian(
+        caseId: detail.summary.id,
+        primaryVeterinarianId: event.primaryVeterinarianId,
+        primaryVeterinarianName: event.primaryVeterinarianName,
+      );
+      emit(state.copyWith(
+        actionFeedback: 'Attending veterinarian updated successfully',
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        errorMessage: ClinicalErrorFormatter.format(
+          e,
+          fallbackMessage: 'Failed to update attending veterinarian. Please try again.',
+        ),
+      ));
     }
   }
 }

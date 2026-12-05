@@ -1063,4 +1063,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String stockAvailableLabel(String qty, String unit) {
     return 'المتوفر: $qty $unit';
   }
+
+  @override
+  String get attendingVeterinarian => 'الطبيب البيطري المسؤول';
+
+  @override
+  String get assignAttendingDoctor => 'تعيين الطبيب المسؤول...';
+
+  @override
+  String get searchDoctorHint => 'ابحث عن طبيب بالاسم أو الدور...';
+
+  @override
+  String get autoAssignToMe => 'تعيين تلقائي لي';
+
+  @override
+  String get noMatchingDoctors => 'لا يوجد أطباء مطابقون للبحث.';
+
+  @override
+  String get reassignDoctor => 'تغيير الطبيب المسؤول';
 }

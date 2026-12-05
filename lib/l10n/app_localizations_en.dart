@@ -1073,4 +1073,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String stockAvailableLabel(String qty, String unit) {
     return 'Stock: $qty $unit';
   }
+
+  @override
+  String get attendingVeterinarian => 'Attending Veterinarian';
+
+  @override
+  String get assignAttendingDoctor => 'Assign attending doctor...';
+
+  @override
+  String get searchDoctorHint => 'Search doctor by name or role...';
+
+  @override
+  String get autoAssignToMe => 'Auto-assign to me';
+
+  @override
+  String get noMatchingDoctors => 'No matching doctors found.';
+
+  @override
+  String get reassignDoctor => 'Reassign Doctor';
 }

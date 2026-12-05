@@ -118,3 +118,16 @@ class CaseChiefComplaintUpdated extends CaseDetailEvent {
   @override
   List<Object?> get props => [chiefComplaint];
 }
+
+class CaseVeterinarianChanged extends CaseDetailEvent {
+  final String primaryVeterinarianId;
+  final String primaryVeterinarianName;
+
+  const CaseVeterinarianChanged({
+    required this.primaryVeterinarianId,
+    required this.primaryVeterinarianName,
+  });
+
+  @override
+  List<Object?> get props => [primaryVeterinarianId, primaryVeterinarianName];
+}

@@ -2143,6 +2143,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stock: {qty} {unit}'**
   String stockAvailableLabel(String qty, String unit);
+
+  /// No description provided for @attendingVeterinarian.
+  ///
+  /// In en, this message translates to:
+  /// **'Attending Veterinarian'**
+  String get attendingVeterinarian;
+
+  /// No description provided for @assignAttendingDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign attending doctor...'**
+  String get assignAttendingDoctor;
+
+  /// No description provided for @searchDoctorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search doctor by name or role...'**
+  String get searchDoctorHint;
+
+  /// No description provided for @autoAssignToMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-assign to me'**
+  String get autoAssignToMe;
+
+  /// No description provided for @noMatchingDoctors.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching doctors found.'**
+  String get noMatchingDoctors;
+
+  /// No description provided for @reassignDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassign Doctor'**
+  String get reassignDoctor;
 }
 
 class _AppLocalizationsDelegate

@@ -133,6 +133,13 @@ abstract class ICaseRepository {
     required String chiefComplaint,
   });
 
+  /// Reassigns the primary attending veterinarian on a clinical case.
+  Future<void> updateAttendingVeterinarian({
+    required String caseId,
+    required String primaryVeterinarianId,
+    required String primaryVeterinarianName,
+  });
+
   /// Updates visit title, type, and details.
   Future<void> updateVisitDetails({
     required String visitId,

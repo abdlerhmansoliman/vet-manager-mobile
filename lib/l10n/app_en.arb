@@ -353,5 +353,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "attendingVeterinarian": "Attending Veterinarian",
+  "assignAttendingDoctor": "Assign attending doctor...",
+  "searchDoctorHint": "Search doctor by name or role...",
+  "autoAssignToMe": "Auto-assign to me",
+  "noMatchingDoctors": "No matching doctors found.",
+  "reassignDoctor": "Reassign Doctor"
 }

@@ -422,6 +422,21 @@ class CaseRepositoryImpl implements ICaseRepository {
   }
 
   @override
+  Future<void> updateAttendingVeterinarian({
+    required String caseId,
+    required String primaryVeterinarianId,
+    required String primaryVeterinarianName,
+  }) async {
+    final tenantId = await _getTenantId();
+    await _dao.updateCaseAttendingVeterinarian(
+      caseId,
+      primaryVeterinarianId,
+      primaryVeterinarianName,
+      tenantId: tenantId,
+    );
+  }
+
+  @override
   Future<void> updateVisitDetails({
     required String visitId,
     String? title,

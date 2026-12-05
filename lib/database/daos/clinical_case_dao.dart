@@ -598,6 +598,54 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
     });
   }
 
+  /// Updates the attending veterinarian on a clinical case and enqueues sync.
+  Future<int> updateCaseAttendingVeterinarian(
+    String caseId,
+    String veterinarianId,
+    String veterinarianName, {
+    String tenantId = 'default',
+    bool enqueueSync = true,
+  }) {
+    return transaction(() async {
+      final now = DateTime.now().toUtc();
+      final rowsAffected = await (update(clinicalCasesTable)
+            ..where((c) => c.id.equals(caseId)))
+          .write(
+        ClinicalCasesTableCompanion(
+          primaryVeterinarianId: Value(veterinarianId),
+          primaryVeterinarianName: Value(veterinarianName),
+          updatedAt: Value(now),
+        ),
+      );
+
+      if (enqueueSync && rowsAffected > 0) {
+        final caseRow = await getCaseById(caseId);
+        final payload = {
+          'id': caseId,
+          if (caseRow != null) 'patient_id': caseRow.patientId,
+          'primary_veterinarian_id': veterinarianId,
+          'updated_at': now.toIso8601String(),
+        };
+
+        await into(syncQueueTable).insert(
+          SyncQueueTableCompanion.insert(
+            id: _uuid.v7(),
+            tenantId: tenantId,
+            entityType: 'case',
+            entityId: caseId,
+            action: 'update',
+            payload: jsonEncode(payload),
+            clientTimestamp: now,
+            idempotencyKey: _uuid.v7(),
+            createdAt: now,
+          ),
+        );
+      }
+
+      return rowsAffected;
+    });
+  }
+
   /// Updates visit title, visit type, and enqueues sync mutation.
   Future<int> updateVisitDetails(
     String visitId, {

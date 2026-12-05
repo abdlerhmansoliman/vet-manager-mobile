@@ -17,7 +17,10 @@ import '../bloc/case_detail_bloc.dart';
 import '../bloc/case_detail_event.dart';
 import '../bloc/case_detail_state.dart';
 import '../widgets/visit_card.dart';
+import '../widgets/searchable_vet_picker.dart';
 import '../widgets/start_visit_sheet.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
 import 'visit_detail_screen.dart';
 import '../../../media/domain/repositories/media_repository.dart';
 
@@ -707,41 +710,70 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
           Row(
             children: [
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: const BoxDecoration(
-                          color: AppColors.primaryEmeraldLight,
-                          shape: BoxShape.circle,
+                child: Builder(
+                  builder: (ctx) {
+                    final authState = ctx.read<AuthBloc?>()?.state;
+                    final canAssignDoctor =
+                        authState is AuthAuthenticated &&
+                        authState.session.hasPermission('cases.assign_doctor');
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: canAssignDoctor
+                          ? () async {
+                              final picked = await SearchableVetPicker.show(
+                                ctx,
+                                selectedVetId: s.primaryVeterinarianId,
+                              );
+                              if (picked != null && ctx.mounted) {
+                                ctx.read<CaseDetailBloc>().add(
+                                      CaseVeterinarianChanged(
+                                        primaryVeterinarianId: picked.id,
+                                        primaryVeterinarianName: picked.name,
+                                      ),
+                                    );
+                              }
+                            }
+                          : null,
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.medical_services_outlined, size: 14, color: AppColors.primaryEmeraldDark),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: [
-                            Text(
-                              'Clinician',
-                              style: AppTextStyles.labelSmall.copyWith(color: AppColors.textMuted, fontSize: 10),
+                            Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: const BoxDecoration(
+                                color: AppColors.primaryEmeraldLight,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.medical_services_outlined, size: 14, color: AppColors.primaryEmeraldDark),
                             ),
-                            Text(
-                              s.primaryVeterinarianName ?? 'Dr. Attending, DVM',
-                              style: AppTextStyles.labelMedium.copyWith(color: AppColors.textCharcoal, fontWeight: FontWeight.w700),
-                              overflow: TextOverflow.ellipsis,
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Clinician',
+                                    style: AppTextStyles.labelSmall.copyWith(color: AppColors.textMuted, fontSize: 10),
+                                  ),
+                                  Text(
+                                    s.primaryVeterinarianName ?? 'Dr. Attending, DVM',
+                                    style: AppTextStyles.labelMedium.copyWith(color: AppColors.textCharcoal, fontWeight: FontWeight.w700),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
                             ),
+                            if (canAssignDoctor)
+                              const Icon(Icons.edit_outlined, size: 14, color: AppColors.textMuted),
                           ],
                         ),
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(width: 8),
