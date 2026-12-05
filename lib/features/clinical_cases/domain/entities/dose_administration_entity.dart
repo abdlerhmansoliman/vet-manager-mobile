@@ -7,6 +7,7 @@ class DoseAdministrationEntity extends Equatable {
   final String visitId;
   final String caseId;
   final String patientId;
+  final String? productId;
   final String medicineName;
   final String doseQuantity;
   final String unit;
@@ -24,6 +25,7 @@ class DoseAdministrationEntity extends Equatable {
     required this.visitId,
     required this.caseId,
     required this.patientId,
+    this.productId,
     required this.medicineName,
     required this.doseQuantity,
     required this.unit,
@@ -45,6 +47,7 @@ class DoseAdministrationEntity extends Equatable {
         visitId,
         caseId,
         patientId,
+        productId,
         medicineName,
         doseQuantity,
         unit,

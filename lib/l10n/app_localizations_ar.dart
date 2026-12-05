@@ -1047,4 +1047,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pdfExportUnavailable => 'خدمة تصدير PDF غير متوفرة حالياً';
+
+  @override
+  String get selectInventoryMedication => 'يرجى اختيار دواء من مخزن العيادة';
+
+  @override
+  String get searchInventoryMedicationHint =>
+      'ابحث في مخزن العيادة بالاسم أو الكود...';
+
+  @override
+  String get noInventoryProductsSynced =>
+      'لا توجد أدوية في المخزن بعد. قم بالمزامنة أو أضف منتجات من بوابة الويب.';
+
+  @override
+  String stockAvailableLabel(String qty, String unit) {
+    return 'المتوفر: $qty $unit';
+  }
 }

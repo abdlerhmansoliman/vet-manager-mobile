@@ -21,6 +21,12 @@ enum PushAckStatus {
 
   /// Request rejected due to authorization or validation failure.
   rejected,
+
+  /// Mutation ignored by server (e.g. older than server record under LWW).
+  ignored,
+
+  /// Server-side execution failed (transient or schema error; eligible for retry).
+  failed,
 }
 
 /// Server acknowledgment response payload for a single queued mutation.
@@ -55,6 +61,12 @@ class PushAckResult {
         break;
       case 'rejected':
         status = PushAckStatus.rejected;
+        break;
+      case 'ignored':
+        status = PushAckStatus.ignored;
+        break;
+      case 'failed':
+        status = PushAckStatus.failed;
         break;
       case 'applied':
       default:
@@ -294,6 +306,15 @@ class ConflictResolver {
             const ClinicalProgressNotesTableCompanion(syncStatus: Value('failed')),
           );
         }
+        break;
+
+      case PushAckStatus.ignored:
+        // Server record is newer under LWW; mark synced so next pull reconciles cleanly.
+        await _markEntitySynced(ack.entityType, ack.entityId, now);
+        break;
+
+      case PushAckStatus.failed:
+        // Transient/server error; leave entity pending for retry.
         break;
     }
   }
@@ -1137,6 +1158,7 @@ class ConflictResolver {
         visitId: Value(visitId),
         caseId: Value(caseId),
         patientId: Value(patientId),
+        productId: Value(_firstNonBlank(item, ['product_id']) ?? existing?.productId),
         medicineName: Value(medicineName),
         doseQuantity: Value(doseQty),
         unit: Value(unit),

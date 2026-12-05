@@ -92,7 +92,7 @@ void main() {
       expect(activeCases.first.id, summary.id);
     });
 
-    test('openCase automatically generates and attaches an Initial Consultation visit', () async {
+    test('openCase creates case with zero auto-created visits (web parity)', () async {
       final summary = await repository.openCase(
         patientId: 'patient-100',
         caseNumber: 'CAS-AUTO-VISIT-01',
@@ -102,10 +102,7 @@ void main() {
 
       final detail = await repository.getCaseDetail(summary.id);
       expect(detail, isNotNull);
-      expect(detail!.visits.length, 1);
-      expect(detail.visits.first.title, 'Initial Consultation');
-      expect(detail.visits.first.status, 'open');
-      expect(detail.visits.first.isLocked, isFalse);
+      expect(detail!.visits, isEmpty);
     });
 
     test('addSoapNote appends note with vitals and can be queried via getCaseDetail', () async {
@@ -271,9 +268,9 @@ void main() {
       expect(visitDetail.doseAdministrations.length, 1);
       expect(visitDetail.addenda.length, 1);
 
-      // CaseDetail bundle should include auto-created initial visit plus the started visit
+      // CaseDetail bundle should include the explicitly started visit
       final caseDetail = await repository.getCaseDetail(summary.id);
-      expect(caseDetail!.visits.length, 2);
+      expect(caseDetail!.visits.length, 1);
       expect(caseDetail.visits.any((v) => v.id == visit.id), isTrue);
     });
 

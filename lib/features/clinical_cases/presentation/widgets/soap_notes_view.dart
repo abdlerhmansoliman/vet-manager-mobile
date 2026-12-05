@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_styles.dart';
 import '../../../../core/widgets/animated_pressable.dart';
 import '../../domain/entities/progress_note_entity.dart';
 import '../../domain/entities/prescription_item.dart';
+import '../../domain/repositories/case_repository.dart';
 import 'administer_medication_sheet.dart';
 import 'create_addendum_dialog.dart';
 import 'create_soap_note_sheet.dart';
@@ -186,6 +188,7 @@ class SoapNotesView extends StatelessWidget {
               AdministerMedicationSheet.show(
                 context: context,
                 defaultVetName: defaultVetName ?? 'Dr. Attending Clinician, DVM',
+                loadInventoryProducts: () => context.read<ICaseRepository>().getInventoryProducts(),
                 onConfirm: onAdministerMedication!,
               );
             },

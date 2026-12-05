@@ -2119,6 +2119,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PDF export is currently unavailable'**
   String get pdfExportUnavailable;
+
+  /// No description provided for @selectInventoryMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a medication from clinic inventory'**
+  String get selectInventoryMedication;
+
+  /// No description provided for @searchInventoryMedicationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search clinic inventory by name or SKU...'**
+  String get searchInventoryMedicationHint;
+
+  /// No description provided for @noInventoryProductsSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'No inventory products synced yet. Sync with the server or add products on the web portal.'**
+  String get noInventoryProductsSynced;
+
+  /// No description provided for @stockAvailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock: {qty} {unit}'**
+  String stockAvailableLabel(String qty, String unit);
 }
 
 class _AppLocalizationsDelegate

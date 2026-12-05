@@ -768,6 +768,7 @@ class _VisitDetailViewState extends State<_VisitDetailView> {
                   AdministerMedicationSheet.show(
                     context: context,
                     defaultVetName: visit.veterinarianName,
+                    loadInventoryProducts: () => context.read<ICaseRepository>().getInventoryProducts(),
                     onConfirm: ({
                       required prescription,
                       required veterinarianName,
@@ -997,6 +998,7 @@ class _VisitDetailViewState extends State<_VisitDetailView> {
               AdministerMedicationSheet.show(
                 context: context,
                 defaultVetName: visit.veterinarianName,
+                loadInventoryProducts: () => context.read<ICaseRepository>().getInventoryProducts(),
                 onConfirm: ({
                   required prescription,
                   required veterinarianName,

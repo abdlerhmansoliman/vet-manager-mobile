@@ -34,6 +34,13 @@ class SyncQueueDispatcher {
     required this.conflictResolver,
   });
 
+  /// Recovers any stale `in_flight` mutations left over from an unexpected app termination.
+  Future<int> recoverStuckInFlight({required String tenantId}) {
+    return (db.update(db.syncQueueTable)
+          ..where((q) => q.tenantId.equals(tenantId) & q.status.equals('in_flight')))
+        .write(const SyncQueueTableCompanion(status: Value('pending')));
+  }
+
   /// Flushes pending offline mutations in FIFO order.
   Future<SyncPushResult> flush({
     required String tenantId,
@@ -112,14 +119,7 @@ class SyncQueueDispatcher {
           final ack = PushAckResult.fromJson(rawAck);
           acks.add(ack);
 
-          if (ack.status != PushAckStatus.rejected) {
-            // Reconcile and apply acknowledgment locally
-            await conflictResolver.resolvePushAck(ack);
-
-            // Mutation successfully confirmed on server -> remove from queue
-            await (db.delete(db.syncQueueTable)..where((q) => q.id.equals(ack.mutationId))).go();
-            syncedCount++;
-          } else {
+          if (ack.status == PushAckStatus.rejected) {
             // Rejected on server (e.g. signed visit guard) -> resolve rejection locally and mark queue item failed
             await conflictResolver.resolvePushAck(ack);
             await (db.update(db.syncQueueTable)..where((q) => q.id.equals(ack.mutationId))).write(
@@ -129,6 +129,26 @@ class SyncQueueDispatcher {
               ),
             );
             failedCount++;
+          } else if (ack.status == PushAckStatus.failed) {
+            // Server failed to apply this mutation -> keep in queue for retry (up to 5 attempts)
+            await conflictResolver.resolvePushAck(ack);
+            final existingItem = pendingItems.where((e) => e.id == ack.mutationId).firstOrNull;
+            final nextAttempts = (existingItem?.attempts ?? 0) + 1;
+            await (db.update(db.syncQueueTable)..where((q) => q.id.equals(ack.mutationId))).write(
+              SyncQueueTableCompanion(
+                status: Value(nextAttempts >= 5 ? 'failed' : 'pending'),
+                attempts: Value(nextAttempts),
+                lastError: Value(ack.message ?? 'Server failed to process mutation'),
+              ),
+            );
+            failedCount++;
+          } else {
+            // Reconcile and apply acknowledgment locally
+            await conflictResolver.resolvePushAck(ack);
+
+            // Mutation successfully confirmed on server -> remove from queue
+            await (db.delete(db.syncQueueTable)..where((q) => q.id.equals(ack.mutationId))).go();
+            syncedCount++;
           }
         }
       }

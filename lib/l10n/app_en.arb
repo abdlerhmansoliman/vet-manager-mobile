@@ -339,5 +339,19 @@
   "pdfExportNoConnection": "Network connection required to generate PDF report",
   "pdfExportNotSynced": "Please sync this record before exporting PDF",
   "pdfExportFailedGeneric": "Unable to generate PDF report. Please try again.",
-  "pdfExportUnavailable": "PDF export is currently unavailable"
+  "pdfExportUnavailable": "PDF export is currently unavailable",
+  "selectInventoryMedication": "Please select a medication from clinic inventory",
+  "searchInventoryMedicationHint": "Search clinic inventory by name or SKU...",
+  "noInventoryProductsSynced": "No inventory products synced yet. Sync with the server or add products on the web portal.",
+  "stockAvailableLabel": "Stock: {qty} {unit}",
+  "@stockAvailableLabel": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  }
 }

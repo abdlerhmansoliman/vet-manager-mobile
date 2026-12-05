@@ -42,42 +42,63 @@ class SyncPullService {
       final cursorKey = cursorStorageKey(tenantId);
       final lastPulledAt = await storageService.read(cursorKey);
 
-      final queryParams = <String, dynamic>{
-        'tenant_id': tenantId,
-      };
       // Only use incremental cursor if local database already contains patients
       final existingPatients = await (db.select(db.patientsTable)..limit(1)).get();
-      if (existingPatients.isNotEmpty && lastPulledAt != null && lastPulledAt.isNotEmpty) {
-        queryParams['since'] = lastPulledAt;
-      }
+      String? currentSince =
+          (existingPatients.isNotEmpty && lastPulledAt != null && lastPulledAt.isNotEmpty)
+              ? lastPulledAt
+              : null;
 
-      final response = await apiClient.dio.get<Map<String, dynamic>>(
-        '/sync/pull',
-        queryParameters: queryParams,
-      );
-
-      final data = response.data ?? {};
-      final serverTimestampStr = data['timestamp']?.toString();
-      final serverTimestamp =
-          DateTime.tryParse(serverTimestampStr ?? '') ?? DateTime.now().toUtc();
-      final rawDeltas = data['deltas'];
-      final deltas = rawDeltas is Map
-          ? Map<String, dynamic>.from(rawDeltas)
-          : <String, dynamic>{};
-
+      DateTime serverTimestamp = DateTime.now().toUtc();
       int count = 0;
-      for (final list in deltas.values) {
-        if (list is List) count += list.length;
-      }
+      bool hasMore = true;
+      int pages = 0;
+      const maxPages = 50;
 
-      // Apply deltas through the conflict resolver
-      await conflictResolver.applyServerDeltas(
-        tenantId: tenantId,
-        deltas: deltas,
-      );
+      while (hasMore && pages < maxPages) {
+        pages++;
+        final queryParams = <String, dynamic>{
+          'tenant_id': tenantId,
+        };
+        if (currentSince != null && currentSince.isNotEmpty) {
+          queryParams['since'] = currentSince;
+        }
+
+        final response = await apiClient.dio.get<Map<String, dynamic>>(
+          '/sync/pull',
+          queryParameters: queryParams,
+        );
+
+        final data = response.data ?? {};
+        final serverTimestampStr = data['timestamp']?.toString();
+        serverTimestamp =
+            DateTime.tryParse(serverTimestampStr ?? '') ?? DateTime.now().toUtc();
+        final rawDeltas = data['deltas'];
+        final deltas = rawDeltas is Map
+            ? Map<String, dynamic>.from(rawDeltas)
+            : <String, dynamic>{};
+
+        for (final list in deltas.values) {
+          if (list is List) count += list.length;
+        }
+
+        // Apply deltas through the conflict resolver
+        await conflictResolver.applyServerDeltas(
+          tenantId: tenantId,
+          deltas: deltas,
+        );
+
+        hasMore = data['has_more'] == true;
+        final nextSince = data['next_since']?.toString();
+        if (hasMore && nextSince != null && nextSince.isNotEmpty && nextSince != currentSince) {
+          currentSince = nextSince;
+        } else {
+          hasMore = false;
+        }
+      }
 
       // Advance the local synchronization cursor
-      await storageService.write(cursorKey, serverTimestamp.toIso8601String());
+      await storageService.write(cursorKey, serverTimestamp.toUtc().toIso8601String());
 
       return SyncPullResult(
         serverTimestamp: serverTimestamp,

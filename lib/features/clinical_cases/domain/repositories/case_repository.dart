@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import '../entities/case_entity.dart';
+import '../entities/inventory_product_option.dart';
 import '../entities/progress_note_entity.dart';
 import '../entities/visit_entity.dart';
 import '../entities/dose_administration_entity.dart';
@@ -52,6 +53,7 @@ abstract class ICaseRepository {
     required String visitId,
     required String caseId,
     required String patientId,
+    String? productId,
     required String medicineName,
     required String doseQuantity,
     required String unit,
@@ -60,6 +62,9 @@ abstract class ICaseRepository {
     required String veterinarianId,
     required String veterinarianName,
   });
+
+  /// Returns active clinic inventory products for medication selection.
+  Future<List<InventoryProductOption>> getInventoryProducts();
 
   /// Registers / opens a new clinical encounter.
   Future<CaseSummaryEntity> openCase({

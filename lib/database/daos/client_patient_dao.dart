@@ -259,17 +259,52 @@ class ClientPatientDao extends DatabaseAccessor<AppDatabase> with _$ClientPatien
 
       if (rowsAffected == 0) return null;
 
+      bool clientUpdated = false;
       if (clientCompanion != null && clientCompanion.id.present) {
         final clientId = clientCompanion.id.value;
-        await (update(clientsTable)
+        final clientRows = await (update(clientsTable)
               ..where((c) => c.tenantId.equals(tenantId) & c.id.equals(clientId)))
-            .write(clientCompanion.copyWith(updatedAt: Value(now)));
+            .write(clientCompanion.copyWith(
+          updatedAt: Value(now),
+          syncStatus: const Value('pending_update'),
+        ));
+        clientUpdated = clientRows > 0;
       }
 
       final updatedBundle = await getPatientWithClient(tenantId: tenantId, patientId: patientId);
       if (updatedBundle == null) return null;
 
       if (enqueueSync) {
+        if (clientUpdated) {
+          final savedClient = updatedBundle.client;
+          final clientPayload = {
+            'id': savedClient.id,
+            'tenant_id': savedClient.tenantId,
+            'client_type': savedClient.clientType,
+            'name': savedClient.name,
+            'contact_person': savedClient.contactPerson,
+            'phone_primary': savedClient.phonePrimary,
+            'phone_secondary': savedClient.phoneSecondary,
+            'physical_address': savedClient.physicalAddress,
+            'notes': savedClient.notes,
+            'updated_at': savedClient.updatedAt.toUtc().toIso8601String(),
+          };
+
+          await into(syncQueueTable).insert(
+            SyncQueueTableCompanion.insert(
+              id: _uuid.v7(),
+              tenantId: tenantId,
+              entityType: 'client',
+              entityId: savedClient.id,
+              action: 'update',
+              payload: jsonEncode(clientPayload),
+              clientTimestamp: now,
+              idempotencyKey: _uuid.v7(),
+              createdAt: now,
+            ),
+          );
+        }
+
         final savedPatient = updatedBundle.patient;
         final patientPayload = {
           'id': savedPatient.id,

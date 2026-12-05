@@ -1056,4 +1056,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfExportUnavailable => 'PDF export is currently unavailable';
+
+  @override
+  String get selectInventoryMedication =>
+      'Please select a medication from clinic inventory';
+
+  @override
+  String get searchInventoryMedicationHint =>
+      'Search clinic inventory by name or SKU...';
+
+  @override
+  String get noInventoryProductsSynced =>
+      'No inventory products synced yet. Sync with the server or add products on the web portal.';
+
+  @override
+  String stockAvailableLabel(String qty, String unit) {
+    return 'Stock: $qty $unit';
+  }
 }

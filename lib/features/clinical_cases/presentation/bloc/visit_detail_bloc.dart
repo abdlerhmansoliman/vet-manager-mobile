@@ -137,6 +137,7 @@ class VisitDetailBloc extends Bloc<VisitDetailEvent, VisitDetailState> {
         visitId: visit.id,
         caseId: visit.caseId,
         patientId: visit.patientId,
+        productId: event.prescription.productId,
         medicineName: event.prescription.medicineName,
         doseQuantity: event.prescription.doseQuantity,
         unit: event.prescription.unit,

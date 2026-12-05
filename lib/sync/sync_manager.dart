@@ -62,11 +62,15 @@ class SyncManager {
   final Connectivity connectivity;
 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+  StreamSubscription<List<SyncQueueData>>? _queueSubscription;
+  Timer? _autoSyncDebounce;
   final StreamController<SyncState> _stateController = StreamController<SyncState>.broadcast();
 
   SyncState _currentState = const SyncState();
   bool _isDisposed = false;
   bool _isSyncing = false;
+  bool _pendingResync = false;
+  bool _didRecoverInFlight = false;
 
   SyncManager({
     required this.queueDispatcher,
@@ -76,6 +80,7 @@ class SyncManager {
     Connectivity? connectivity,
   }) : connectivity = connectivity ?? Connectivity() {
     _initConnectivityListener();
+    _initQueueWatcher();
   }
 
   /// Reactive stream of sync status for UI indicators.
@@ -93,6 +98,19 @@ class SyncManager {
   }
 
   void _initConnectivityListener() {
+    try {
+      connectivity.checkConnectivity().then((results) {
+        if (_isDisposed) return;
+        final isOnline = _isConnectivityOnline(results);
+        _updateState(_currentState.copyWith(isOnline: isOnline));
+        if (isOnline) {
+          _scheduleAutoSync();
+        }
+      }).catchError((_) {});
+    } catch (_) {
+      // Ignore unstubbed connectivity check in unit tests
+    }
+
     _connectivitySubscription = connectivity.onConnectivityChanged.listen((results) {
       final isOnline = _isConnectivityOnline(results);
       final wasOffline = !_currentState.isOnline;
@@ -103,6 +121,26 @@ class SyncManager {
       if (wasOffline && isOnline) {
         syncNow();
       }
+    });
+  }
+
+  void _initQueueWatcher() {
+    _queueSubscription = (db.select(db.syncQueueTable)
+          ..where((q) => q.status.isNotIn(['synced', 'in_flight', 'failed'])))
+        .watch()
+        .listen((pendingItems) {
+      if (_isDisposed) return;
+      if (pendingItems.isNotEmpty && _currentState.isOnline) {
+        _scheduleAutoSync();
+      }
+    });
+  }
+
+  void _scheduleAutoSync() {
+    _autoSyncDebounce?.cancel();
+    _autoSyncDebounce = Timer(const Duration(milliseconds: 800), () {
+      if (_isDisposed || !_currentState.isOnline) return;
+      syncNow();
     });
   }
 
@@ -117,7 +155,10 @@ class SyncManager {
 
   /// Executes bidirectional synchronization (Push outbound -> Pull inbound).
   Future<void> syncNow({String? tenantId}) async {
-    if (_isSyncing) return;
+    if (_isSyncing) {
+      _pendingResync = true;
+      return;
+    }
     _isSyncing = true;
 
     _updateState(_currentState.copyWith(status: SyncStatus.syncing, lastError: null));
@@ -128,6 +169,11 @@ class SyncManager {
         _isSyncing = false;
         _updateState(_currentState.copyWith(status: SyncStatus.idle));
         return;
+      }
+
+      if (!_didRecoverInFlight) {
+        await queueDispatcher.recoverStuckInFlight(tenantId: activeTenantId);
+        _didRecoverInFlight = true;
       }
 
       // 1. Push: Flush outbound mutations in FIFO order
@@ -163,6 +209,12 @@ class SyncManager {
       );
     } finally {
       _isSyncing = false;
+      if (_pendingResync && !_isDisposed && _currentState.isOnline) {
+        _pendingResync = false;
+        unawaited(syncNow(tenantId: tenantId));
+      } else {
+        _pendingResync = false;
+      }
     }
   }
 
@@ -175,6 +227,8 @@ class SyncManager {
   /// Releases resources and subscriptions.
   void dispose() {
     _isDisposed = true;
+    _autoSyncDebounce?.cancel();
+    _queueSubscription?.cancel();
     _connectivitySubscription?.cancel();
     _stateController.close();
   }

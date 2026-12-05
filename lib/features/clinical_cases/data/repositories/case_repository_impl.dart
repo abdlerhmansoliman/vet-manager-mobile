@@ -10,6 +10,7 @@ import '../../../../database/app_database.dart';
 import '../../../../database/daos/clinical_case_dao.dart';
 import '../../domain/entities/case_entity.dart';
 import '../../domain/entities/diagnosis_entity.dart';
+import '../../domain/entities/inventory_product_option.dart';
 import '../../domain/entities/progress_note_entity.dart';
 import '../../domain/entities/visit_entity.dart';
 import '../../domain/entities/dose_administration_entity.dart';
@@ -106,7 +107,7 @@ class CaseRepositoryImpl implements ICaseRepository {
     DateTime? visitDate,
   }) async {
     final tenantId = await _getTenantId();
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final visitId = _uuid.v7();
 
     final companion = VisitsTableCompanion.insert(
@@ -120,7 +121,7 @@ class CaseRepositoryImpl implements ICaseRepository {
       visitType: Value(visitType),
       status: const Value('open'),
       isSigned: const Value(false),
-      visitDate: visitDate ?? now,
+      visitDate: (visitDate ?? now).toUtc(),
       createdAt: now,
       updatedAt: now,
     );
@@ -151,6 +152,7 @@ class CaseRepositoryImpl implements ICaseRepository {
     required String visitId,
     required String caseId,
     required String patientId,
+    String? productId,
     required String medicineName,
     required String doseQuantity,
     required String unit,
@@ -160,7 +162,7 @@ class CaseRepositoryImpl implements ICaseRepository {
     required String veterinarianName,
   }) async {
     final tenantId = await _getTenantId();
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final doseId = _uuid.v7();
 
     final companion = DoseAdministrationsTableCompanion.insert(
@@ -169,6 +171,7 @@ class CaseRepositoryImpl implements ICaseRepository {
       visitId: visitId,
       caseId: caseId,
       patientId: patientId,
+      productId: productId != null && productId.isNotEmpty ? Value(productId) : const Value.absent(),
       medicineName: medicineName,
       doseQuantity: doseQuantity,
       unit: unit,
@@ -189,6 +192,22 @@ class CaseRepositoryImpl implements ICaseRepository {
   }
 
   @override
+  Future<List<InventoryProductOption>> getInventoryProducts() async {
+    final tenantId = await _getTenantId();
+    final rows = await _dao.db.inventoryDao.watchProducts(tenantId: tenantId).first;
+    return rows
+        .map((p) => InventoryProductOption(
+              id: p.id,
+              sku: p.sku,
+              name: p.name,
+              baseUnit: p.baseUnit,
+              isControlled: p.isControlled,
+              currentStockQty: p.currentStockQty.toString(),
+            ))
+        .toList();
+  }
+
+  @override
   Future<CaseSummaryEntity> openCase({
     required String patientId,
     required String caseNumber,
@@ -200,7 +219,7 @@ class CaseRepositoryImpl implements ICaseRepository {
     String? provisionalDiagnosis,
   }) async {
     final tenantId = await _getTenantId();
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final caseId = _uuid.v7();
 
     final companion = ClinicalCasesTableCompanion.insert(
@@ -279,7 +298,7 @@ class CaseRepositoryImpl implements ICaseRepository {
     DateTime? recordedAt,
   }) async {
     final tenantId = await _getTenantId();
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final noteId = _uuid.v7();
 
     final companion = ClinicalProgressNotesTableCompanion.insert(
@@ -299,7 +318,7 @@ class CaseRepositoryImpl implements ICaseRepository {
       respiratoryRateBpm: respiratoryRateBpm != null ? Value(respiratoryRateBpm) : const Value.absent(),
       bodyConditionScore: bodyConditionScore != null ? Value(bodyConditionScore) : const Value.absent(),
       painScore: painScore != null ? Value(painScore) : const Value.absent(),
-      recordedAt: recordedAt ?? now,
+      recordedAt: (recordedAt ?? now).toUtc(),
       createdAt: now,
       updatedAt: now,
     );
@@ -323,7 +342,7 @@ class CaseRepositoryImpl implements ICaseRepository {
     DateTime? recordedAt,
   }) async {
     final tenantId = await _getTenantId();
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final noteId = _uuid.v7();
 
     final companion = ClinicalProgressNotesTableCompanion.insert(
@@ -335,7 +354,7 @@ class CaseRepositoryImpl implements ICaseRepository {
       veterinarianName: veterinarianName,
       noteType: const Value('addendum'),
       assessment: Value(addendumText),
-      recordedAt: recordedAt ?? now,
+      recordedAt: (recordedAt ?? now).toUtc(),
       createdAt: now,
       updatedAt: now,
     );
@@ -600,6 +619,7 @@ class CaseRepositoryImpl implements ICaseRepository {
       visitId: d.visitId,
       caseId: d.caseId,
       patientId: d.patientId,
+      productId: d.productId,
       medicineName: d.medicineName,
       doseQuantity: d.doseQuantity,
       unit: d.unit,

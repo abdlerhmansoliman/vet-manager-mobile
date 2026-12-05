@@ -267,35 +267,10 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           ..orderBy([(d) => OrderingTerm(expression: d.diagnosedAt, mode: OrderingMode.desc)]))
         .get();
 
-    var visitsList = await (select(visitsTable)
+    final visitsList = await (select(visitsTable)
           ..where((v) => v.caseId.equals(caseId) & v.deletedAt.isNull())
           ..orderBy([(v) => OrderingTerm(expression: v.visitDate, mode: OrderingMode.desc)]))
         .get();
-
-    if (visitsList.isEmpty) {
-      final now = DateTime.now().toUtc();
-      await into(visitsTable).insert(
-        VisitsTableCompanion.insert(
-          id: _uuid.v7(),
-          tenantId: caseRow.tenantId,
-          caseId: caseRow.id,
-          patientId: caseRow.patientId,
-          veterinarianId: caseRow.primaryVeterinarianId,
-          veterinarianName: caseRow.primaryVeterinarianName ?? 'Attending Clinician',
-          title: 'Initial Consultation',
-          visitType: Value(caseRow.caseType),
-          status: const Value('open'),
-          isSigned: const Value(false),
-          visitDate: caseRow.admittedAt,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
-      visitsList = await (select(visitsTable)
-            ..where((v) => v.caseId.equals(caseId) & v.deletedAt.isNull())
-            ..orderBy([(v) => OrderingTerm(expression: v.visitDate, mode: OrderingMode.desc)]))
-          .get();
-    }
 
     return CaseDetailBundle(
       clinicalCase: caseRow,
@@ -346,10 +321,10 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           'chief_complaint': savedCase.chiefComplaint,
           'provisional_diagnosis': savedCase.provisionalDiagnosis,
           'final_diagnosis': savedCase.finalDiagnosis,
-          'admitted_at': savedCase.admittedAt.toIso8601String(),
-          'discharged_at': savedCase.dischargedAt?.toIso8601String(),
-          'created_at': savedCase.createdAt.toIso8601String(),
-          'updated_at': savedCase.updatedAt.toIso8601String(),
+          'admitted_at': savedCase.admittedAt.toUtc().toIso8601String(),
+          'discharged_at': savedCase.dischargedAt?.toUtc().toIso8601String(),
+          'created_at': savedCase.createdAt.toUtc().toIso8601String(),
+          'updated_at': savedCase.updatedAt.toUtc().toIso8601String(),
         };
 
         await into(syncQueueTable).insert(
@@ -366,25 +341,6 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           ),
         );
       }
-
-      // Automatically initialize the initial clinical visit encounter for this case
-      await into(visitsTable).insert(
-        VisitsTableCompanion.insert(
-          id: _uuid.v7(),
-          tenantId: tenantId,
-          caseId: savedCase.id,
-          patientId: savedCase.patientId,
-          veterinarianId: savedCase.primaryVeterinarianId,
-          veterinarianName: savedCase.primaryVeterinarianName ?? 'Attending Clinician',
-          title: 'Initial Consultation',
-          visitType: Value(savedCase.caseType),
-          status: const Value('open'),
-          isSigned: const Value(false),
-          visitDate: savedCase.admittedAt,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
 
       return savedCase;
     });
@@ -403,14 +359,14 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
       // Touch the parent case's updatedAt so reactive streams emit fresh data
       await (update(clinicalCasesTable)..where((c) => c.id.equals(savedNote.caseId))).write(
         ClinicalCasesTableCompanion(
-          updatedAt: Value(DateTime.now()),
+          updatedAt: Value(now),
         ),
       );
 
       if (savedNote.visitId != null) {
         await (update(visitsTable)..where((v) => v.id.equals(savedNote.visitId!))).write(
           VisitsTableCompanion(
-            updatedAt: Value(DateTime.now()),
+            updatedAt: Value(now),
           ),
         );
       }
@@ -474,13 +430,15 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
       final rowsAffected = await (update(clinicalCasesTable)..where((c) => c.id.equals(caseId))).write(
         ClinicalCasesTableCompanion(
           priority: Value(priority.toLowerCase()),
-          updatedAt: Value(DateTime.now()),
+          updatedAt: Value(now),
         ),
       );
 
       if (enqueueSync && rowsAffected > 0) {
+        final caseRow = await getCaseById(caseId);
         final payload = {
           'id': caseId,
+          if (caseRow != null) 'patient_id': caseRow.patientId,
           'priority': priority.toLowerCase(),
           'updated_at': now.toIso8601String(),
         };
@@ -517,13 +475,15 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
       final rowsAffected = await (update(clinicalCasesTable)..where((c) => c.id.equals(caseId))).write(
         ClinicalCasesTableCompanion(
           status: Value(status),
-          updatedAt: Value(DateTime.now()),
+          updatedAt: Value(now),
         ),
       );
 
       if (enqueueSync && rowsAffected > 0) {
+        final caseRow = await getCaseById(caseId);
         final payload = {
           'id': caseId,
+          if (caseRow != null) 'patient_id': caseRow.patientId,
           'status': status,
           'updated_at': now.toIso8601String(),
         };
@@ -560,14 +520,16 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
       final companion = ClinicalCasesTableCompanion(
         provisionalDiagnosis: provisionalDiagnosis != null ? Value(provisionalDiagnosis) : const Value.absent(),
         finalDiagnosis: finalDiagnosis != null ? Value(finalDiagnosis) : const Value.absent(),
-        updatedAt: Value(DateTime.now()),
+        updatedAt: Value(now),
       );
 
       final rowsAffected = await (update(clinicalCasesTable)..where((c) => c.id.equals(caseId))).write(companion);
 
       if (enqueueSync && rowsAffected > 0) {
+        final caseRow = await getCaseById(caseId);
         final payload = {
           'id': caseId,
+          if (caseRow != null) 'patient_id': caseRow.patientId,
           if (provisionalDiagnosis != null) 'provisional_diagnosis': provisionalDiagnosis,
           if (finalDiagnosis != null) 'final_diagnosis': finalDiagnosis,
           'updated_at': now.toIso8601String(),
@@ -604,13 +566,15 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
       final rowsAffected = await (update(clinicalCasesTable)..where((c) => c.id.equals(caseId))).write(
         ClinicalCasesTableCompanion(
           chiefComplaint: Value(chiefComplaint),
-          updatedAt: Value(DateTime.now()),
+          updatedAt: Value(now),
         ),
       );
 
       if (enqueueSync && rowsAffected > 0) {
+        final caseRow = await getCaseById(caseId);
         final payload = {
           'id': caseId,
+          if (caseRow != null) 'patient_id': caseRow.patientId,
           'chief_complaint': chiefComplaint,
           'updated_at': now.toIso8601String(),
         };
@@ -647,14 +611,16 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
       final companion = VisitsTableCompanion(
         title: title != null ? Value(title) : const Value.absent(),
         visitType: visitType != null ? Value(visitType) : const Value.absent(),
-        updatedAt: Value(DateTime.now()),
+        updatedAt: Value(now),
       );
 
       final rowsAffected = await (update(visitsTable)..where((v) => v.id.equals(visitId))).write(companion);
 
       if (enqueueSync && rowsAffected > 0) {
+        final visitRow = await getVisitById(visitId);
         final payload = {
           'id': visitId,
+          if (visitRow != null) 'case_id': visitRow.caseId,
           if (title != null) 'title': title,
           if (visitType != null) 'visit_type': visitType,
           'updated_at': now.toIso8601String(),
@@ -696,10 +662,11 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
 
   /// Soft deletes a case and updates modified timestamp.
   Future<int> softDeleteCase(String caseId) {
+    final now = DateTime.now().toUtc();
     return (update(clinicalCasesTable)..where((c) => c.id.equals(caseId))).write(
       ClinicalCasesTableCompanion(
-        deletedAt: Value(DateTime.now()),
-        updatedAt: Value(DateTime.now()),
+        deletedAt: Value(now),
+        updatedAt: Value(now),
         syncStatus: const Value('pending_delete'),
       ),
     );
@@ -801,7 +768,7 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
 
       // Touch parent case's updatedAt
       await (update(clinicalCasesTable)..where((c) => c.id.equals(savedVisit.caseId))).write(
-        ClinicalCasesTableCompanion(updatedAt: Value(DateTime.now())),
+        ClinicalCasesTableCompanion(updatedAt: Value(now)),
       );
 
       if (enqueueSync) {
@@ -816,11 +783,11 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           'visit_type': savedVisit.visitType,
           'status': savedVisit.status,
           'is_signed': savedVisit.isSigned,
-          'signed_at': savedVisit.signedAt?.toIso8601String(),
+          'signed_at': savedVisit.signedAt?.toUtc().toIso8601String(),
           'signed_by': savedVisit.signedBy,
-          'visit_date': savedVisit.visitDate.toIso8601String(),
-          'created_at': savedVisit.createdAt.toIso8601String(),
-          'updated_at': savedVisit.updatedAt.toIso8601String(),
+          'visit_date': savedVisit.visitDate.toUtc().toIso8601String(),
+          'created_at': savedVisit.createdAt.toUtc().toIso8601String(),
+          'updated_at': savedVisit.updatedAt.toUtc().toIso8601String(),
         };
 
         await into(syncQueueTable).insert(
@@ -850,8 +817,8 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
     bool enqueueSync = true,
   }) {
     return transaction(() async {
-      final now = DateTime.now();
-      final nowUtc = now.toUtc();
+      final now = DateTime.now().toUtc();
+      final nowUtc = now;
       final rowsAffected = await (update(visitsTable)..where((v) => v.id.equals(visitId))).write(
         VisitsTableCompanion(
           isSigned: const Value(true),
@@ -872,6 +839,7 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
       if (enqueueSync && rowsAffected > 0) {
         final payload = {
           'id': visitId,
+          if (visitRow != null) 'case_id': visitRow.caseId,
           'is_signed': true,
           'status': 'signed',
           'signed_at': nowUtc.toIso8601String(),
@@ -1019,6 +987,7 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           'visit_id': savedDose.visitId,
           'case_id': savedDose.caseId,
           'patient_id': savedDose.patientId,
+          if (savedDose.productId != null) 'product_id': savedDose.productId,
           'medicine_name': savedDose.medicineName,
           'dose_quantity': savedDose.doseQuantity,
           'dose_amount': savedDose.doseQuantity,
@@ -1029,8 +998,8 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           'veterinarian_id': savedDose.veterinarianId,
           'administered_by_user_id': savedDose.veterinarianId,
           'veterinarian_name': savedDose.veterinarianName,
-          'administered_at': savedDose.administeredAt.toIso8601String(),
-          'created_at': savedDose.createdAt.toIso8601String(),
+          'administered_at': savedDose.administeredAt.toUtc().toIso8601String(),
+          'created_at': savedDose.createdAt.toUtc().toIso8601String(),
         };
 
         await into(syncQueueTable).insert(

@@ -23,6 +23,9 @@ class DoseAdministrationsTable extends Table {
   /// Patient identifier
   TextColumn get patientId => text()();
 
+  /// Linked clinic inventory product identifier
+  TextColumn get productId => text().nullable()();
+
   /// Name of the administered drug/medication
   TextColumn get medicineName => text().withLength(min: 1, max: 255)();
 

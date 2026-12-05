@@ -4810,6 +4810,12 @@ class $DoseAdministrationsTableTable extends DoseAdministrationsTable
   late final GeneratedColumn<String> patientId = GeneratedColumn<String>(
       'patient_id', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _productIdMeta =
+      const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+      'product_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _medicineNameMeta =
       const VerificationMeta('medicineName');
   @override
@@ -4880,6 +4886,7 @@ class $DoseAdministrationsTableTable extends DoseAdministrationsTable
         visitId,
         caseId,
         patientId,
+        productId,
         medicineName,
         doseQuantity,
         unit,
@@ -4930,6 +4937,10 @@ class $DoseAdministrationsTableTable extends DoseAdministrationsTable
           patientId.isAcceptableOrUnknown(data['patient_id']!, _patientIdMeta));
     } else if (isInserting) {
       context.missing(_patientIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(_productIdMeta,
+          productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta));
     }
     if (data.containsKey('medicine_name')) {
       context.handle(
@@ -5020,6 +5031,8 @@ class $DoseAdministrationsTableTable extends DoseAdministrationsTable
           .read(DriftSqlType.string, data['${effectivePrefix}case_id'])!,
       patientId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}patient_id'])!,
+      productId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}product_id']),
       medicineName: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}medicine_name'])!,
       doseQuantity: attachedDatabase.typeMapping
@@ -5066,6 +5079,9 @@ class DoseAdministrationData extends DataClass
   /// Patient identifier
   final String patientId;
 
+  /// Linked clinic inventory product identifier
+  final String? productId;
+
   /// Name of the administered drug/medication
   final String medicineName;
 
@@ -5101,6 +5117,7 @@ class DoseAdministrationData extends DataClass
       required this.visitId,
       required this.caseId,
       required this.patientId,
+      this.productId,
       required this.medicineName,
       required this.doseQuantity,
       required this.unit,
@@ -5119,6 +5136,9 @@ class DoseAdministrationData extends DataClass
     map['visit_id'] = Variable<String>(visitId);
     map['case_id'] = Variable<String>(caseId);
     map['patient_id'] = Variable<String>(patientId);
+    if (!nullToAbsent || productId != null) {
+      map['product_id'] = Variable<String>(productId);
+    }
     map['medicine_name'] = Variable<String>(medicineName);
     map['dose_quantity'] = Variable<String>(doseQuantity);
     map['unit'] = Variable<String>(unit);
@@ -5141,6 +5161,9 @@ class DoseAdministrationData extends DataClass
       visitId: Value(visitId),
       caseId: Value(caseId),
       patientId: Value(patientId),
+      productId: productId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productId),
       medicineName: Value(medicineName),
       doseQuantity: Value(doseQuantity),
       unit: Value(unit),
@@ -5165,6 +5188,7 @@ class DoseAdministrationData extends DataClass
       visitId: serializer.fromJson<String>(json['visitId']),
       caseId: serializer.fromJson<String>(json['caseId']),
       patientId: serializer.fromJson<String>(json['patientId']),
+      productId: serializer.fromJson<String?>(json['productId']),
       medicineName: serializer.fromJson<String>(json['medicineName']),
       doseQuantity: serializer.fromJson<String>(json['doseQuantity']),
       unit: serializer.fromJson<String>(json['unit']),
@@ -5186,6 +5210,7 @@ class DoseAdministrationData extends DataClass
       'visitId': serializer.toJson<String>(visitId),
       'caseId': serializer.toJson<String>(caseId),
       'patientId': serializer.toJson<String>(patientId),
+      'productId': serializer.toJson<String?>(productId),
       'medicineName': serializer.toJson<String>(medicineName),
       'doseQuantity': serializer.toJson<String>(doseQuantity),
       'unit': serializer.toJson<String>(unit),
@@ -5205,6 +5230,7 @@ class DoseAdministrationData extends DataClass
           String? visitId,
           String? caseId,
           String? patientId,
+          Value<String?> productId = const Value.absent(),
           String? medicineName,
           String? doseQuantity,
           String? unit,
@@ -5221,6 +5247,7 @@ class DoseAdministrationData extends DataClass
         visitId: visitId ?? this.visitId,
         caseId: caseId ?? this.caseId,
         patientId: patientId ?? this.patientId,
+        productId: productId.present ? productId.value : this.productId,
         medicineName: medicineName ?? this.medicineName,
         doseQuantity: doseQuantity ?? this.doseQuantity,
         unit: unit ?? this.unit,
@@ -5241,6 +5268,7 @@ class DoseAdministrationData extends DataClass
       visitId: data.visitId.present ? data.visitId.value : this.visitId,
       caseId: data.caseId.present ? data.caseId.value : this.caseId,
       patientId: data.patientId.present ? data.patientId.value : this.patientId,
+      productId: data.productId.present ? data.productId.value : this.productId,
       medicineName: data.medicineName.present
           ? data.medicineName.value
           : this.medicineName,
@@ -5275,6 +5303,7 @@ class DoseAdministrationData extends DataClass
           ..write('visitId: $visitId, ')
           ..write('caseId: $caseId, ')
           ..write('patientId: $patientId, ')
+          ..write('productId: $productId, ')
           ..write('medicineName: $medicineName, ')
           ..write('doseQuantity: $doseQuantity, ')
           ..write('unit: $unit, ')
@@ -5296,6 +5325,7 @@ class DoseAdministrationData extends DataClass
       visitId,
       caseId,
       patientId,
+      productId,
       medicineName,
       doseQuantity,
       unit,
@@ -5315,6 +5345,7 @@ class DoseAdministrationData extends DataClass
           other.visitId == this.visitId &&
           other.caseId == this.caseId &&
           other.patientId == this.patientId &&
+          other.productId == this.productId &&
           other.medicineName == this.medicineName &&
           other.doseQuantity == this.doseQuantity &&
           other.unit == this.unit &&
@@ -5334,6 +5365,7 @@ class DoseAdministrationsTableCompanion
   final Value<String> visitId;
   final Value<String> caseId;
   final Value<String> patientId;
+  final Value<String?> productId;
   final Value<String> medicineName;
   final Value<String> doseQuantity;
   final Value<String> unit;
@@ -5351,6 +5383,7 @@ class DoseAdministrationsTableCompanion
     this.visitId = const Value.absent(),
     this.caseId = const Value.absent(),
     this.patientId = const Value.absent(),
+    this.productId = const Value.absent(),
     this.medicineName = const Value.absent(),
     this.doseQuantity = const Value.absent(),
     this.unit = const Value.absent(),
@@ -5369,6 +5402,7 @@ class DoseAdministrationsTableCompanion
     required String visitId,
     required String caseId,
     required String patientId,
+    this.productId = const Value.absent(),
     required String medicineName,
     required String doseQuantity,
     required String unit,
@@ -5399,6 +5433,7 @@ class DoseAdministrationsTableCompanion
     Expression<String>? visitId,
     Expression<String>? caseId,
     Expression<String>? patientId,
+    Expression<String>? productId,
     Expression<String>? medicineName,
     Expression<String>? doseQuantity,
     Expression<String>? unit,
@@ -5417,6 +5452,7 @@ class DoseAdministrationsTableCompanion
       if (visitId != null) 'visit_id': visitId,
       if (caseId != null) 'case_id': caseId,
       if (patientId != null) 'patient_id': patientId,
+      if (productId != null) 'product_id': productId,
       if (medicineName != null) 'medicine_name': medicineName,
       if (doseQuantity != null) 'dose_quantity': doseQuantity,
       if (unit != null) 'unit': unit,
@@ -5437,6 +5473,7 @@ class DoseAdministrationsTableCompanion
       Value<String>? visitId,
       Value<String>? caseId,
       Value<String>? patientId,
+      Value<String?>? productId,
       Value<String>? medicineName,
       Value<String>? doseQuantity,
       Value<String>? unit,
@@ -5454,6 +5491,7 @@ class DoseAdministrationsTableCompanion
       visitId: visitId ?? this.visitId,
       caseId: caseId ?? this.caseId,
       patientId: patientId ?? this.patientId,
+      productId: productId ?? this.productId,
       medicineName: medicineName ?? this.medicineName,
       doseQuantity: doseQuantity ?? this.doseQuantity,
       unit: unit ?? this.unit,
@@ -5485,6 +5523,9 @@ class DoseAdministrationsTableCompanion
     }
     if (patientId.present) {
       map['patient_id'] = Variable<String>(patientId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
     }
     if (medicineName.present) {
       map['medicine_name'] = Variable<String>(medicineName.value);
@@ -5530,6 +5571,7 @@ class DoseAdministrationsTableCompanion
           ..write('visitId: $visitId, ')
           ..write('caseId: $caseId, ')
           ..write('patientId: $patientId, ')
+          ..write('productId: $productId, ')
           ..write('medicineName: $medicineName, ')
           ..write('doseQuantity: $doseQuantity, ')
           ..write('unit: $unit, ')
@@ -15747,6 +15789,7 @@ typedef $$DoseAdministrationsTableTableCreateCompanionBuilder
   required String visitId,
   required String caseId,
   required String patientId,
+  Value<String?> productId,
   required String medicineName,
   required String doseQuantity,
   required String unit,
@@ -15766,6 +15809,7 @@ typedef $$DoseAdministrationsTableTableUpdateCompanionBuilder
   Value<String> visitId,
   Value<String> caseId,
   Value<String> patientId,
+  Value<String?> productId,
   Value<String> medicineName,
   Value<String> doseQuantity,
   Value<String> unit,
@@ -15833,6 +15877,9 @@ class $$DoseAdministrationsTableTableFilterComposer
 
   ColumnFilters<String> get patientId => $composableBuilder(
       column: $table.patientId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productId => $composableBuilder(
+      column: $table.productId, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get medicineName => $composableBuilder(
       column: $table.medicineName, builder: (column) => ColumnFilters(column));
@@ -15925,6 +15972,9 @@ class $$DoseAdministrationsTableTableOrderingComposer
 
   ColumnOrderings<String> get patientId => $composableBuilder(
       column: $table.patientId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+      column: $table.productId, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get medicineName => $composableBuilder(
       column: $table.medicineName,
@@ -16020,6 +16070,9 @@ class $$DoseAdministrationsTableTableAnnotationComposer
 
   GeneratedColumn<String> get patientId =>
       $composableBuilder(column: $table.patientId, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
 
   GeneratedColumn<String> get medicineName => $composableBuilder(
       column: $table.medicineName, builder: (column) => column);
@@ -16125,6 +16178,7 @@ class $$DoseAdministrationsTableTableTableManager extends RootTableManager<
             Value<String> visitId = const Value.absent(),
             Value<String> caseId = const Value.absent(),
             Value<String> patientId = const Value.absent(),
+            Value<String?> productId = const Value.absent(),
             Value<String> medicineName = const Value.absent(),
             Value<String> doseQuantity = const Value.absent(),
             Value<String> unit = const Value.absent(),
@@ -16143,6 +16197,7 @@ class $$DoseAdministrationsTableTableTableManager extends RootTableManager<
             visitId: visitId,
             caseId: caseId,
             patientId: patientId,
+            productId: productId,
             medicineName: medicineName,
             doseQuantity: doseQuantity,
             unit: unit,
@@ -16161,6 +16216,7 @@ class $$DoseAdministrationsTableTableTableManager extends RootTableManager<
             required String visitId,
             required String caseId,
             required String patientId,
+            Value<String?> productId = const Value.absent(),
             required String medicineName,
             required String doseQuantity,
             required String unit,
@@ -16179,6 +16235,7 @@ class $$DoseAdministrationsTableTableTableManager extends RootTableManager<
             visitId: visitId,
             caseId: caseId,
             patientId: patientId,
+            productId: productId,
             medicineName: medicineName,
             doseQuantity: doseQuantity,
             unit: unit,

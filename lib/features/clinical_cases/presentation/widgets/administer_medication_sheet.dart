@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_styles.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/widgets/animated_pressable.dart';
 import '../../../../core/widgets/blurred_bottom_sheet.dart';
+import '../../domain/entities/inventory_product_option.dart';
 import '../../domain/entities/prescription_item.dart';
 import '../../domain/entities/veterinary_formulary.dart';
 
 /// Modal bottom sheet for administering and logging immediate clinical doses to a case.
 class AdministerMedicationSheet extends StatefulWidget {
   final String defaultVetName;
+  final Future<List<InventoryProductOption>> Function()? loadInventoryProducts;
+  final List<InventoryProductOption> initialProducts;
   final void Function({
     required PrescriptionItem prescription,
     required String veterinarianName,
@@ -18,12 +22,16 @@ class AdministerMedicationSheet extends StatefulWidget {
   const AdministerMedicationSheet({
     super.key,
     this.defaultVetName = 'Dr. Attending Clinician, DVM',
+    this.loadInventoryProducts,
+    this.initialProducts = const [],
     required this.onConfirm,
   });
 
   static Future<void> show({
     required BuildContext context,
     String defaultVetName = 'Dr. Attending Clinician, DVM',
+    Future<List<InventoryProductOption>> Function()? loadInventoryProducts,
+    List<InventoryProductOption> initialProducts = const [],
     required void Function({
       required PrescriptionItem prescription,
       required String veterinarianName,
@@ -34,6 +42,8 @@ class AdministerMedicationSheet extends StatefulWidget {
       context: context,
       builder: (ctx) => AdministerMedicationSheet(
         defaultVetName: defaultVetName,
+        loadInventoryProducts: loadInventoryProducts,
+        initialProducts: initialProducts,
         onConfirm: onConfirm,
       ),
     );
@@ -53,7 +63,10 @@ class _AdministerMedicationSheetState extends State<AdministerMedicationSheet> {
 
   String _selectedUnit = 'ml';
   String _selectedRoute = 'SQ (Subcutaneous)';
+  String? _selectedProductId;
   bool _isControlled = false;
+  List<InventoryProductOption> _inventoryProducts = [];
+  bool _loadingProducts = false;
 
   @override
   void initState() {
@@ -62,6 +75,26 @@ class _AdministerMedicationSheetState extends State<AdministerMedicationSheet> {
     _medicineController = TextEditingController();
     _doseController = TextEditingController();
     _notesController = TextEditingController();
+    _inventoryProducts = widget.initialProducts;
+    _loadProducts();
+  }
+
+  Future<void> _loadProducts() async {
+    if (widget.loadInventoryProducts == null) return;
+    setState(() => _loadingProducts = true);
+    try {
+      final products = await widget.loadInventoryProducts!();
+      if (mounted) {
+        setState(() {
+          _inventoryProducts = products;
+          _loadingProducts = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _loadingProducts = false);
+      }
+    }
   }
 
   @override
@@ -92,6 +125,7 @@ class _AdministerMedicationSheetState extends State<AdministerMedicationSheet> {
         instructions: _notesController.text.trim().isNotEmpty
             ? _notesController.text.trim()
             : null,
+        productId: _selectedProductId,
       );
 
       widget.onConfirm(
@@ -179,7 +213,7 @@ class _AdministerMedicationSheetState extends State<AdministerMedicationSheet> {
               ),
               const SizedBox(height: 14),
 
-              // Medicine Name with Autocomplete
+              // Medicine Name with Inventory Autocomplete
               Text(
                 'Medicine / Pharmaceutical Product',
                 style: AppTextStyles.bodySmall.copyWith(
@@ -188,39 +222,112 @@ class _AdministerMedicationSheetState extends State<AdministerMedicationSheet> {
                 ),
               ),
               const SizedBox(height: 6),
-              Autocomplete<VeterinaryMedicationRef>(
+              if (!_loadingProducts && _inventoryProducts.isEmpty)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.badgeObsAmber,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.amber.shade700),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.inventory_2_outlined, size: 18, color: Colors.amber.shade900),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          context.l10n.noInventoryProductsSynced,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.amber.shade900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              Autocomplete<InventoryProductOption>(
                 optionsBuilder: (TextEditingValue textEditingValue) {
                   final query = textEditingValue.text.trim().toLowerCase();
                   if (query.isEmpty) {
-                    return VeterinaryFormulary.commonMedications.take(6);
+                    return _inventoryProducts.take(10);
                   }
-                  return VeterinaryFormulary.commonMedications.where(
-                    (med) =>
-                        med.name.toLowerCase().contains(query) ||
-                        med.category.toLowerCase().contains(query),
+                  return _inventoryProducts.where(
+                    (prod) =>
+                        prod.name.toLowerCase().contains(query) ||
+                        prod.sku.toLowerCase().contains(query),
                   );
                 },
                 displayStringForOption: (option) => option.name,
+                optionsViewBuilder: (context, onSelected, options) {
+                  return Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Material(
+                      elevation: 4,
+                      borderRadius: BorderRadius.circular(12),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 220, maxWidth: 340),
+                        child: ListView.separated(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          shrinkWrap: true,
+                          itemCount: options.length,
+                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final option = options.elementAt(index);
+                            return ListTile(
+                              dense: true,
+                              title: Text(
+                                option.name,
+                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                              ),
+                              subtitle: Text(
+                                '${option.sku} • ${context.l10n.stockAvailableLabel(option.currentStockQty, option.baseUnit)}',
+                                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                              ),
+                              onTap: () => onSelected(option),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  );
+                },
                 onSelected: (option) {
                   _medicineController.text = option.name;
                   setState(() {
-                    _selectedUnit = option.defaultUnit;
-                    _selectedRoute = option.defaultRoute;
+                    _selectedProductId = option.id;
+                    if (['ml', 'mg', 'tablets', 'capsules', 'g', 'drops', 'vial', 'tablet', 'bolus'].contains(option.baseUnit)) {
+                      _selectedUnit = option.baseUnit;
+                    }
                     _isControlled = option.isControlled;
                   });
                 },
                 fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                  controller.addListener(() {
-                    _medicineController.text = controller.text;
-                  });
                   return TextFormField(
                     controller: controller,
                     focusNode: focusNode,
-                    decoration: _inputDecoration('Search or enter medication name (e.g. Meloxicam, Ketamine)...')
-                        .copyWith(
+                    onChanged: (value) {
+                      _medicineController.text = value;
+                      if (_selectedProductId != null) {
+                        final match = _inventoryProducts.where((p) => p.id == _selectedProductId).firstOrNull;
+                        if (match == null || match.name.trim() != value.trim()) {
+                          setState(() {
+                            _selectedProductId = null;
+                          });
+                        }
+                      }
+                    },
+                    decoration: _inputDecoration(context.l10n.searchInventoryMedicationHint).copyWith(
                       prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textMuted),
                     ),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Medication name required' : null,
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty || _selectedProductId == null) {
+                        return context.l10n.selectInventoryMedication;
+                      }
+                      return null;
+                    },
                   );
                 },
               ),

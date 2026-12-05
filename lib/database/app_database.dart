@@ -66,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -79,6 +79,13 @@ class AppDatabase extends _$AppDatabase {
         if (from < 2) {
           await customStatement('DROP TABLE IF EXISTS sync_quarantine');
           await m.createTable(syncQuarantineTable);
+        }
+        if (from < 3) {
+          try {
+            await customStatement('ALTER TABLE dose_administrations ADD COLUMN product_id TEXT;');
+          } catch (_) {
+            // Column already exists
+          }
         }
       },
       beforeOpen: (details) async {
@@ -98,6 +105,11 @@ class AppDatabase extends _$AppDatabase {
         }
         try {
           await customStatement('ALTER TABLE media_upload_queue ADD COLUMN visit_id TEXT REFERENCES visits(id);');
+        } catch (_) {
+          // Column already exists
+        }
+        try {
+          await customStatement('ALTER TABLE dose_administrations ADD COLUMN product_id TEXT;');
         } catch (_) {
           // Column already exists
         }

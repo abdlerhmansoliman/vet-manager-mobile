@@ -172,11 +172,10 @@ void main() {
       expect(bundle.progressNotes.first.veterinarianName, 'Dr. Evans, DVM');
       expect(bundle.diagnoses.length, 1);
       expect(bundle.diagnoses.first.diagnosis, 'Gastric Foreign Body Obstruction');
-      expect(bundle.visits.length, 1);
-      expect(bundle.visits.first.title, 'Initial Consultation');
+      expect(bundle.visits, isEmpty);
     });
 
-    test('getCaseDetailBundle auto-creates Initial Consultation visit if case had zero visits', () async {
+    test('getCaseDetailBundle returns empty visits without auto-creating a ghost visit', () async {
       final now = DateTime.now();
 
       await db.into(db.clinicalCasesTable).insert(
@@ -197,17 +196,14 @@ void main() {
       final beforeVisits = await dao.getVisitsForCase('case-legacy-no-visits');
       expect(beforeVisits.isEmpty, isTrue);
 
-      // Fetch bundle -> automatically creates initial consultation visit
+      // Fetch bundle -> does not auto-create an unsynced visit
       final bundle = await dao.getCaseDetailBundle('case-legacy-no-visits');
       expect(bundle, isNotNull);
-      expect(bundle!.visits.length, 1);
-      expect(bundle.visits.first.title, 'Initial Consultation');
-      expect(bundle.visits.first.status, 'open');
+      expect(bundle!.visits, isEmpty);
 
-      // Verify it was persisted to SQLite visits table
+      // Verify SQLite visits table remains empty
       final afterVisits = await dao.getVisitsForCase('case-legacy-no-visits');
-      expect(afterVisits.length, 1);
-      expect(afterVisits.first.title, 'Initial Consultation');
+      expect(afterVisits, isEmpty);
     });
 
     test('searchCases filters correctly by case number and chief complaint', () async {
@@ -461,7 +457,7 @@ void main() {
       expect(savedVisit.isSigned, isFalse);
 
       final visits = await dao.getVisitsForCase(savedCase.id);
-      expect(visits.length, 2);
+      expect(visits.length, 1);
       expect(visits.any((v) => v.id == 'visit-101'), isTrue);
 
       // Sign visit
