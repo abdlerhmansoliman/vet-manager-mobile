@@ -535,6 +535,11 @@ class ConflictResolver {
                     patientId: Value(patientId),
                     primaryVeterinarianId: Value(item['primary_veterinarian_id']?.toString() ?? ''),
                     primaryVeterinarianName: Value(item['primary_veterinarian_name']?.toString()),
+                    assignedVeterinarianIds: Value(
+                      item['assigned_veterinarian_ids'] is List
+                          ? jsonEncode(item['assigned_veterinarian_ids'])
+                          : '[]',
+                    ),
                     caseType: Value(item['case_type']?.toString() ?? 'outpatient'),
                     chiefComplaint: Value(item['chief_complaint']?.toString() ?? 'General Consultation'),
                     provisionalDiagnosis: Value(item['provisional_diagnosis']?.toString()),

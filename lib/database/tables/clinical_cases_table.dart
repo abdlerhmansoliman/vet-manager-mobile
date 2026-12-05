@@ -25,6 +25,10 @@ class ClinicalCasesTable extends Table {
   /// Cached veterinarian display name for immediate offline rendering
   TextColumn get primaryVeterinarianName => text().nullable()();
 
+  /// JSON-encoded list of additional collaborating veterinarian UUIDs
+  TextColumn get assignedVeterinarianIds =>
+      text().withDefault(const Constant('[]'))();
+
   /// Encounter workflow type: outpatient, inpatient, emergency, surgery, herd_check, telemedicine
   TextColumn get caseType => text().withDefault(const Constant('outpatient'))();
 

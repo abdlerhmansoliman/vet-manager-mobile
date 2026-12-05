@@ -598,11 +598,12 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
     });
   }
 
-  /// Updates the attending veterinarian on a clinical case and enqueues sync.
+  /// Updates the attending veterinarian (and optional additional doctors) on a clinical case and enqueues sync.
   Future<int> updateCaseAttendingVeterinarian(
     String caseId,
     String veterinarianId,
     String veterinarianName, {
+    List<String>? assignedVeterinarianIds,
     String tenantId = 'default',
     bool enqueueSync = true,
   }) {
@@ -614,6 +615,9 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
         ClinicalCasesTableCompanion(
           primaryVeterinarianId: Value(veterinarianId),
           primaryVeterinarianName: Value(veterinarianName),
+          assignedVeterinarianIds: assignedVeterinarianIds != null
+              ? Value(jsonEncode(assignedVeterinarianIds))
+              : const Value.absent(),
           updatedAt: Value(now),
         ),
       );
@@ -624,6 +628,8 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           'id': caseId,
           if (caseRow != null) 'patient_id': caseRow.patientId,
           'primary_veterinarian_id': veterinarianId,
+          if (assignedVeterinarianIds != null)
+            'assigned_veterinarian_ids': assignedVeterinarianIds,
           'updated_at': now.toIso8601String(),
         };
 

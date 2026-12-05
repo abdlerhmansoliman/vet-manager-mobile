@@ -187,6 +187,7 @@ class CaseDetailBloc extends Bloc<CaseDetailEvent, CaseDetailState> {
         caseId: detail.summary.id,
         primaryVeterinarianId: event.primaryVeterinarianId,
         primaryVeterinarianName: event.primaryVeterinarianName,
+        assignedVeterinarianIds: event.assignedVeterinarianIds,
       );
       emit(state.copyWith(
         actionFeedback: 'Attending veterinarian updated successfully',

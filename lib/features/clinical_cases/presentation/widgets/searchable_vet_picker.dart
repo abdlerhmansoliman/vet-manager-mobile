@@ -7,17 +7,21 @@ import '../../../staff_profile/domain/repositories/staff_repository.dart';
 /// Searchable modal bottom sheet for selecting an attending veterinarian.
 class SearchableVetPicker extends StatefulWidget {
   final String? selectedVetId;
+  final List<String> selectedVetIds;
+  final bool multiple;
   final bool allowAutoAssign;
+  final List<String> excludeIds;
 
   const SearchableVetPicker({
     super.key,
     this.selectedVetId,
+    this.selectedVetIds = const [],
+    this.multiple = false,
     this.allowAutoAssign = false,
+    this.excludeIds = const [],
   });
 
-  /// Opens the searchable vet picker and returns the selected [StaffEntity],
-  /// or `null` if cancelled. If [allowAutoAssign] is true and user selects
-  /// auto-assign, returns a sentinel or pops with `StaffEntity?`.
+  /// Opens the searchable vet picker for single selection.
   static Future<StaffEntity?> show(
     BuildContext context, {
     String? selectedVetId,
@@ -37,6 +41,27 @@ class SearchableVetPicker extends StatefulWidget {
     );
   }
 
+  /// Opens the searchable vet picker for selecting multiple additional doctors.
+  static Future<List<StaffEntity>?> showMultiple(
+    BuildContext context, {
+    List<String> selectedVetIds = const [],
+    List<String> excludeIds = const [],
+  }) {
+    return showModalBottomSheet<List<StaffEntity>>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => SearchableVetPicker(
+        selectedVetIds: selectedVetIds,
+        multiple: true,
+        excludeIds: excludeIds,
+      ),
+    );
+  }
+
   @override
   State<SearchableVetPicker> createState() => _SearchableVetPickerState();
 }
@@ -44,12 +69,14 @@ class SearchableVetPicker extends StatefulWidget {
 class _SearchableVetPickerState extends State<SearchableVetPicker> {
   final TextEditingController _searchController = TextEditingController();
   List<StaffEntity> _vets = [];
+  late Set<String> _selectedIds;
   bool _loading = true;
   String _query = '';
 
   @override
   void initState() {
     super.initState();
+    _selectedIds = Set<String>.from(widget.selectedVetIds);
     _loadVets();
   }
 
@@ -64,7 +91,9 @@ class _SearchableVetPickerState extends State<SearchableVetPicker> {
       final repo = context.read<IStaffRepository>();
       final staff = await repo.getStaffMembers(isActive: true);
       final doctors = staff.where((s) {
-        return s.isActive && s.capabilities.isDoctor;
+        return s.isActive &&
+            s.capabilities.isDoctor &&
+            !widget.excludeIds.contains(s.id);
       }).toList()
         ..sort((a, b) => a.name.compareTo(b.name));
 
@@ -128,6 +157,16 @@ class _SearchableVetPickerState extends State<SearchableVetPicker> {
                             ),
                       ),
                     ),
+                    if (widget.multiple)
+                      FilledButton(
+                        onPressed: () {
+                          final selected = _vets
+                              .where((v) => _selectedIds.contains(v.id))
+                              .toList();
+                          Navigator.of(context).pop(selected);
+                        },
+                        child: Text(MaterialLocalizations.of(context).okButtonLabel),
+                      ),
                     IconButton(
                       icon: const Icon(Icons.close),
                       onPressed: () => Navigator.of(context).pop(),
@@ -179,7 +218,9 @@ class _SearchableVetPickerState extends State<SearchableVetPicker> {
                             separatorBuilder: (_, __) => const Divider(height: 1),
                             itemBuilder: (context, index) {
                               final vet = filtered[index];
-                              final isSelected = vet.id == widget.selectedVetId;
+                              final isSelected = widget.multiple
+                                  ? _selectedIds.contains(vet.id)
+                                  : vet.id == widget.selectedVetId;
                               return ListTile(
                                 leading: CircleAvatar(
                                   child: Text(
@@ -197,11 +238,36 @@ class _SearchableVetPickerState extends State<SearchableVetPicker> {
                                   ),
                                 ),
                                 subtitle: Text(vet.role.label),
-                                trailing: isSelected
-                                    ? const Icon(Icons.check_circle,
-                                        color: Colors.teal)
-                                    : null,
-                                onTap: () => Navigator.of(context).pop(vet),
+                                trailing: widget.multiple
+                                    ? Checkbox(
+                                        value: isSelected,
+                                        onChanged: (_) {
+                                          setState(() {
+                                            if (isSelected) {
+                                              _selectedIds.remove(vet.id);
+                                            } else {
+                                              _selectedIds.add(vet.id);
+                                            }
+                                          });
+                                        },
+                                      )
+                                    : (isSelected
+                                        ? const Icon(Icons.check_circle,
+                                            color: Colors.teal)
+                                        : null),
+                                onTap: () {
+                                  if (widget.multiple) {
+                                    setState(() {
+                                      if (isSelected) {
+                                        _selectedIds.remove(vet.id);
+                                      } else {
+                                        _selectedIds.add(vet.id);
+                                      }
+                                    });
+                                  } else {
+                                    Navigator.of(context).pop(vet);
+                                  }
+                                },
                               );
                             },
                           ),

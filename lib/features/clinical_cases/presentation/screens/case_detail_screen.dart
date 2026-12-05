@@ -767,8 +767,39 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
                                 ],
                               ),
                             ),
-                            if (canAssignDoctor)
+                            if (canAssignDoctor) ...[
                               const Icon(Icons.edit_outlined, size: 14, color: AppColors.textMuted),
+                              const SizedBox(width: 4),
+                              InkWell(
+                                borderRadius: BorderRadius.circular(8),
+                                onTap: () async {
+                                  final pickedList = await SearchableVetPicker.showMultiple(
+                                    ctx,
+                                    selectedVetIds: s.assignedVeterinarianIds,
+                                    excludeIds: [s.primaryVeterinarianId],
+                                  );
+                                  if (pickedList != null && ctx.mounted) {
+                                    ctx.read<CaseDetailBloc>().add(
+                                          CaseVeterinarianChanged(
+                                            primaryVeterinarianId: s.primaryVeterinarianId,
+                                            primaryVeterinarianName: s.primaryVeterinarianName ?? '',
+                                            assignedVeterinarianIds: pickedList.map((e) => e.id).toList(),
+                                          ),
+                                        );
+                                  }
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.all(2),
+                                  child: Icon(
+                                    Icons.group_add_outlined,
+                                    size: 16,
+                                    color: s.assignedVeterinarianIds.isNotEmpty
+                                        ? AppColors.primaryEmeraldDark
+                                        : AppColors.textMuted,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

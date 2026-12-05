@@ -2004,6 +2004,14 @@ class $ClinicalCasesTableTable extends ClinicalCasesTable
   late final GeneratedColumn<String> primaryVeterinarianName =
       GeneratedColumn<String>('primary_veterinarian_name', aliasedName, true,
           type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _assignedVeterinarianIdsMeta =
+      const VerificationMeta('assignedVeterinarianIds');
+  @override
+  late final GeneratedColumn<String> assignedVeterinarianIds =
+      GeneratedColumn<String>('assigned_veterinarian_ids', aliasedName, false,
+          type: DriftSqlType.string,
+          requiredDuringInsert: false,
+          defaultValue: const Constant('[]'));
   static const VerificationMeta _caseTypeMeta =
       const VerificationMeta('caseType');
   @override
@@ -2100,6 +2108,7 @@ class $ClinicalCasesTableTable extends ClinicalCasesTable
         patientId,
         primaryVeterinarianId,
         primaryVeterinarianName,
+        assignedVeterinarianIds,
         caseType,
         status,
         priority,
@@ -2163,6 +2172,13 @@ class $ClinicalCasesTableTable extends ClinicalCasesTable
           primaryVeterinarianName.isAcceptableOrUnknown(
               data['primary_veterinarian_name']!,
               _primaryVeterinarianNameMeta));
+    }
+    if (data.containsKey('assigned_veterinarian_ids')) {
+      context.handle(
+          _assignedVeterinarianIdsMeta,
+          assignedVeterinarianIds.isAcceptableOrUnknown(
+              data['assigned_veterinarian_ids']!,
+              _assignedVeterinarianIdsMeta));
     }
     if (data.containsKey('case_type')) {
       context.handle(_caseTypeMeta,
@@ -2261,6 +2277,9 @@ class $ClinicalCasesTableTable extends ClinicalCasesTable
       primaryVeterinarianName: attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}primary_veterinarian_name']),
+      assignedVeterinarianIds: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}assigned_veterinarian_ids'])!,
       caseType: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}case_type'])!,
       status: attachedDatabase.typeMapping
@@ -2316,6 +2335,9 @@ class ClinicalCaseData extends DataClass
   /// Cached veterinarian display name for immediate offline rendering
   final String? primaryVeterinarianName;
 
+  /// JSON-encoded list of additional collaborating veterinarian UUIDs
+  final String assignedVeterinarianIds;
+
   /// Encounter workflow type: outpatient, inpatient, emergency, surgery, herd_check, telemedicine
   final String caseType;
 
@@ -2361,6 +2383,7 @@ class ClinicalCaseData extends DataClass
       required this.patientId,
       required this.primaryVeterinarianId,
       this.primaryVeterinarianName,
+      required this.assignedVeterinarianIds,
       required this.caseType,
       required this.status,
       required this.priority,
@@ -2386,6 +2409,8 @@ class ClinicalCaseData extends DataClass
       map['primary_veterinarian_name'] =
           Variable<String>(primaryVeterinarianName);
     }
+    map['assigned_veterinarian_ids'] =
+        Variable<String>(assignedVeterinarianIds);
     map['case_type'] = Variable<String>(caseType);
     map['status'] = Variable<String>(status);
     map['priority'] = Variable<String>(priority);
@@ -2422,6 +2447,7 @@ class ClinicalCaseData extends DataClass
       primaryVeterinarianName: primaryVeterinarianName == null && nullToAbsent
           ? const Value.absent()
           : Value(primaryVeterinarianName),
+      assignedVeterinarianIds: Value(assignedVeterinarianIds),
       caseType: Value(caseType),
       status: Value(status),
       priority: Value(priority),
@@ -2460,6 +2486,8 @@ class ClinicalCaseData extends DataClass
           serializer.fromJson<String>(json['primaryVeterinarianId']),
       primaryVeterinarianName:
           serializer.fromJson<String?>(json['primaryVeterinarianName']),
+      assignedVeterinarianIds:
+          serializer.fromJson<String>(json['assignedVeterinarianIds']),
       caseType: serializer.fromJson<String>(json['caseType']),
       status: serializer.fromJson<String>(json['status']),
       priority: serializer.fromJson<String>(json['priority']),
@@ -2487,6 +2515,8 @@ class ClinicalCaseData extends DataClass
       'primaryVeterinarianId': serializer.toJson<String>(primaryVeterinarianId),
       'primaryVeterinarianName':
           serializer.toJson<String?>(primaryVeterinarianName),
+      'assignedVeterinarianIds':
+          serializer.toJson<String>(assignedVeterinarianIds),
       'caseType': serializer.toJson<String>(caseType),
       'status': serializer.toJson<String>(status),
       'priority': serializer.toJson<String>(priority),
@@ -2510,6 +2540,7 @@ class ClinicalCaseData extends DataClass
           String? patientId,
           String? primaryVeterinarianId,
           Value<String?> primaryVeterinarianName = const Value.absent(),
+          String? assignedVeterinarianIds,
           String? caseType,
           String? status,
           String? priority,
@@ -2533,6 +2564,8 @@ class ClinicalCaseData extends DataClass
         primaryVeterinarianName: primaryVeterinarianName.present
             ? primaryVeterinarianName.value
             : this.primaryVeterinarianName,
+        assignedVeterinarianIds:
+            assignedVeterinarianIds ?? this.assignedVeterinarianIds,
         caseType: caseType ?? this.caseType,
         status: status ?? this.status,
         priority: priority ?? this.priority,
@@ -2565,6 +2598,9 @@ class ClinicalCaseData extends DataClass
       primaryVeterinarianName: data.primaryVeterinarianName.present
           ? data.primaryVeterinarianName.value
           : this.primaryVeterinarianName,
+      assignedVeterinarianIds: data.assignedVeterinarianIds.present
+          ? data.assignedVeterinarianIds.value
+          : this.assignedVeterinarianIds,
       caseType: data.caseType.present ? data.caseType.value : this.caseType,
       status: data.status.present ? data.status.value : this.status,
       priority: data.priority.present ? data.priority.value : this.priority,
@@ -2602,6 +2638,7 @@ class ClinicalCaseData extends DataClass
           ..write('patientId: $patientId, ')
           ..write('primaryVeterinarianId: $primaryVeterinarianId, ')
           ..write('primaryVeterinarianName: $primaryVeterinarianName, ')
+          ..write('assignedVeterinarianIds: $assignedVeterinarianIds, ')
           ..write('caseType: $caseType, ')
           ..write('status: $status, ')
           ..write('priority: $priority, ')
@@ -2627,6 +2664,7 @@ class ClinicalCaseData extends DataClass
       patientId,
       primaryVeterinarianId,
       primaryVeterinarianName,
+      assignedVeterinarianIds,
       caseType,
       status,
       priority,
@@ -2650,6 +2688,7 @@ class ClinicalCaseData extends DataClass
           other.patientId == this.patientId &&
           other.primaryVeterinarianId == this.primaryVeterinarianId &&
           other.primaryVeterinarianName == this.primaryVeterinarianName &&
+          other.assignedVeterinarianIds == this.assignedVeterinarianIds &&
           other.caseType == this.caseType &&
           other.status == this.status &&
           other.priority == this.priority &&
@@ -2672,6 +2711,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
   final Value<String> patientId;
   final Value<String> primaryVeterinarianId;
   final Value<String?> primaryVeterinarianName;
+  final Value<String> assignedVeterinarianIds;
   final Value<String> caseType;
   final Value<String> status;
   final Value<String> priority;
@@ -2693,6 +2733,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
     this.patientId = const Value.absent(),
     this.primaryVeterinarianId = const Value.absent(),
     this.primaryVeterinarianName = const Value.absent(),
+    this.assignedVeterinarianIds = const Value.absent(),
     this.caseType = const Value.absent(),
     this.status = const Value.absent(),
     this.priority = const Value.absent(),
@@ -2715,6 +2756,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
     required String patientId,
     required String primaryVeterinarianId,
     this.primaryVeterinarianName = const Value.absent(),
+    this.assignedVeterinarianIds = const Value.absent(),
     this.caseType = const Value.absent(),
     this.status = const Value.absent(),
     this.priority = const Value.absent(),
@@ -2745,6 +2787,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
     Expression<String>? patientId,
     Expression<String>? primaryVeterinarianId,
     Expression<String>? primaryVeterinarianName,
+    Expression<String>? assignedVeterinarianIds,
     Expression<String>? caseType,
     Expression<String>? status,
     Expression<String>? priority,
@@ -2769,6 +2812,8 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
         'primary_veterinarian_id': primaryVeterinarianId,
       if (primaryVeterinarianName != null)
         'primary_veterinarian_name': primaryVeterinarianName,
+      if (assignedVeterinarianIds != null)
+        'assigned_veterinarian_ids': assignedVeterinarianIds,
       if (caseType != null) 'case_type': caseType,
       if (status != null) 'status': status,
       if (priority != null) 'priority': priority,
@@ -2794,6 +2839,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
       Value<String>? patientId,
       Value<String>? primaryVeterinarianId,
       Value<String?>? primaryVeterinarianName,
+      Value<String>? assignedVeterinarianIds,
       Value<String>? caseType,
       Value<String>? status,
       Value<String>? priority,
@@ -2817,6 +2863,8 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
           primaryVeterinarianId ?? this.primaryVeterinarianId,
       primaryVeterinarianName:
           primaryVeterinarianName ?? this.primaryVeterinarianName,
+      assignedVeterinarianIds:
+          assignedVeterinarianIds ?? this.assignedVeterinarianIds,
       caseType: caseType ?? this.caseType,
       status: status ?? this.status,
       priority: priority ?? this.priority,
@@ -2856,6 +2904,10 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
     if (primaryVeterinarianName.present) {
       map['primary_veterinarian_name'] =
           Variable<String>(primaryVeterinarianName.value);
+    }
+    if (assignedVeterinarianIds.present) {
+      map['assigned_veterinarian_ids'] =
+          Variable<String>(assignedVeterinarianIds.value);
     }
     if (caseType.present) {
       map['case_type'] = Variable<String>(caseType.value);
@@ -2912,6 +2964,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
           ..write('patientId: $patientId, ')
           ..write('primaryVeterinarianId: $primaryVeterinarianId, ')
           ..write('primaryVeterinarianName: $primaryVeterinarianName, ')
+          ..write('assignedVeterinarianIds: $assignedVeterinarianIds, ')
           ..write('caseType: $caseType, ')
           ..write('status: $status, ')
           ..write('priority: $priority, ')
@@ -13483,6 +13536,7 @@ typedef $$ClinicalCasesTableTableCreateCompanionBuilder
   required String patientId,
   required String primaryVeterinarianId,
   Value<String?> primaryVeterinarianName,
+  Value<String> assignedVeterinarianIds,
   Value<String> caseType,
   Value<String> status,
   Value<String> priority,
@@ -13506,6 +13560,7 @@ typedef $$ClinicalCasesTableTableUpdateCompanionBuilder
   Value<String> patientId,
   Value<String> primaryVeterinarianId,
   Value<String?> primaryVeterinarianName,
+  Value<String> assignedVeterinarianIds,
   Value<String> caseType,
   Value<String> status,
   Value<String> priority,
@@ -13674,6 +13729,10 @@ class $$ClinicalCasesTableTableFilterComposer
 
   ColumnFilters<String> get primaryVeterinarianName => $composableBuilder(
       column: $table.primaryVeterinarianName,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get assignedVeterinarianIds => $composableBuilder(
+      column: $table.assignedVeterinarianIds,
       builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get caseType => $composableBuilder(
@@ -13901,6 +13960,10 @@ class $$ClinicalCasesTableTableOrderingComposer
       column: $table.primaryVeterinarianName,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get assignedVeterinarianIds => $composableBuilder(
+      column: $table.assignedVeterinarianIds,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get caseType => $composableBuilder(
       column: $table.caseType, builder: (column) => ColumnOrderings(column));
 
@@ -13989,6 +14052,9 @@ class $$ClinicalCasesTableTableAnnotationComposer
 
   GeneratedColumn<String> get primaryVeterinarianName => $composableBuilder(
       column: $table.primaryVeterinarianName, builder: (column) => column);
+
+  GeneratedColumn<String> get assignedVeterinarianIds => $composableBuilder(
+      column: $table.assignedVeterinarianIds, builder: (column) => column);
 
   GeneratedColumn<String> get caseType =>
       $composableBuilder(column: $table.caseType, builder: (column) => column);
@@ -14225,6 +14291,7 @@ class $$ClinicalCasesTableTableTableManager extends RootTableManager<
             Value<String> patientId = const Value.absent(),
             Value<String> primaryVeterinarianId = const Value.absent(),
             Value<String?> primaryVeterinarianName = const Value.absent(),
+            Value<String> assignedVeterinarianIds = const Value.absent(),
             Value<String> caseType = const Value.absent(),
             Value<String> status = const Value.absent(),
             Value<String> priority = const Value.absent(),
@@ -14247,6 +14314,7 @@ class $$ClinicalCasesTableTableTableManager extends RootTableManager<
             patientId: patientId,
             primaryVeterinarianId: primaryVeterinarianId,
             primaryVeterinarianName: primaryVeterinarianName,
+            assignedVeterinarianIds: assignedVeterinarianIds,
             caseType: caseType,
             status: status,
             priority: priority,
@@ -14269,6 +14337,7 @@ class $$ClinicalCasesTableTableTableManager extends RootTableManager<
             required String patientId,
             required String primaryVeterinarianId,
             Value<String?> primaryVeterinarianName = const Value.absent(),
+            Value<String> assignedVeterinarianIds = const Value.absent(),
             Value<String> caseType = const Value.absent(),
             Value<String> status = const Value.absent(),
             Value<String> priority = const Value.absent(),
@@ -14291,6 +14360,7 @@ class $$ClinicalCasesTableTableTableManager extends RootTableManager<
             patientId: patientId,
             primaryVeterinarianId: primaryVeterinarianId,
             primaryVeterinarianName: primaryVeterinarianName,
+            assignedVeterinarianIds: assignedVeterinarianIds,
             caseType: caseType,
             status: status,
             priority: priority,

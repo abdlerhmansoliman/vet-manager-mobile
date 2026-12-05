@@ -66,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -83,6 +83,13 @@ class AppDatabase extends _$AppDatabase {
         if (from < 3) {
           try {
             await customStatement('ALTER TABLE dose_administrations ADD COLUMN product_id TEXT;');
+          } catch (_) {
+            // Column already exists
+          }
+        }
+        if (from < 4) {
+          try {
+            await customStatement("ALTER TABLE clinical_cases ADD COLUMN assigned_veterinarian_ids TEXT NOT NULL DEFAULT '[]';");
           } catch (_) {
             // Column already exists
           }
@@ -110,6 +117,11 @@ class AppDatabase extends _$AppDatabase {
         }
         try {
           await customStatement('ALTER TABLE dose_administrations ADD COLUMN product_id TEXT;');
+        } catch (_) {
+          // Column already exists
+        }
+        try {
+          await customStatement("ALTER TABLE clinical_cases ADD COLUMN assigned_veterinarian_ids TEXT NOT NULL DEFAULT '[]';");
         } catch (_) {
           // Column already exists
         }

@@ -19,6 +19,7 @@ class CaseSummaryEntity extends Equatable {
   final String clientPhone;
   final String primaryVeterinarianId;
   final String? primaryVeterinarianName;
+  final List<String> assignedVeterinarianIds;
   final String caseType; // 'outpatient', 'inpatient', 'emergency', 'surgery', 'herd_check'
   final String status; // 'open', 'in_progress', 'under_observation', 'closed'
   final String priority; // 'routine', 'urgent', 'critical'
@@ -46,6 +47,7 @@ class CaseSummaryEntity extends Equatable {
     required this.clientPhone,
     required this.primaryVeterinarianId,
     this.primaryVeterinarianName,
+    this.assignedVeterinarianIds = const [],
     this.caseType = 'outpatient',
     this.status = 'open',
     this.priority = 'routine',
@@ -67,6 +69,9 @@ class CaseSummaryEntity extends Equatable {
   bool get isInProgress => status.toLowerCase() == 'in_progress';
   bool get isClosed => status.toLowerCase() == 'closed' || status.toLowerCase() == 'discharged';
 
+  bool isAssignedTo(String userId) =>
+      primaryVeterinarianId == userId || assignedVeterinarianIds.contains(userId);
+
   @override
   List<Object?> get props => [
         id,
@@ -83,6 +88,7 @@ class CaseSummaryEntity extends Equatable {
         clientPhone,
         primaryVeterinarianId,
         primaryVeterinarianName,
+        assignedVeterinarianIds,
         caseType,
         status,
         priority,

@@ -267,6 +267,7 @@ class CaseRepositoryImpl implements ICaseRepository {
       clientPhone: '',
       primaryVeterinarianId: saved.primaryVeterinarianId,
       primaryVeterinarianName: saved.primaryVeterinarianName,
+      assignedVeterinarianIds: _parseJsonList(saved.assignedVeterinarianIds).map((e) => e.toString()).toList(),
       caseType: saved.caseType,
       status: saved.status,
       priority: saved.priority,
@@ -426,12 +427,14 @@ class CaseRepositoryImpl implements ICaseRepository {
     required String caseId,
     required String primaryVeterinarianId,
     required String primaryVeterinarianName,
+    List<String>? assignedVeterinarianIds,
   }) async {
     final tenantId = await _getTenantId();
     await _dao.updateCaseAttendingVeterinarian(
       caseId,
       primaryVeterinarianId,
       primaryVeterinarianName,
+      assignedVeterinarianIds: assignedVeterinarianIds,
       tenantId: tenantId,
     );
   }
@@ -549,6 +552,7 @@ class CaseRepositoryImpl implements ICaseRepository {
       clientPhone: cl.phonePrimary,
       primaryVeterinarianId: c.primaryVeterinarianId,
       primaryVeterinarianName: c.primaryVeterinarianName,
+      assignedVeterinarianIds: _parseJsonList(c.assignedVeterinarianIds).map((e) => e.toString()).toList(),
       caseType: c.caseType,
       status: c.status,
       priority: c.priority,
