@@ -6,8 +6,13 @@ import 'core/storage/secure_storage_service.dart';
 import 'database/app_database.dart';
 import 'features/clients_patients/data/repositories/patient_repository_impl.dart';
 import 'features/clinical_cases/data/repositories/case_repository_impl.dart';
-import 'features/staff_profile/data/repositories/staff_repository_impl.dart';
 import 'features/media/data/repositories/media_repository_impl.dart';
+import 'features/notifications/data/repositories/notification_repository_impl.dart';
+import 'features/notifications/data/services/reverb_notification_service.dart';
+import 'features/notifications/data/services/unsigned_visit_reminder_service.dart';
+import 'features/notifications/presentation/cubit/notification_cubit.dart';
+import 'features/settings/data/clinic_settings_repository.dart';
+import 'features/staff_profile/data/repositories/staff_repository_impl.dart';
 import 'sync/conflict_resolver.dart';
 import 'sync/sync_manager.dart';
 import 'sync/sync_pull_service.dart';
@@ -51,6 +56,23 @@ void main() async {
     storageService: storageService,
   );
 
+  final reminderService = UnsignedVisitReminderService();
+  final notificationRepo = NotificationRepositoryImpl(
+    dao: db.notificationDao,
+    apiClient: apiClient,
+  );
+  final reverbService = ReverbNotificationService(apiClient: apiClient);
+  final notificationCubit = NotificationCubit(
+    repository: notificationRepo,
+    reverbService: reverbService,
+    reminderService: reminderService,
+    db: db,
+  );
+  final clinicSettingsRepo = ClinicSettingsRepository(
+    apiClient: apiClient,
+    storageService: storageService,
+  );
+
   final patientRepo = PatientRepositoryImpl(
     dao: db.clientPatientDao,
     storageService: storageService,
@@ -60,6 +82,7 @@ void main() async {
     dao: db.clinicalCaseDao,
     storageService: storageService,
     apiClient: apiClient,
+    reminderService: reminderService,
   );
 
   final staffRepo = StaffRepositoryImpl(apiClient: apiClient);
@@ -74,6 +97,10 @@ void main() async {
     caseRepository: caseRepo,
     staffRepository: staffRepo,
     mediaRepository: mediaRepo,
+    notificationRepository: notificationRepo,
+    clinicSettingsRepository: clinicSettingsRepo,
+    notificationCubit: notificationCubit,
+    unsignedVisitReminderService: reminderService,
     syncManager: syncManager,
   ));
 }

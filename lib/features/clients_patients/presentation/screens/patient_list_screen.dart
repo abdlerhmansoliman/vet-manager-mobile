@@ -9,6 +9,7 @@ import '../../domain/entities/species_entity.dart';
 import '../../domain/repositories/patient_repository.dart';
 import '../../../clinical_cases/domain/repositories/case_repository.dart';
 import '../../../media/domain/repositories/media_repository.dart';
+import '../../../notifications/presentation/widgets/notification_bell_button.dart';
 import '../bloc/patient_list_bloc.dart';
 import '../bloc/patient_list_event.dart';
 import '../bloc/patient_list_state.dart';
@@ -135,6 +136,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
           ),
           Row(
             children: [
+              const NotificationBellButton(),
               IconButton(
                 icon: const Icon(Icons.sync_rounded, color: AppColors.primaryEmerald, size: 22),
                 tooltip: context.l10n.syncNow,

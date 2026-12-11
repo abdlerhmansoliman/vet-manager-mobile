@@ -8,6 +8,7 @@ import '../../../../core/network/error_interceptor.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../database/app_database.dart';
 import '../../../../database/daos/clinical_case_dao.dart';
+import '../../../notifications/data/services/unsigned_visit_reminder_service.dart';
 import '../../domain/entities/case_entity.dart';
 import '../../domain/entities/diagnosis_entity.dart';
 import '../../domain/entities/inventory_product_option.dart';
@@ -22,16 +23,19 @@ class CaseRepositoryImpl implements ICaseRepository {
   final ISecureStorageService _storageService;
   final ApiClient _apiClient;
   final Uuid _uuid;
+  final UnsignedVisitReminderService? _reminderService;
 
   CaseRepositoryImpl({
     required ClinicalCaseDao dao,
     required ISecureStorageService storageService,
     ApiClient? apiClient,
     Uuid? uuid,
+    UnsignedVisitReminderService? reminderService,
   })  : _dao = dao,
         _storageService = storageService,
         _apiClient = apiClient ?? ApiClient(storageService: storageService),
-        _uuid = uuid ?? const Uuid();
+        _uuid = uuid ?? const Uuid(),
+        _reminderService = reminderService;
 
   Future<String> _getTenantId() async {
     return await _storageService.getTenantId() ?? 'default';
@@ -131,6 +135,20 @@ class CaseRepositoryImpl implements ICaseRepository {
       visitCompanion: companion,
     );
 
+    if (_reminderService != null) {
+      String localeCode = 'en';
+      try {
+        localeCode = await _storageService.read('app_locale') ?? 'en';
+      } catch (_) {}
+      await _reminderService.scheduleForUnsignedVisit(
+        visitId: saved.id,
+        caseId: saved.caseId,
+        visitTitle: saved.title,
+        createdAt: saved.createdAt,
+        localeCode: localeCode,
+      );
+    }
+
     return _mapVisitDataToEntity(saved);
   }
 
@@ -145,6 +163,8 @@ class CaseRepositoryImpl implements ICaseRepository {
       signedBy: signedBy,
       tenantId: tenantId,
     );
+
+    await _reminderService?.cancelForVisit(visitId);
   }
 
   @override

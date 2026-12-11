@@ -13,6 +13,7 @@ import '../bloc/staff_bloc.dart';
 import '../bloc/staff_event.dart';
 import '../bloc/staff_state.dart';
 import 'staff_management_screen.dart';
+import '../../../settings/data/clinic_settings_repository.dart';
 import '../../../settings/presentation/screens/delete_account_screen.dart';
 import '../../../settings/presentation/screens/medical_disclaimer_screen.dart';
 import '../../../../core/localization/locale_cubit.dart';
@@ -28,12 +29,14 @@ class DoctorProfileScreen extends StatefulWidget {
   final String? doctorId;
   final StaffEntity? initialDoctor;
   final IStaffRepository? repository;
+  final IClinicSettingsRepository? clinicSettingsRepository;
 
   const DoctorProfileScreen({
     super.key,
     this.doctorId,
     this.initialDoctor,
     this.repository,
+    this.clinicSettingsRepository,
   });
 
   @override
@@ -45,6 +48,8 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
   bool _isLocalBloc = false;
   late StaffEntity? _currentDoctor;
   bool _isTogglingAvailability = false;
+  String? _lowStockThreshold;
+  bool _didLoadClinicSettings = false;
 
   @override
   void initState() {
@@ -82,6 +87,45 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
         // Fallback for isolated widget testing environments
       }
     }
+
+    if (!_didLoadClinicSettings && _canManageClinicSettings()) {
+      _didLoadClinicSettings = true;
+      _loadClinicSettings();
+    }
+  }
+
+  IClinicSettingsRepository? _resolveSettingsRepo() {
+    if (widget.clinicSettingsRepository != null) {
+      return widget.clinicSettingsRepository;
+    }
+    try {
+      return RepositoryProvider.of<IClinicSettingsRepository>(context);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool _canManageClinicSettings() {
+    try {
+      final authState = context.read<AuthBloc?>()?.state;
+      if (authState is AuthAuthenticated && authState.session.user.canManageClinicSettings) {
+        return true;
+      }
+    } catch (_) {}
+
+    return _currentDoctor?.role.canManageStaff ?? false;
+  }
+
+  Future<void> _loadClinicSettings() async {
+    final repo = _resolveSettingsRepo();
+    if (repo == null) return;
+    try {
+      final settings = await repo.getSettings();
+      if (!mounted) return;
+      setState(() {
+        _lowStockThreshold = settings.lowStockThreshold;
+      });
+    } catch (_) {}
   }
 
   StaffBloc _getBloc() {
@@ -891,9 +935,217 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
               ),
             ),
           ),
+          if (_canManageClinicSettings() && _resolveSettingsRepo() != null) ...[
+            const Divider(height: 20, color: AppColors.borderWarm),
+            InkWell(
+              key: const Key('low_stock_threshold_setting_button'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => _showLowStockThresholdModal(context),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondaryCoral.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.inventory_2_outlined,
+                        color: AppColors.secondaryCoral,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.lowStockAlertThreshold,
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textCharcoal,
+                            ),
+                          ),
+                          Text(
+                            l10n.lowStockThresholdHint,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.badgeStableMint,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        _formatThresholdLabel(context, _lowStockThreshold ?? '5.0000'),
+                        style: AppTextStyles.badgeLabel.copyWith(
+                          color: AppColors.badgeStableMintText,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
+  }
+
+  String _formatThresholdLabel(BuildContext context, String raw) {
+    final parsed = double.tryParse(raw) ?? 5.0;
+    if (parsed <= 0) {
+      return context.l10n.lowStockDisabled;
+    }
+    if (parsed == parsed.roundToDouble()) {
+      return parsed.toInt().toString();
+    }
+    return parsed.toString();
+  }
+
+  void _showLowStockThresholdModal(BuildContext context) {
+    final l10n = context.l10n;
+    final repo = _resolveSettingsRepo();
+    if (repo == null) return;
+
+    final controller = TextEditingController(text: _lowStockThreshold ?? '5.0000');
+    final formKey = GlobalKey<FormState>();
+    bool isSaving = false;
+
+    showBlurredBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 16,
+                bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+              ),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.lowStockAlertThreshold,
+                      style: AppTextStyles.headlineSmall.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textCharcoal,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.lowStockThresholdHint,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const Key('low_stock_threshold_input'),
+                      controller: controller,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: l10n.lowStockAlertThreshold,
+                        filled: true,
+                        fillColor: AppColors.backgroundCream,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      validator: (value) {
+                        final parsed = double.tryParse((value ?? '').trim());
+                        if (parsed == null || parsed < 0) {
+                          return l10n.lowStockThresholdInvalid;
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      key: const Key('save_low_stock_threshold_button'),
+                      onPressed: isSaving
+                          ? null
+                          : () async {
+                              if (!(formKey.currentState?.validate() ?? false)) {
+                                return;
+                              }
+                              setSheetState(() => isSaving = true);
+                              try {
+                                final updated = await repo.updateLowStockThreshold(
+                                  controller.text.trim(),
+                                );
+                                if (sheetContext.mounted) {
+                                  Navigator.of(sheetContext).pop();
+                                }
+                                _applyUpdatedThreshold(
+                                  updated.lowStockThreshold,
+                                  l10n.lowStockThresholdUpdated,
+                                );
+                              } catch (e) {
+                                setSheetState(() => isSaving = false);
+                                if (sheetContext.mounted) {
+                                  AppSnackbar.showError(sheetContext, e.toString());
+                                }
+                              }
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryEmerald,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: isSaving
+                          ? const SizedBox(
+                              height: 18,
+                              width: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(l10n.save),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    ).whenComplete(controller.dispose);
+  }
+
+  void _applyUpdatedThreshold(String threshold, String message) {
+    if (!mounted) return;
+    setState(() {
+      _lowStockThreshold = threshold;
+    });
+    AppSnackbar.showSuccess(context, message);
   }
 
   void _showLanguageModal(BuildContext context) {

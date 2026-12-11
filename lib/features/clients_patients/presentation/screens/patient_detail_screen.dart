@@ -10,6 +10,7 @@ import '../../../clinical_cases/domain/entities/case_entity.dart';
 import '../../../clinical_cases/domain/repositories/case_repository.dart';
 import '../../../clinical_cases/presentation/screens/case_detail_screen.dart';
 import '../../../media/domain/repositories/media_repository.dart';
+import '../../../notifications/presentation/cubit/notification_cubit.dart';
 import '../../domain/entities/patient_entity.dart';
 import '../../domain/repositories/patient_repository.dart';
 import 'create_patient_screen.dart';
@@ -58,6 +59,15 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
   void initState() {
     super.initState();
     _patient = widget.patient;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        context.read<NotificationCubit?>()?.markAssignedEntityRead(
+              entityType: 'patient',
+              entityId: widget.patient.id,
+            );
+      } catch (_) {}
+    });
   }
 
   Future<void> _navigateToEdit() async {

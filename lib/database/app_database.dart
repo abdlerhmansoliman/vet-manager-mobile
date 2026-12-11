@@ -21,10 +21,12 @@ import 'tables/inventory_containers_table.dart';
 import 'tables/inventory_movement_ledger_table.dart';
 import 'tables/species_table.dart';
 import 'tables/sync_quarantine_table.dart';
+import 'tables/notifications_table.dart';
 import 'daos/client_patient_dao.dart';
 import 'daos/clinical_case_dao.dart';
 import 'daos/inventory_dao.dart';
 import 'daos/species_dao.dart';
+import 'daos/notification_dao.dart';
 
 part 'app_database.g.dart';
 
@@ -52,12 +54,14 @@ part 'app_database.g.dart';
     InventoryMovementLedgerTable,
     SpeciesTable,
     SyncQuarantineTable,
+    NotificationsTable,
   ],
   daos: [
     ClientPatientDao,
     ClinicalCaseDao,
     InventoryDao,
     SpeciesDao,
+    NotificationDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -66,7 +70,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -93,6 +97,9 @@ class AppDatabase extends _$AppDatabase {
           } catch (_) {
             // Column already exists
           }
+        }
+        if (from < 5) {
+          await m.createTable(notificationsTable);
         }
       },
       beforeOpen: (details) async {

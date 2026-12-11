@@ -32,6 +32,11 @@ dependencies:
   dio: ^5.7.0
   json_annotation: ^4.9.0
   connectivity_plus: ^6.0.5
+  web_socket_channel: ^3.0.1
+
+  # Local Notifications & Timezone Scheduling
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.9.4
 
   # Local Persistence & Relational Schema (Drift)
   drift: ^2.20.0

@@ -12163,6 +12163,613 @@ class SyncQuarantineTableCompanion extends UpdateCompanion<SyncQuarantineData> {
   }
 }
 
+class $NotificationsTableTable extends NotificationsTable
+    with TableInfo<$NotificationsTableTable, NotificationData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NotificationsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+      'type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+      'body', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _entityTypeMeta =
+      const VerificationMeta('entityType');
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+      'entity_type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _entityIdMeta =
+      const VerificationMeta('entityId');
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+      'entity_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _metaJsonMeta =
+      const VerificationMeta('metaJson');
+  @override
+  late final GeneratedColumn<String> metaJson = GeneratedColumn<String>(
+      'meta_json', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('{}'));
+  static const VerificationMeta _readAtMeta = const VerificationMeta('readAt');
+  @override
+  late final GeneratedColumn<DateTime> readAt = GeneratedColumn<DateTime>(
+      'read_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _pendingReadSyncMeta =
+      const VerificationMeta('pendingReadSync');
+  @override
+  late final GeneratedColumn<bool> pendingReadSync = GeneratedColumn<bool>(
+      'pending_read_sync', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("pending_read_sync" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        tenantId,
+        userId,
+        type,
+        title,
+        body,
+        entityType,
+        entityId,
+        metaJson,
+        readAt,
+        createdAt,
+        pendingReadSync
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'notifications';
+  @override
+  VerificationContext validateIntegrity(Insertable<NotificationData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+          _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+          _bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+          _entityTypeMeta,
+          entityType.isAcceptableOrUnknown(
+              data['entity_type']!, _entityTypeMeta));
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(_entityIdMeta,
+          entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta));
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('meta_json')) {
+      context.handle(_metaJsonMeta,
+          metaJson.isAcceptableOrUnknown(data['meta_json']!, _metaJsonMeta));
+    }
+    if (data.containsKey('read_at')) {
+      context.handle(_readAtMeta,
+          readAt.isAcceptableOrUnknown(data['read_at']!, _readAtMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('pending_read_sync')) {
+      context.handle(
+          _pendingReadSyncMeta,
+          pendingReadSync.isAcceptableOrUnknown(
+              data['pending_read_sync']!, _pendingReadSyncMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NotificationData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NotificationData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      type: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      body: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}body'])!,
+      entityType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}entity_type'])!,
+      entityId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}entity_id'])!,
+      metaJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}meta_json'])!,
+      readAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}read_at']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      pendingReadSync: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}pending_read_sync'])!,
+    );
+  }
+
+  @override
+  $NotificationsTableTable createAlias(String alias) {
+    return $NotificationsTableTable(attachedDatabase, alias);
+  }
+}
+
+class NotificationData extends DataClass
+    implements Insertable<NotificationData> {
+  /// Notification UUID (matches Laravel DatabaseNotification id)
+  final String id;
+
+  /// Active practice tenant isolation identifier
+  final String tenantId;
+
+  /// Recipient staff user UUID
+  final String userId;
+
+  /// Notification type: case_assigned, patient_assigned, sync_mutation_rejected, low_stock, negative_stock, batch_expiring_soon
+  final String type;
+
+  /// Default localized title
+  final String title;
+
+  /// Default localized body
+  final String body;
+
+  /// Target entity type: case, patient, sync_log, inventory_product, inventory_batch
+  final String entityType;
+
+  /// Target entity UUID or identifier
+  final String entityId;
+
+  /// JSON-encoded metadata including multilingual translations
+  final String metaJson;
+
+  /// Timestamp when marked as read (null = unread)
+  final DateTime? readAt;
+
+  /// Creation timestamp
+  final DateTime createdAt;
+
+  /// Whether a local offline read needs to be pushed to the server
+  final bool pendingReadSync;
+  const NotificationData(
+      {required this.id,
+      required this.tenantId,
+      required this.userId,
+      required this.type,
+      required this.title,
+      required this.body,
+      required this.entityType,
+      required this.entityId,
+      required this.metaJson,
+      this.readAt,
+      required this.createdAt,
+      required this.pendingReadSync});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['user_id'] = Variable<String>(userId);
+    map['type'] = Variable<String>(type);
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<String>(entityId);
+    map['meta_json'] = Variable<String>(metaJson);
+    if (!nullToAbsent || readAt != null) {
+      map['read_at'] = Variable<DateTime>(readAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['pending_read_sync'] = Variable<bool>(pendingReadSync);
+    return map;
+  }
+
+  NotificationsTableCompanion toCompanion(bool nullToAbsent) {
+    return NotificationsTableCompanion(
+      id: Value(id),
+      tenantId: Value(tenantId),
+      userId: Value(userId),
+      type: Value(type),
+      title: Value(title),
+      body: Value(body),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      metaJson: Value(metaJson),
+      readAt:
+          readAt == null && nullToAbsent ? const Value.absent() : Value(readAt),
+      createdAt: Value(createdAt),
+      pendingReadSync: Value(pendingReadSync),
+    );
+  }
+
+  factory NotificationData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NotificationData(
+      id: serializer.fromJson<String>(json['id']),
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      type: serializer.fromJson<String>(json['type']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      metaJson: serializer.fromJson<String>(json['metaJson']),
+      readAt: serializer.fromJson<DateTime?>(json['readAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      pendingReadSync: serializer.fromJson<bool>(json['pendingReadSync']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tenantId': serializer.toJson<String>(tenantId),
+      'userId': serializer.toJson<String>(userId),
+      'type': serializer.toJson<String>(type),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<String>(entityId),
+      'metaJson': serializer.toJson<String>(metaJson),
+      'readAt': serializer.toJson<DateTime?>(readAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'pendingReadSync': serializer.toJson<bool>(pendingReadSync),
+    };
+  }
+
+  NotificationData copyWith(
+          {String? id,
+          String? tenantId,
+          String? userId,
+          String? type,
+          String? title,
+          String? body,
+          String? entityType,
+          String? entityId,
+          String? metaJson,
+          Value<DateTime?> readAt = const Value.absent(),
+          DateTime? createdAt,
+          bool? pendingReadSync}) =>
+      NotificationData(
+        id: id ?? this.id,
+        tenantId: tenantId ?? this.tenantId,
+        userId: userId ?? this.userId,
+        type: type ?? this.type,
+        title: title ?? this.title,
+        body: body ?? this.body,
+        entityType: entityType ?? this.entityType,
+        entityId: entityId ?? this.entityId,
+        metaJson: metaJson ?? this.metaJson,
+        readAt: readAt.present ? readAt.value : this.readAt,
+        createdAt: createdAt ?? this.createdAt,
+        pendingReadSync: pendingReadSync ?? this.pendingReadSync,
+      );
+  NotificationData copyWithCompanion(NotificationsTableCompanion data) {
+    return NotificationData(
+      id: data.id.present ? data.id.value : this.id,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      type: data.type.present ? data.type.value : this.type,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      entityType:
+          data.entityType.present ? data.entityType.value : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      metaJson: data.metaJson.present ? data.metaJson.value : this.metaJson,
+      readAt: data.readAt.present ? data.readAt.value : this.readAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      pendingReadSync: data.pendingReadSync.present
+          ? data.pendingReadSync.value
+          : this.pendingReadSync,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationData(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('userId: $userId, ')
+          ..write('type: $type, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('metaJson: $metaJson, ')
+          ..write('readAt: $readAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('pendingReadSync: $pendingReadSync')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, tenantId, userId, type, title, body,
+      entityType, entityId, metaJson, readAt, createdAt, pendingReadSync);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NotificationData &&
+          other.id == this.id &&
+          other.tenantId == this.tenantId &&
+          other.userId == this.userId &&
+          other.type == this.type &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.metaJson == this.metaJson &&
+          other.readAt == this.readAt &&
+          other.createdAt == this.createdAt &&
+          other.pendingReadSync == this.pendingReadSync);
+}
+
+class NotificationsTableCompanion extends UpdateCompanion<NotificationData> {
+  final Value<String> id;
+  final Value<String> tenantId;
+  final Value<String> userId;
+  final Value<String> type;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<String> entityType;
+  final Value<String> entityId;
+  final Value<String> metaJson;
+  final Value<DateTime?> readAt;
+  final Value<DateTime> createdAt;
+  final Value<bool> pendingReadSync;
+  final Value<int> rowid;
+  const NotificationsTableCompanion({
+    this.id = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.metaJson = const Value.absent(),
+    this.readAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.pendingReadSync = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NotificationsTableCompanion.insert({
+    required String id,
+    required String tenantId,
+    required String userId,
+    required String type,
+    required String title,
+    required String body,
+    required String entityType,
+    required String entityId,
+    this.metaJson = const Value.absent(),
+    this.readAt = const Value.absent(),
+    required DateTime createdAt,
+    this.pendingReadSync = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        tenantId = Value(tenantId),
+        userId = Value(userId),
+        type = Value(type),
+        title = Value(title),
+        body = Value(body),
+        entityType = Value(entityType),
+        entityId = Value(entityId),
+        createdAt = Value(createdAt);
+  static Insertable<NotificationData> custom({
+    Expression<String>? id,
+    Expression<String>? tenantId,
+    Expression<String>? userId,
+    Expression<String>? type,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<String>? metaJson,
+    Expression<DateTime>? readAt,
+    Expression<DateTime>? createdAt,
+    Expression<bool>? pendingReadSync,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (userId != null) 'user_id': userId,
+      if (type != null) 'type': type,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (metaJson != null) 'meta_json': metaJson,
+      if (readAt != null) 'read_at': readAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (pendingReadSync != null) 'pending_read_sync': pendingReadSync,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NotificationsTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? tenantId,
+      Value<String>? userId,
+      Value<String>? type,
+      Value<String>? title,
+      Value<String>? body,
+      Value<String>? entityType,
+      Value<String>? entityId,
+      Value<String>? metaJson,
+      Value<DateTime?>? readAt,
+      Value<DateTime>? createdAt,
+      Value<bool>? pendingReadSync,
+      Value<int>? rowid}) {
+    return NotificationsTableCompanion(
+      id: id ?? this.id,
+      tenantId: tenantId ?? this.tenantId,
+      userId: userId ?? this.userId,
+      type: type ?? this.type,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      metaJson: metaJson ?? this.metaJson,
+      readAt: readAt ?? this.readAt,
+      createdAt: createdAt ?? this.createdAt,
+      pendingReadSync: pendingReadSync ?? this.pendingReadSync,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (metaJson.present) {
+      map['meta_json'] = Variable<String>(metaJson.value);
+    }
+    if (readAt.present) {
+      map['read_at'] = Variable<DateTime>(readAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (pendingReadSync.present) {
+      map['pending_read_sync'] = Variable<bool>(pendingReadSync.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('userId: $userId, ')
+          ..write('type: $type, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('metaJson: $metaJson, ')
+          ..write('readAt: $readAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('pendingReadSync: $pendingReadSync, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -12190,12 +12797,16 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SpeciesTableTable speciesTable = $SpeciesTableTable(this);
   late final $SyncQuarantineTableTable syncQuarantineTable =
       $SyncQuarantineTableTable(this);
+  late final $NotificationsTableTable notificationsTable =
+      $NotificationsTableTable(this);
   late final ClientPatientDao clientPatientDao =
       ClientPatientDao(this as AppDatabase);
   late final ClinicalCaseDao clinicalCaseDao =
       ClinicalCaseDao(this as AppDatabase);
   late final InventoryDao inventoryDao = InventoryDao(this as AppDatabase);
   late final SpeciesDao speciesDao = SpeciesDao(this as AppDatabase);
+  late final NotificationDao notificationDao =
+      NotificationDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -12215,7 +12826,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         inventoryContainersTable,
         inventoryMovementLedgerTable,
         speciesTable,
-        syncQuarantineTable
+        syncQuarantineTable,
+        notificationsTable
       ];
 }
 
@@ -20985,6 +21597,288 @@ typedef $$SyncQuarantineTableTableProcessedTableManager = ProcessedTableManager<
     ),
     SyncQuarantineData,
     PrefetchHooks Function()>;
+typedef $$NotificationsTableTableCreateCompanionBuilder
+    = NotificationsTableCompanion Function({
+  required String id,
+  required String tenantId,
+  required String userId,
+  required String type,
+  required String title,
+  required String body,
+  required String entityType,
+  required String entityId,
+  Value<String> metaJson,
+  Value<DateTime?> readAt,
+  required DateTime createdAt,
+  Value<bool> pendingReadSync,
+  Value<int> rowid,
+});
+typedef $$NotificationsTableTableUpdateCompanionBuilder
+    = NotificationsTableCompanion Function({
+  Value<String> id,
+  Value<String> tenantId,
+  Value<String> userId,
+  Value<String> type,
+  Value<String> title,
+  Value<String> body,
+  Value<String> entityType,
+  Value<String> entityId,
+  Value<String> metaJson,
+  Value<DateTime?> readAt,
+  Value<DateTime> createdAt,
+  Value<bool> pendingReadSync,
+  Value<int> rowid,
+});
+
+class $$NotificationsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $NotificationsTableTable> {
+  $$NotificationsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get body => $composableBuilder(
+      column: $table.body, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+      column: $table.entityType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get entityId => $composableBuilder(
+      column: $table.entityId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get metaJson => $composableBuilder(
+      column: $table.metaJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get readAt => $composableBuilder(
+      column: $table.readAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get pendingReadSync => $composableBuilder(
+      column: $table.pendingReadSync,
+      builder: (column) => ColumnFilters(column));
+}
+
+class $$NotificationsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $NotificationsTableTable> {
+  $$NotificationsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get body => $composableBuilder(
+      column: $table.body, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+      column: $table.entityType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get entityId => $composableBuilder(
+      column: $table.entityId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get metaJson => $composableBuilder(
+      column: $table.metaJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get readAt => $composableBuilder(
+      column: $table.readAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get pendingReadSync => $composableBuilder(
+      column: $table.pendingReadSync,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$NotificationsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NotificationsTableTable> {
+  $$NotificationsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+      column: $table.entityType, builder: (column) => column);
+
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get metaJson =>
+      $composableBuilder(column: $table.metaJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get readAt =>
+      $composableBuilder(column: $table.readAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get pendingReadSync => $composableBuilder(
+      column: $table.pendingReadSync, builder: (column) => column);
+}
+
+class $$NotificationsTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $NotificationsTableTable,
+    NotificationData,
+    $$NotificationsTableTableFilterComposer,
+    $$NotificationsTableTableOrderingComposer,
+    $$NotificationsTableTableAnnotationComposer,
+    $$NotificationsTableTableCreateCompanionBuilder,
+    $$NotificationsTableTableUpdateCompanionBuilder,
+    (
+      NotificationData,
+      BaseReferences<_$AppDatabase, $NotificationsTableTable, NotificationData>
+    ),
+    NotificationData,
+    PrefetchHooks Function()> {
+  $$NotificationsTableTableTableManager(
+      _$AppDatabase db, $NotificationsTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NotificationsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NotificationsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NotificationsTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> tenantId = const Value.absent(),
+            Value<String> userId = const Value.absent(),
+            Value<String> type = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> body = const Value.absent(),
+            Value<String> entityType = const Value.absent(),
+            Value<String> entityId = const Value.absent(),
+            Value<String> metaJson = const Value.absent(),
+            Value<DateTime?> readAt = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<bool> pendingReadSync = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              NotificationsTableCompanion(
+            id: id,
+            tenantId: tenantId,
+            userId: userId,
+            type: type,
+            title: title,
+            body: body,
+            entityType: entityType,
+            entityId: entityId,
+            metaJson: metaJson,
+            readAt: readAt,
+            createdAt: createdAt,
+            pendingReadSync: pendingReadSync,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String tenantId,
+            required String userId,
+            required String type,
+            required String title,
+            required String body,
+            required String entityType,
+            required String entityId,
+            Value<String> metaJson = const Value.absent(),
+            Value<DateTime?> readAt = const Value.absent(),
+            required DateTime createdAt,
+            Value<bool> pendingReadSync = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              NotificationsTableCompanion.insert(
+            id: id,
+            tenantId: tenantId,
+            userId: userId,
+            type: type,
+            title: title,
+            body: body,
+            entityType: entityType,
+            entityId: entityId,
+            metaJson: metaJson,
+            readAt: readAt,
+            createdAt: createdAt,
+            pendingReadSync: pendingReadSync,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$NotificationsTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $NotificationsTableTable,
+    NotificationData,
+    $$NotificationsTableTableFilterComposer,
+    $$NotificationsTableTableOrderingComposer,
+    $$NotificationsTableTableAnnotationComposer,
+    $$NotificationsTableTableCreateCompanionBuilder,
+    $$NotificationsTableTableUpdateCompanionBuilder,
+    (
+      NotificationData,
+      BaseReferences<_$AppDatabase, $NotificationsTableTable, NotificationData>
+    ),
+    NotificationData,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -21026,4 +21920,6 @@ class $AppDatabaseManager {
       $$SpeciesTableTableTableManager(_db, _db.speciesTable);
   $$SyncQuarantineTableTableTableManager get syncQuarantineTable =>
       $$SyncQuarantineTableTableTableManager(_db, _db.syncQuarantineTable);
+  $$NotificationsTableTableTableManager get notificationsTable =>
+      $$NotificationsTableTableTableManager(_db, _db.notificationsTable);
 }

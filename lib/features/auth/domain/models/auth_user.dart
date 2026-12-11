@@ -23,6 +23,9 @@ class AuthUser extends Equatable {
   bool get isDoctor =>
       role.toLowerCase() == 'veterinarian' || role.toLowerCase() == 'doctor';
 
+  bool get canManageClinicSettings =>
+      role.toLowerCase() == 'owner' || role.toLowerCase() == 'head_vet';
+
   factory AuthUser.fromJson(Map<String, dynamic> json) {
     return AuthUser(
       id: json['id'] as String,

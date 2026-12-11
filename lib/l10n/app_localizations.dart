@@ -2179,6 +2179,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reassign Doctor'**
   String get reassignDoctor;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get markAllRead;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get noNotificationsYet;
+
+  /// No description provided for @noNotificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Case assignments, stock alerts, and sync updates will appear here.'**
+  String get noNotificationsSubtitle;
+
+  /// No description provided for @lowStockAlertThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock Alert Threshold'**
+  String get lowStockAlertThreshold;
+
+  /// No description provided for @lowStockThresholdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum base units (ml, g, piece) before alert. Set to 0 to disable.'**
+  String get lowStockThresholdHint;
+
+  /// No description provided for @lowStockDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get lowStockDisabled;
+
+  /// No description provided for @lowStockThresholdUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-stock alert threshold updated'**
+  String get lowStockThresholdUpdated;
+
+  /// No description provided for @lowStockThresholdInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid number (0 or greater)'**
+  String get lowStockThresholdInvalid;
+
+  /// No description provided for @viewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewAction;
+
+  /// No description provided for @syncRejectionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Rejection Details'**
+  String get syncRejectionDetails;
+
+  /// No description provided for @inventoryAlertDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory Alert Details'**
+  String get inventoryAlertDetails;
+
+  /// No description provided for @batchExpiryDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Expiry Details'**
+  String get batchExpiryDetails;
+
+  /// No description provided for @remainingStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Stock'**
+  String get remainingStockLabel;
+
+  /// No description provided for @thresholdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert Threshold'**
+  String get thresholdLabel;
+
+  /// No description provided for @batchNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Number'**
+  String get batchNumberLabel;
+
+  /// No description provided for @expirationDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiration Date'**
+  String get expirationDateLabel;
+
+  /// No description provided for @reasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reasonLabel;
+
+  /// No description provided for @targetRecordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get targetRecordLabel;
 }
 
 class _AppLocalizationsDelegate

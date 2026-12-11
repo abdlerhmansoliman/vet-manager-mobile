@@ -31,8 +31,53 @@ class AppEnv {
     defaultValue: '',
   );
 
+  /// Laravel Reverb WebSocket configuration
+  static const String reverbAppKey = String.fromEnvironment(
+    'REVERB_APP_KEY',
+    defaultValue: 'vetmanager-reverb-key',
+  );
+
+  static const String reverbHost = String.fromEnvironment(
+    'REVERB_HOST',
+    defaultValue: '',
+  );
+
+  static const String reverbPortRaw = String.fromEnvironment(
+    'REVERB_PORT',
+    defaultValue: '',
+  );
+
+  static const String reverbSchemeRaw = String.fromEnvironment(
+    'REVERB_SCHEME',
+    defaultValue: '',
+  );
+
   /// Helper getters for environment branching
   static bool get isDevelopment => appEnv == 'development';
   static bool get isStaging => appEnv == 'staging';
   static bool get isProduction => appEnv == 'production';
+
+  /// Effective WebSocket URI for Laravel Reverb (Pusher v7 protocol).
+  static Uri get reverbWsUri {
+    final apiUri = Uri.tryParse(apiBaseUrl);
+    final effectiveHost =
+        reverbHost.isNotEmpty ? reverbHost : (apiUri?.host ?? '127.0.0.1');
+    final effectiveScheme =
+        reverbSchemeRaw.isNotEmpty ? reverbSchemeRaw : (isProduction ? 'wss' : 'ws');
+    final parsedPort = int.tryParse(reverbPortRaw);
+    final effectivePort = parsedPort ?? (isProduction ? 443 : 8080);
+
+    return Uri(
+      scheme: effectiveScheme,
+      host: effectiveHost,
+      port: effectivePort,
+      path: '/app/$reverbAppKey',
+      queryParameters: const {
+        'protocol': '7',
+        'client': 'dart',
+        'version': '1.0.0',
+        'flash': 'false',
+      },
+    );
+  }
 }

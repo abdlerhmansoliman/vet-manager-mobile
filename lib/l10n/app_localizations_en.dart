@@ -1091,4 +1091,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reassignDoctor => 'Reassign Doctor';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get noNotificationsYet => 'No notifications yet';
+
+  @override
+  String get noNotificationsSubtitle =>
+      'Case assignments, stock alerts, and sync updates will appear here.';
+
+  @override
+  String get lowStockAlertThreshold => 'Low Stock Alert Threshold';
+
+  @override
+  String get lowStockThresholdHint =>
+      'Minimum base units (ml, g, piece) before alert. Set to 0 to disable.';
+
+  @override
+  String get lowStockDisabled => 'Disabled';
+
+  @override
+  String get lowStockThresholdUpdated => 'Low-stock alert threshold updated';
+
+  @override
+  String get lowStockThresholdInvalid =>
+      'Please enter a valid number (0 or greater)';
+
+  @override
+  String get viewAction => 'View';
+
+  @override
+  String get syncRejectionDetails => 'Sync Rejection Details';
+
+  @override
+  String get inventoryAlertDetails => 'Inventory Alert Details';
+
+  @override
+  String get batchExpiryDetails => 'Batch Expiry Details';
+
+  @override
+  String get remainingStockLabel => 'Remaining Stock';
+
+  @override
+  String get thresholdLabel => 'Alert Threshold';
+
+  @override
+  String get batchNumberLabel => 'Batch Number';
+
+  @override
+  String get expirationDateLabel => 'Expiration Date';
+
+  @override
+  String get reasonLabel => 'Reason';
+
+  @override
+  String get targetRecordLabel => 'Record';
 }

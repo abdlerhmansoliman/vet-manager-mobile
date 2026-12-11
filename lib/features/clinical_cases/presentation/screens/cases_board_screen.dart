@@ -6,6 +6,7 @@ import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../auth/presentation/widgets/clinic_switcher_pill.dart';
 import '../../../staff_profile/domain/entities/staff_entity.dart';
+import '../../../notifications/presentation/widgets/notification_bell_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -166,6 +167,7 @@ class _CasesBoardViewState extends State<_CasesBoardView> {
                     ],
                   ),
             actions: [
+              const NotificationBellButton(),
               IconButton(
                 key: const Key('doctor_profile_appbar_action'),
                 icon: const Icon(

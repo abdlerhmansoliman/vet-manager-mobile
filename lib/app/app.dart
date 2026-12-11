@@ -1,19 +1,30 @@
-import '../core/localization/locale_cubit.dart';
-import '../core/localization/locale_state.dart';
-import '../l10n/app_localizations.dart';
-import '../sync/sync_manager.dart';
+import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../core/localization/l10n_extensions.dart';
+import '../core/localization/locale_cubit.dart';
+import '../core/localization/locale_state.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/bloc/auth_event.dart';
-import 'router/app_router.dart';
-import 'theme/app_theme.dart';
-
+import '../features/auth/presentation/bloc/auth_state.dart';
 import '../features/clients_patients/domain/repositories/patient_repository.dart';
 import '../features/clinical_cases/domain/repositories/case_repository.dart';
-import '../features/staff_profile/domain/repositories/staff_repository.dart';
 import '../features/media/domain/repositories/media_repository.dart';
+import '../features/notifications/data/services/unsigned_visit_reminder_service.dart';
+import '../features/notifications/domain/entities/notification_entity.dart';
+import '../features/notifications/domain/repositories/notification_repository.dart';
+import '../features/notifications/presentation/cubit/notification_cubit.dart';
+import '../features/notifications/presentation/cubit/notification_state.dart';
+import '../features/settings/data/clinic_settings_repository.dart';
+import '../features/staff_profile/domain/repositories/staff_repository.dart';
+import '../l10n/app_localizations.dart';
+import '../sync/sync_manager.dart';
+import 'router/app_router.dart';
+import 'theme/app_colors.dart';
+import 'theme/app_theme.dart';
+import 'theme/text_styles.dart';
 
 /// Root Application Widget for VetManager Mobile Client.
 class VetManagerApp extends StatefulWidget {
@@ -24,6 +35,10 @@ class VetManagerApp extends StatefulWidget {
   final ICaseRepository? caseRepository;
   final IStaffRepository? staffRepository;
   final IMediaRepository? mediaRepository;
+  final INotificationRepository? notificationRepository;
+  final IClinicSettingsRepository? clinicSettingsRepository;
+  final NotificationCubit? notificationCubit;
+  final UnsignedVisitReminderService? unsignedVisitReminderService;
   final SyncManager? syncManager;
 
   const VetManagerApp({
@@ -35,6 +50,10 @@ class VetManagerApp extends StatefulWidget {
     this.caseRepository,
     this.staffRepository,
     this.mediaRepository,
+    this.notificationRepository,
+    this.clinicSettingsRepository,
+    this.notificationCubit,
+    this.unsignedVisitReminderService,
     this.syncManager,
   });
 
@@ -42,14 +61,18 @@ class VetManagerApp extends StatefulWidget {
   State<VetManagerApp> createState() => _VetManagerAppState();
 }
 
-class _VetManagerAppState extends State<VetManagerApp> {
+class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserver {
   late final AuthBloc _authBloc;
   late final LocaleCubit _localeCubit;
   late final AppRouter _appRouter;
+  StreamSubscription<SyncState>? _syncSub;
+  bool _wasOnline = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     _authBloc = widget.authBloc ??
         AuthBloc(
           authRepository: widget.authRepository ?? AuthRepository(),
@@ -64,13 +87,55 @@ class _VetManagerAppState extends State<VetManagerApp> {
       caseRepository: widget.caseRepository,
       staffRepository: widget.staffRepository,
       mediaRepository: widget.mediaRepository,
+      clinicSettingsRepository: widget.clinicSettingsRepository,
       syncManager: widget.syncManager,
     );
+
+    widget.unsignedVisitReminderService?.initialize(
+      onNotificationTap: _handleLocalReminderTap,
+    );
+
+    if (widget.syncManager != null) {
+      _wasOnline = widget.syncManager!.currentState.isOnline;
+      _syncSub = widget.syncManager!.stateStream.listen((syncState) {
+        if (!_wasOnline && syncState.isOnline) {
+          widget.notificationCubit?.onNetworkReconnected();
+        }
+        _wasOnline = syncState.isOnline;
+      });
+    }
+
     _authBloc.add(const AuthCheckRequested());
+  }
+
+  void _handleLocalReminderTap(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    try {
+      final decoded = jsonDecode(payload);
+      if (decoded is Map) {
+        final caseId = decoded['case_id']?.toString() ?? '';
+        final visitId = decoded['visit_id']?.toString() ?? '';
+        if (caseId.isNotEmpty && visitId.isNotEmpty) {
+          _appRouter.router.push(AppRoutes.visitDetailPath(caseId, visitId));
+        }
+      }
+    } catch (_) {}
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      widget.notificationCubit?.onAppResumed();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      widget.notificationCubit?.onAppPaused();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _syncSub?.cancel();
     if (widget.authBloc == null) {
       _authBloc.close();
     }
@@ -78,6 +143,20 @@ class _VetManagerAppState extends State<VetManagerApp> {
       _localeCubit.close();
     }
     super.dispose();
+  }
+
+  void _handleBannerTap(NotificationEntity banner) {
+    final cubit = widget.notificationCubit;
+    cubit?.dismissBanner();
+    if (!banner.isRead) {
+      cubit?.markAsRead(banner.id);
+    }
+
+    if (banner.entityType == 'case' && banner.entityId.isNotEmpty) {
+      _appRouter.router.push('/cases/${banner.entityId}');
+    } else {
+      _appRouter.router.push(AppRoutes.notifications);
+    }
   }
 
   @override
@@ -91,27 +170,77 @@ class _VetManagerAppState extends State<VetManagerApp> {
         RepositoryProvider<IStaffRepository>.value(value: widget.staffRepository!),
       if (widget.mediaRepository != null)
         RepositoryProvider<IMediaRepository>.value(value: widget.mediaRepository!),
+      if (widget.notificationRepository != null)
+        RepositoryProvider<INotificationRepository>.value(
+          value: widget.notificationRepository!,
+        ),
+      if (widget.clinicSettingsRepository != null)
+        RepositoryProvider<IClinicSettingsRepository>.value(
+          value: widget.clinicSettingsRepository!,
+        ),
+    ];
+
+    final blocProviders = <BlocProvider<dynamic>>[
+      BlocProvider<AuthBloc>.value(value: _authBloc),
+      BlocProvider<LocaleCubit>.value(value: _localeCubit),
+      if (widget.notificationCubit != null)
+        BlocProvider<NotificationCubit>.value(value: widget.notificationCubit!),
     ];
 
     final app = MultiBlocProvider(
-      providers: [
-        BlocProvider<AuthBloc>.value(value: _authBloc),
-        BlocProvider<LocaleCubit>.value(value: _localeCubit),
-      ],
-      child: BlocBuilder<LocaleCubit, LocaleState>(
-        builder: (context, localeState) {
-          return MaterialApp.router(
-            title: 'VetManager',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightThemeForLocale(localeState.locale),
-            darkTheme: AppTheme.darkTheme,
-            themeMode: ThemeMode.light,
-            locale: localeState.locale,
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            routerConfig: _appRouter.router,
-          );
+      providers: blocProviders,
+      child: BlocListener<AuthBloc, AuthState>(
+        listener: (context, authState) {
+          if (authState is AuthAuthenticated) {
+            widget.notificationCubit?.startSession(
+              tenantId: authState.session.tenant.id,
+              userId: authState.session.user.id,
+              localeCode: _localeCubit.state.locale.languageCode,
+            );
+          } else if (authState is AuthUnauthenticated) {
+            widget.notificationCubit?.stopSession();
+          }
         },
+        child: BlocBuilder<LocaleCubit, LocaleState>(
+          builder: (context, localeState) {
+            return MaterialApp.router(
+              title: 'VetManager',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightThemeForLocale(localeState.locale),
+              darkTheme: AppTheme.darkTheme,
+              themeMode: ThemeMode.light,
+              locale: localeState.locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              routerConfig: _appRouter.router,
+              builder: (context, child) {
+                final cubit = widget.notificationCubit;
+                if (cubit == null) {
+                  return child ?? const SizedBox.shrink();
+                }
+
+                return Stack(
+                  children: [
+                    if (child != null) child,
+                    BlocBuilder<NotificationCubit, NotificationState>(
+                      bloc: cubit,
+                      buildWhen: (prev, curr) => prev.latestBanner != curr.latestBanner,
+                      builder: (bannerContext, notifState) {
+                        final banner = notifState.latestBanner;
+                        if (banner == null) return const SizedBox.shrink();
+                        return _InAppNotificationBanner(
+                          notification: banner,
+                          onView: () => _handleBannerTap(banner),
+                          onDismiss: cubit.dismissBanner,
+                        );
+                      },
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
       ),
     );
 
@@ -122,6 +251,104 @@ class _VetManagerAppState extends State<VetManagerApp> {
     return MultiRepositoryProvider(
       providers: repoProviders,
       child: app,
+    );
+  }
+}
+
+class _InAppNotificationBanner extends StatelessWidget {
+  final NotificationEntity notification;
+  final VoidCallback onView;
+  final VoidCallback onDismiss;
+
+  const _InAppNotificationBanner({
+    required this.notification,
+    required this.onView,
+    required this.onDismiss,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final localeCode = Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
+    final l10n = context.l10n;
+
+    return Positioned(
+      top: MediaQuery.of(context).padding.top + 8,
+      left: 12,
+      right: 12,
+      child: Material(
+        elevation: 8,
+        borderRadius: BorderRadius.circular(14),
+        color: AppColors.surfaceWhite,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: AppColors.primaryEmerald.withValues(alpha: 0.45),
+              width: 1.2,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryEmerald.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.notifications_active_rounded,
+                  color: AppColors.primaryEmerald,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      notification.localizedTitle(localeCode),
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textCharcoal,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      notification.localizedBody(localeCode),
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                key: const Key('in_app_notification_view_button'),
+                onPressed: onView,
+                child: Text(
+                  l10n.viewAction,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.primaryEmerald,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
+                onPressed: onDismiss,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

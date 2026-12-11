@@ -474,5 +474,28 @@
 * **Definition of Done**:
   - All screens match Google Stitch Warm Clinical aesthetic with full multi-visit support; zero breaking changes to existing Drift SQLite persistence, sync engine, or API contracts; strict 3-tier hierarchy preserved; 100% test pass rate.
 
+---
+
+### Phase 5: Internal Real-Time Notification System & Configurable Low-Stock Threshold
+
+#### Part 17: Offline-First Notification Inbox, Reverb WebSockets, Threshold Settings & 24h Unsigned Visit Reminder
+* **Status**: 🟢 Completed
+* **Drift Schema & Persistence (`schemaVersion` 5)**:
+  - `lib/database/tables/notifications_table.dart` & `lib/database/daos/notification_dao.dart`: Tenant- and user-scoped `notifications` table with offline `pendingReadSync` tracking and automatic read preservation across server refreshes.
+  - `lib/database/app_database.dart`: Registered `NotificationsTable` + `NotificationDao` with `onUpgrade` migration for `schemaVersion = 5`.
+* **Real-Time Reverb & Offline-First Repositories**:
+  - `lib/core/config/app_env.dart` & `.env.example`: Added `REVERB_APP_KEY`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`, and `reverbWsUri` (ws:8080 dev / wss:443 prod).
+  - `lib/features/notifications/data/services/reverb_notification_service.dart`: Pure-Dart Pusher v7 / Laravel Reverb WebSocket client authenticating against `POST /api/v1/broadcasting/auth` for `private-tenant.{tenantId}.user.{userId}` and streaming `TenantNotificationCreated` events with guarded exponential backoff reconnect.
+  - `lib/features/notifications/data/repositories/notification_repository_impl.dart`: Offline-first `INotificationRepository` syncing pending local reads and caching paginated notifications in Drift.
+  - `lib/features/notifications/data/services/unsigned_visit_reminder_service.dart` & `CaseRepositoryImpl`: Schedules a local 24-hour reminder via `flutter_local_notifications` when an unsigned visit is created and cancels it immediately upon `signVisit()`.
+* **Settings, Inbox UI & Deep Linking**:
+  - `lib/features/settings/data/clinic_settings_repository.dart` & `DoctorProfileScreen`: Added `low_stock_threshold` numeric setting (`GET` / `PATCH /api/v1/clinic/settings`) restricted to `Owner` and `HeadVet` (`canManageClinicSettings`).
+  - `lib/features/notifications/presentation/cubit/notification_cubit.dart`: Lifecycle-aware session orchestration (app resume/pause, connectivity reconnect, floating in-app banner with "View" action).
+  - `lib/features/notifications/presentation/widgets/notification_bell_button.dart` & `NotificationsScreen`: AppBar unread badge, localized EN/AR inbox, deep linking to Cases/Patients/Details sheets, and auto-mark-read when opening assigned cases or patients directly.
+  - `lib/l10n/app_en.arb` & `lib/l10n/app_ar.arb`: Full bilingual AR/EN strings generated via `flutter gen-l10n`.
+* **Verification**:
+  - `test/features/notifications/notification_system_test.dart`: Unit, Drift DAO, Reverb handshake, 24h local reminder, settings repository, and widget tests.
+
+
 
 

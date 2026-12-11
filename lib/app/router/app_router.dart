@@ -20,8 +20,10 @@ import '../../features/staff_profile/presentation/screens/staff_management_scree
 import '../../features/media/domain/entities/diagnostic_image_entity.dart';
 import '../../features/media/domain/repositories/media_repository.dart';
 import '../../features/media/presentation/screens/photo_viewer_screen.dart';
+import '../../features/settings/data/clinic_settings_repository.dart';
 import '../../features/settings/presentation/screens/delete_account_screen.dart';
 import '../../features/settings/presentation/screens/medical_disclaimer_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/auth/data/auth_repository.dart';
 
 abstract class AppRoutes {
@@ -38,6 +40,7 @@ abstract class AppRoutes {
   static const String photoViewer = '/photo-viewer';
   static const String deleteAccount = '/settings/delete-account';
   static const String medicalDisclaimer = '/settings/disclaimer';
+  static const String notifications = '/notifications';
   static const String home = '/';
 }
 
@@ -48,6 +51,7 @@ class AppRouter {
   final ICaseRepository? _caseRepository;
   final IStaffRepository? _staffRepository;
   final IMediaRepository? _mediaRepository;
+  final IClinicSettingsRepository? _clinicSettingsRepository;
   final SyncManager? _syncManager;
 
   AppRouter({
@@ -57,6 +61,7 @@ class AppRouter {
     ICaseRepository? caseRepository,
     IStaffRepository? staffRepository,
     IMediaRepository? mediaRepository,
+    IClinicSettingsRepository? clinicSettingsRepository,
     SyncManager? syncManager,
   })  : _authBloc = authBloc,
         _authRepository = authRepository,
@@ -64,6 +69,7 @@ class AppRouter {
         _caseRepository = caseRepository,
         _staffRepository = staffRepository,
         _mediaRepository = mediaRepository,
+        _clinicSettingsRepository = clinicSettingsRepository,
         _syncManager = syncManager;
 
   late final GoRouter router = GoRouter(
@@ -205,6 +211,7 @@ class AppRouter {
             doctorId: doctorId,
             initialDoctor: doctor,
             repository: _staffRepository,
+            clinicSettingsRepository: _clinicSettingsRepository,
           );
         },
       ),
@@ -219,6 +226,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.medicalDisclaimer,
         builder: (context, state) => const MedicalDisclaimerScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(
         path: AppRoutes.deleteAccount,

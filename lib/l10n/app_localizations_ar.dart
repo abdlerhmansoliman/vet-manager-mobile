@@ -1081,4 +1081,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reassignDoctor => 'تغيير الطبيب المسؤول';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get markAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get noNotificationsYet => 'لا توجد إشعارات بعد';
+
+  @override
+  String get noNotificationsSubtitle =>
+      'ستظهر هنا تنبيهات إسناد الحالات، المخزون، وحالة المزامنة.';
+
+  @override
+  String get lowStockAlertThreshold => 'حد تنبيه انخفاض المخزون';
+
+  @override
+  String get lowStockThresholdHint =>
+      'الحد الأدنى بالوحدة الأساسية (مل، جم، قطعة) قبل التنبيه. أدخل 0 للتعطيل.';
+
+  @override
+  String get lowStockDisabled => 'معطّل';
+
+  @override
+  String get lowStockThresholdUpdated => 'تم تحديث حد تنبيه انخفاض المخزون';
+
+  @override
+  String get lowStockThresholdInvalid => 'يرجى إدخال رقم صحيح (0 أو أكبر)';
+
+  @override
+  String get viewAction => 'عرض';
+
+  @override
+  String get syncRejectionDetails => 'تفاصيل رفض المزامنة';
+
+  @override
+  String get inventoryAlertDetails => 'تفاصيل تنبيه المخزون';
+
+  @override
+  String get batchExpiryDetails => 'تفاصيل قرب انتهاء الصلاحية';
+
+  @override
+  String get remainingStockLabel => 'الرصيد المتبقي';
+
+  @override
+  String get thresholdLabel => 'حد التنبيه';
+
+  @override
+  String get batchNumberLabel => 'رقم التشغيلة';
+
+  @override
+  String get expirationDateLabel => 'تاريخ الانتهاء';
+
+  @override
+  String get reasonLabel => 'السبب';
+
+  @override
+  String get targetRecordLabel => 'السجل';
 }

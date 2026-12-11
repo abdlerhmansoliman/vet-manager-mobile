@@ -21,6 +21,7 @@ import '../widgets/searchable_vet_picker.dart';
 import '../widgets/start_visit_sheet.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../notifications/presentation/cubit/notification_cubit.dart';
 import 'visit_detail_screen.dart';
 import '../../../media/domain/repositories/media_repository.dart';
 
@@ -194,6 +195,15 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
     if (bloc != null && bloc.state.status == CaseDetailStatus.initial) {
       bloc.add(CaseDetailLoaded(widget.caseId));
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        context.read<NotificationCubit?>()?.markAssignedEntityRead(
+              entityType: 'case',
+              entityId: widget.caseId,
+            );
+      } catch (_) {}
+    });
   }
 
   @override
