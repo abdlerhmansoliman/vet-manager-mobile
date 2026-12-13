@@ -669,7 +669,7 @@ class _VisitDetailViewState extends State<_VisitDetailView> {
                                 bodyConditionScore: bodyConditionScore,
                                 painScore: painScore,
                                 veterinarianName: vetName,
-                                autoSign: true, // Signing SOAP locks the encounter
+                                autoSign: false, // Keep visit open until doctor explicitly taps Sign & Lock
                               ),
                             );
                       },

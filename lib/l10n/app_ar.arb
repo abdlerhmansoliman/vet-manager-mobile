@@ -402,5 +402,8 @@
   "visitTypeConsultation": "استشارة",
   "visitTypeEmergency": "طوارئ",
   "visitTypeSurgery": "جراحة",
-  "visitTypeFieldFarm": "زيارة مزرعة ميدانية"
+  "visitTypeFieldFarm": "زيارة مزرعة ميدانية",
+  "careSettingInpatient": "إقامة داخلية",
+  "careSettingOutpatient": "عيادة خارجية",
+  "careSettingFieldFarm": "رعاية مزرعة"
 }

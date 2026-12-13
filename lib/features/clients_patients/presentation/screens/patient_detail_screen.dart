@@ -394,6 +394,59 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
           ),
         ),
         actions: [
+          if (widget.caseRepository != null)
+            StreamBuilder<List<CaseSummaryEntity>>(
+              stream: widget.caseRepository!.watchCasesForPatient(_patient.id),
+              builder: (context, snapshot) {
+                final activeCases = (snapshot.data ?? const <CaseSummaryEntity>[])
+                    .where((c) => c.status != 'closed' && c.status != 'discharged')
+                    .toList();
+                if (activeCases.isEmpty) return const SizedBox.shrink();
+
+                final types = activeCases.map((c) => c.caseType).toSet();
+                final l10n = context.l10n;
+                late final String label;
+                late final Color bgColor;
+                late final Color textColor;
+                late final Color borderColor;
+
+                if (types.contains('inpatient')) {
+                  label = l10n.careSettingInpatient;
+                  bgColor = AppColors.badgeObsAmber;
+                  textColor = AppColors.badgeObsAmberText;
+                  borderColor = const Color(0xFFFDE68A);
+                } else if (types.contains('field_farm_visit')) {
+                  label = l10n.careSettingFieldFarm;
+                  bgColor = const Color(0xFFE0F2FE);
+                  textColor = const Color(0xFF0369A1);
+                  borderColor = const Color(0xFFBAE6FD);
+                } else {
+                  label = l10n.careSettingOutpatient;
+                  bgColor = AppColors.primaryEmeraldLight;
+                  textColor = AppColors.primaryEmeraldDark;
+                  borderColor = const Color(0xFF99F6E4);
+                }
+
+                return Container(
+                  key: const Key('patient_care_setting_badge'),
+                  margin: const EdgeInsetsDirectional.only(end: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: borderColor),
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: textColor,
+                    ),
+                  ),
+                );
+              },
+            ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(

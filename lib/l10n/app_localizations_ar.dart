@@ -1219,4 +1219,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get visitTypeFieldFarm => 'زيارة مزرعة ميدانية';
+
+  @override
+  String get careSettingInpatient => 'إقامة داخلية';
+
+  @override
+  String get careSettingOutpatient => 'عيادة خارجية';
+
+  @override
+  String get careSettingFieldFarm => 'رعاية مزرعة';
 }

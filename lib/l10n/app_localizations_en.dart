@@ -1232,4 +1232,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitTypeFieldFarm => 'Field Farm Visit';
+
+  @override
+  String get careSettingInpatient => 'Inpatient';
+
+  @override
+  String get careSettingOutpatient => 'Outpatient';
+
+  @override
+  String get careSettingFieldFarm => 'Field / Farm';
 }

@@ -2449,6 +2449,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Field Farm Visit'**
   String get visitTypeFieldFarm;
+
+  /// No description provided for @careSettingInpatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Inpatient'**
+  String get careSettingInpatient;
+
+  /// No description provided for @careSettingOutpatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Outpatient'**
+  String get careSettingOutpatient;
+
+  /// No description provided for @careSettingFieldFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Field / Farm'**
+  String get careSettingFieldFarm;
 }
 
 class _AppLocalizationsDelegate

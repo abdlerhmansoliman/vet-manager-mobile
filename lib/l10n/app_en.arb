@@ -405,5 +405,8 @@
   "visitTypeConsultation": "Consultation",
   "visitTypeEmergency": "Emergency",
   "visitTypeSurgery": "Surgery",
-  "visitTypeFieldFarm": "Field Farm Visit"
+  "visitTypeFieldFarm": "Field Farm Visit",
+  "careSettingInpatient": "Inpatient",
+  "careSettingOutpatient": "Outpatient",
+  "careSettingFieldFarm": "Field / Farm"
 }
