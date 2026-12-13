@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_manager_mobile/features/clinical_cases/domain/entities/prescription_item.dart';
 import 'package:vet_manager_mobile/features/clinical_cases/presentation/widgets/create_soap_note_sheet.dart';
+import 'package:vet_manager_mobile/l10n/app_localizations.dart';
 
 void main() {
   setUpAll(() {
@@ -20,11 +21,18 @@ void main() {
       int? respiratoryRateBpm,
       int? bodyConditionScore,
       int? painScore,
+      String? mucousMembrane,
+      double? crtSeconds,
+      String? generalAttitude,
+      String? appetite,
+      Map<String, dynamic>? examFindings,
       String? vetName,
       List<PrescriptionItem>? prescriptions,
     }) onConfirm,
   }) {
     return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Builder(
           builder: (context) {
@@ -61,6 +69,11 @@ void main() {
         respiratoryRateBpm,
         bodyConditionScore,
         painScore,
+        mucousMembrane,
+        crtSeconds,
+        generalAttitude,
+        appetite,
+        examFindings,
         vetName,
         prescriptions,
       }) {}));
@@ -92,6 +105,11 @@ void main() {
         respiratoryRateBpm,
         bodyConditionScore,
         painScore,
+        mucousMembrane,
+        crtSeconds,
+        generalAttitude,
+        appetite,
+        examFindings,
         vetName,
         prescriptions,
       }) {}));
@@ -141,6 +159,11 @@ void main() {
         respiratoryRateBpm,
         bodyConditionScore,
         painScore,
+        mucousMembrane,
+        crtSeconds,
+        generalAttitude,
+        appetite,
+        examFindings,
         vetName,
         prescriptions,
       }) {}));
@@ -173,6 +196,11 @@ void main() {
         respiratoryRateBpm,
         bodyConditionScore,
         painScore,
+        mucousMembrane,
+        crtSeconds,
+        generalAttitude,
+        appetite,
+        examFindings,
         vetName,
         prescriptions,
       }) {}));
@@ -225,6 +253,11 @@ void main() {
         respiratoryRateBpm,
         bodyConditionScore,
         painScore,
+        mucousMembrane,
+        crtSeconds,
+        generalAttitude,
+        appetite,
+        examFindings,
         vetName,
         prescriptions,
       }) {

@@ -70,7 +70,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration {
@@ -100,6 +100,22 @@ class AppDatabase extends _$AppDatabase {
         }
         if (from < 5) {
           await m.createTable(notificationsTable);
+        }
+        if (from < 6) {
+          for (final stmt in [
+            'ALTER TABLE clinical_progress_notes ADD COLUMN mucous_membrane TEXT;',
+            'ALTER TABLE clinical_progress_notes ADD COLUMN crt_seconds REAL;',
+            'ALTER TABLE clinical_progress_notes ADD COLUMN general_attitude TEXT;',
+            'ALTER TABLE clinical_progress_notes ADD COLUMN appetite TEXT;',
+            'ALTER TABLE clinical_progress_notes ADD COLUMN exam_findings TEXT;',
+            "ALTER TABLE media_upload_queue ADD COLUMN category TEXT NOT NULL DEFAULT 'clinical';",
+          ]) {
+            try {
+              await customStatement(stmt);
+            } catch (_) {
+              // Column already exists
+            }
+          }
         }
       },
       beforeOpen: (details) async {
@@ -131,6 +147,20 @@ class AppDatabase extends _$AppDatabase {
           await customStatement("ALTER TABLE clinical_cases ADD COLUMN assigned_veterinarian_ids TEXT NOT NULL DEFAULT '[]';");
         } catch (_) {
           // Column already exists
+        }
+        for (final stmt in [
+          'ALTER TABLE clinical_progress_notes ADD COLUMN mucous_membrane TEXT;',
+          'ALTER TABLE clinical_progress_notes ADD COLUMN crt_seconds REAL;',
+          'ALTER TABLE clinical_progress_notes ADD COLUMN general_attitude TEXT;',
+          'ALTER TABLE clinical_progress_notes ADD COLUMN appetite TEXT;',
+          'ALTER TABLE clinical_progress_notes ADD COLUMN exam_findings TEXT;',
+          "ALTER TABLE media_upload_queue ADD COLUMN category TEXT NOT NULL DEFAULT 'clinical';",
+        ]) {
+          try {
+            await customStatement(stmt);
+          } catch (_) {
+            // Column already exists
+          }
         }
       },
     );

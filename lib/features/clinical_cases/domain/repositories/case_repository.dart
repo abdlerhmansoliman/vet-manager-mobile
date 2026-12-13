@@ -95,6 +95,11 @@ abstract class ICaseRepository {
     int? respiratoryRateBpm,
     int? bodyConditionScore,
     int? painScore,
+    String? mucousMembrane,
+    double? crtSeconds,
+    String? generalAttitude,
+    String? appetite,
+    Map<String, dynamic>? examFindings,
     DateTime? recordedAt,
   });
 

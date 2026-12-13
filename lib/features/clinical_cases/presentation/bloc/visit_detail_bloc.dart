@@ -73,6 +73,11 @@ class VisitDetailBloc extends Bloc<VisitDetailEvent, VisitDetailState> {
         respiratoryRateBpm: event.respiratoryRateBpm,
         bodyConditionScore: event.bodyConditionScore,
         painScore: event.painScore,
+        mucousMembrane: event.mucousMembrane,
+        crtSeconds: event.crtSeconds,
+        generalAttitude: event.generalAttitude,
+        appetite: event.appetite,
+        examFindings: event.examFindings,
       );
 
       if (event.autoSign) {

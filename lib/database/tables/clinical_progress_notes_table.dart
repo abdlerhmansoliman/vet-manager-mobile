@@ -56,6 +56,21 @@ class ClinicalProgressNotesTable extends Table {
   /// Colorado State University Acute Pain Scale (0 to 4)
   IntColumn get painScore => integer().nullable()();
 
+  /// Mucous membrane status (e.g. Pink & Moist, Pale, Congested, Toxic, Icteric, Cyanotic)
+  TextColumn get mucousMembrane => text().nullable()();
+
+  /// Capillary Refill Time in seconds (e.g. 1.5, 2.0)
+  RealColumn get crtSeconds => real().nullable()();
+
+  /// General Attitude (e.g. BAR, QAR, Depressed, Obtunded, Anxious)
+  TextColumn get generalAttitude => text().nullable()();
+
+  /// Appetite status (e.g. Normal, Reduced, Anorexic)
+  TextColumn get appetite => text().nullable()();
+
+  /// Structured species-specific exam findings (JSON: respiratory, gastrointestinal, musculoskeletal)
+  TextColumn get examFindings => text().nullable()();
+
   /// Timestamp when clinical examination was performed
   DateTimeColumn get recordedAt => dateTime()();
 

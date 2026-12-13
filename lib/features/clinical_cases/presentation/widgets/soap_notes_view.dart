@@ -97,6 +97,11 @@ class SoapNotesView extends StatelessWidget {
                       respiratoryRateBpm,
                       bodyConditionScore,
                       painScore,
+                      mucousMembrane,
+                      crtSeconds,
+                      generalAttitude,
+                      appetite,
+                      examFindings,
                       vetName,
                       prescriptions,
                     }) {

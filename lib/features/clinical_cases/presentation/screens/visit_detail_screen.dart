@@ -654,6 +654,11 @@ class _VisitDetailViewState extends State<_VisitDetailView> {
                         respiratoryRateBpm,
                         bodyConditionScore,
                         painScore,
+                        mucousMembrane,
+                        crtSeconds,
+                        generalAttitude,
+                        appetite,
+                        examFindings,
                         vetName,
                         prescriptions,
                       }) {
@@ -668,6 +673,11 @@ class _VisitDetailViewState extends State<_VisitDetailView> {
                                 respiratoryRateBpm: respiratoryRateBpm,
                                 bodyConditionScore: bodyConditionScore,
                                 painScore: painScore,
+                                mucousMembrane: mucousMembrane,
+                                crtSeconds: crtSeconds,
+                                generalAttitude: generalAttitude,
+                                appetite: appetite,
+                                examFindings: examFindings,
                                 veterinarianName: vetName,
                                 autoSign: false, // Keep visit open until doctor explicitly taps Sign & Lock
                               ),

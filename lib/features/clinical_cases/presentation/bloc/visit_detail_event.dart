@@ -27,6 +27,11 @@ class VisitSoapRecorded extends VisitDetailEvent {
   final int? respiratoryRateBpm;
   final int? bodyConditionScore;
   final int? painScore;
+  final String? mucousMembrane;
+  final double? crtSeconds;
+  final String? generalAttitude;
+  final String? appetite;
+  final Map<String, dynamic>? examFindings;
   final String? veterinarianName;
   final bool autoSign;
 
@@ -40,6 +45,11 @@ class VisitSoapRecorded extends VisitDetailEvent {
     this.respiratoryRateBpm,
     this.bodyConditionScore,
     this.painScore,
+    this.mucousMembrane,
+    this.crtSeconds,
+    this.generalAttitude,
+    this.appetite,
+    this.examFindings,
     this.veterinarianName,
     this.autoSign = true,
   });
@@ -55,6 +65,11 @@ class VisitSoapRecorded extends VisitDetailEvent {
         respiratoryRateBpm,
         bodyConditionScore,
         painScore,
+        mucousMembrane,
+        crtSeconds,
+        generalAttitude,
+        appetite,
+        examFindings,
         veterinarianName,
         autoSign,
       ];

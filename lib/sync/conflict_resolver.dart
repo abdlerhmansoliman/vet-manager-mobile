@@ -655,6 +655,42 @@ class ConflictResolver {
                 rr = int.tryParse(rrRaw);
               }
 
+              double? crtSec;
+              final crtRaw = item['crt_seconds'];
+              if (crtRaw is num) {
+                crtSec = crtRaw.toDouble();
+              } else if (crtRaw is String) {
+                crtSec = double.tryParse(crtRaw);
+              }
+
+              int? bcs;
+              final bcsRaw = item['body_condition_score'];
+              if (bcsRaw is int) {
+                bcs = bcsRaw;
+              } else if (bcsRaw is num) {
+                bcs = bcsRaw.toInt();
+              } else if (bcsRaw is String) {
+                bcs = int.tryParse(bcsRaw);
+              }
+
+              int? pain;
+              final painRaw = item['pain_score'];
+              if (painRaw is int) {
+                pain = painRaw;
+              } else if (painRaw is num) {
+                pain = painRaw.toInt();
+              } else if (painRaw is String) {
+                pain = int.tryParse(painRaw);
+              }
+
+              String? examFindingsJson;
+              final examRaw = item['exam_findings'];
+              if (examRaw is Map || examRaw is List) {
+                examFindingsJson = jsonEncode(examRaw);
+              } else if (examRaw is String && examRaw.isNotEmpty) {
+                examFindingsJson = examRaw;
+              }
+
               await db.into(db.clinicalProgressNotesTable).insert(
                     ClinicalProgressNotesTableCompanion(
                       id: Value(noteId),
@@ -671,6 +707,13 @@ class ConflictResolver {
                       temperatureCelsius: Value(tempC),
                       heartRateBpm: Value(hr),
                       respiratoryRateBpm: Value(rr),
+                      bodyConditionScore: Value(bcs),
+                      painScore: Value(pain),
+                      mucousMembrane: Value(item['mucous_membrane']?.toString()),
+                      crtSeconds: Value(crtSec),
+                      generalAttitude: Value(item['general_attitude']?.toString()),
+                      appetite: Value(item['appetite']?.toString()),
+                      examFindings: Value(examFindingsJson),
                       recordedAt: Value(DateTime.tryParse(item['recorded_at']?.toString() ?? '') ?? DateTime.tryParse(item['created_at']?.toString() ?? '') ?? now),
                       createdAt: Value(DateTime.tryParse(item['created_at']?.toString() ?? '') ?? now),
                       updatedAt: Value(DateTime.tryParse(item['updated_at']?.toString() ?? '') ?? now),

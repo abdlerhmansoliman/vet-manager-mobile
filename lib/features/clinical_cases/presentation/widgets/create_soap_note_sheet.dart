@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_styles.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/widgets/animated_pressable.dart';
 import '../../../../core/widgets/blurred_bottom_sheet.dart';
 import '../../domain/entities/prescription_item.dart';
@@ -20,6 +21,11 @@ class CreateSoapNoteSheet extends StatefulWidget {
     int? respiratoryRateBpm,
     int? bodyConditionScore,
     int? painScore,
+    String? mucousMembrane,
+    double? crtSeconds,
+    String? generalAttitude,
+    String? appetite,
+    Map<String, dynamic>? examFindings,
     String? vetName,
     List<PrescriptionItem>? prescriptions,
   }) onConfirm;
@@ -43,6 +49,11 @@ class CreateSoapNoteSheet extends StatefulWidget {
       int? respiratoryRateBpm,
       int? bodyConditionScore,
       int? painScore,
+      String? mucousMembrane,
+      double? crtSeconds,
+      String? generalAttitude,
+      String? appetite,
+      Map<String, dynamic>? examFindings,
       String? vetName,
       List<PrescriptionItem>? prescriptions,
     }) onConfirm,
@@ -72,9 +83,27 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
   late final TextEditingController _tempController;
   late final TextEditingController _hrController;
   late final TextEditingController _rrController;
+  late final TextEditingController _crtController;
+  late final TextEditingController _gutCommentController;
+  late final TextEditingController _lamenessCommentController;
 
   int? _bcs = 5;
   int? _painScore = 0;
+  String? _mucousMembrane;
+  String? _generalAttitude;
+  String? _appetite;
+  String? _respiratoryCheck;
+  String? _gutSounds;
+  String? _digestiveDisorder;
+  String? _movement;
+  String? _lamenessDegree;
+  final Set<String> _lameOn = {};
+  final Map<String, bool> _digitalPulse = {
+    'RF': false,
+    'LF': false,
+    'RH': false,
+    'LH': false,
+  };
 
   // Structured Prescriptions & Medication Selection
   final List<PrescriptionItem> _prescriptions = [];
@@ -101,6 +130,9 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
     _tempController = TextEditingController();
     _hrController = TextEditingController();
     _rrController = TextEditingController();
+    _crtController = TextEditingController();
+    _gutCommentController = TextEditingController();
+    _lamenessCommentController = TextEditingController();
   }
 
   @override
@@ -113,6 +145,9 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
     _tempController.dispose();
     _hrController.dispose();
     _rrController.dispose();
+    _crtController.dispose();
+    _gutCommentController.dispose();
+    _lamenessCommentController.dispose();
     _medicineSearchController.dispose();
     _doseController.dispose();
     _instructionsController.dispose();
@@ -188,6 +223,42 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
         combinedPlan = generalPlan;
       }
 
+      final double? crt = _crtController.text.trim().isNotEmpty
+          ? double.tryParse(_crtController.text.trim())
+          : null;
+
+      final hasEquineFindings = _respiratoryCheck != null ||
+          _gutSounds != null ||
+          _digestiveDisorder != null ||
+          _gutCommentController.text.trim().isNotEmpty ||
+          _movement != null ||
+          _lamenessDegree != null ||
+          _lameOn.isNotEmpty ||
+          _digitalPulse.values.any((v) => v) ||
+          _lamenessCommentController.text.trim().isNotEmpty;
+
+      final Map<String, dynamic>? examFindings = hasEquineFindings
+          ? {
+              'respiratory': {
+                if (_respiratoryCheck != null) 'check': _respiratoryCheck,
+              },
+              'gastrointestinal': {
+                if (_gutSounds != null) 'gut_sounds': _gutSounds,
+                if (_digestiveDisorder != null) 'digestive_disorder': _digestiveDisorder,
+                if (_gutCommentController.text.trim().isNotEmpty)
+                  'comment': _gutCommentController.text.trim(),
+              },
+              'musculoskeletal': {
+                if (_movement != null) 'movement': _movement,
+                if (_lameOn.isNotEmpty) 'lame_on': _lameOn.toList(),
+                if (_lamenessDegree != null) 'lameness_degree': _lamenessDegree,
+                'digital_pulse': Map<String, bool>.from(_digitalPulse),
+                if (_lamenessCommentController.text.trim().isNotEmpty)
+                  'comment': _lamenessCommentController.text.trim(),
+              },
+            }
+          : null;
+
       widget.onConfirm(
         subjective: _subjectiveController.text.trim().isNotEmpty
             ? _subjectiveController.text.trim()
@@ -204,6 +275,11 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
         respiratoryRateBpm: rr,
         bodyConditionScore: _bcs,
         painScore: _painScore,
+        mucousMembrane: _mucousMembrane,
+        crtSeconds: crt,
+        generalAttitude: _generalAttitude,
+        appetite: _appetite,
+        examFindings: examFindings,
         vetName: _vetNameController.text.trim(),
         prescriptions: _prescriptions.isNotEmpty ? List.unmodifiable(_prescriptions) : null,
       );
@@ -284,8 +360,8 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
               ),
               const SizedBox(height: 16),
 
-              // (S) Subjective
-              _buildSectionHeader('S', 'Subjective', 'Owner observations, demeanor, appetite, vomiting/diarrhea'),
+              // (S) History
+              _buildSectionHeader('S', context.l10n.historySubjectiveLabel, 'Owner observations, demeanor, appetite'),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _subjectiveController,
@@ -294,8 +370,8 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
               ),
               const SizedBox(height: 16),
 
-              // (O) Objective & Vitals
-              _buildSectionHeader('O', 'Objective & Vitals', 'Physical examination findings, clinical vitals'),
+              // (O) Notes & Vitals
+              _buildSectionHeader('O', context.l10n.notesObjectiveLabel, 'Physical examination findings, clinical vitals'),
               const SizedBox(height: 8),
 
               // Vitals Row: Temp, HR, RR
@@ -395,6 +471,258 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
                 ],
               ),
               const SizedBox(height: 10),
+              // CRT & Mucous Membrane Row
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(context.l10n.crtSecondsLabel, style: AppTextStyles.badgeLabel.copyWith(color: AppColors.textMuted)),
+                        const SizedBox(height: 4),
+                        TextFormField(
+                          controller: _crtController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          decoration: _inputDecoration('1.5'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(context.l10n.mucousMembraneLabel, style: AppTextStyles.badgeLabel.copyWith(color: AppColors.textMuted)),
+                        const SizedBox(height: 4),
+                        DropdownButtonFormField<String>(
+                          initialValue: _mucousMembrane,
+                          isExpanded: true,
+                          decoration: _inputDecoration('—'),
+                          items: const [
+                            DropdownMenuItem(value: 'pink_moist', child: Text('Pink & Moist')),
+                            DropdownMenuItem(value: 'pale', child: Text('Pale')),
+                            DropdownMenuItem(value: 'congested', child: Text('Congested / Red')),
+                            DropdownMenuItem(value: 'toxic_line', child: Text('Toxic Line')),
+                            DropdownMenuItem(value: 'icteric', child: Text('Icteric')),
+                            DropdownMenuItem(value: 'cyanotic', child: Text('Cyanotic')),
+                          ],
+                          onChanged: (v) => setState(() => _mucousMembrane = v),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              // General Attitude & Appetite Row
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(context.l10n.generalAttitudeLabel, style: AppTextStyles.badgeLabel.copyWith(color: AppColors.textMuted)),
+                        const SizedBox(height: 4),
+                        DropdownButtonFormField<String>(
+                          initialValue: _generalAttitude,
+                          isExpanded: true,
+                          decoration: _inputDecoration('—'),
+                          items: const [
+                            DropdownMenuItem(value: 'bar', child: Text('BAR (Bright & Alert)')),
+                            DropdownMenuItem(value: 'qar', child: Text('QAR (Quiet)')),
+                            DropdownMenuItem(value: 'depressed', child: Text('Depressed')),
+                            DropdownMenuItem(value: 'obtunded', child: Text('Obtunded')),
+                            DropdownMenuItem(value: 'anxious', child: Text('Anxious / Colicky')),
+                          ],
+                          onChanged: (v) => setState(() => _generalAttitude = v),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(context.l10n.appetiteLabel, style: AppTextStyles.badgeLabel.copyWith(color: AppColors.textMuted)),
+                        const SizedBox(height: 4),
+                        DropdownButtonFormField<String>(
+                          initialValue: _appetite,
+                          isExpanded: true,
+                          decoration: _inputDecoration('—'),
+                          items: const [
+                            DropdownMenuItem(value: 'normal', child: Text('Normal')),
+                            DropdownMenuItem(value: 'reduced', child: Text('Reduced')),
+                            DropdownMenuItem(value: 'anorexic', child: Text('Anorexic / Off Feed')),
+                          ],
+                          onChanged: (v) => setState(() => _appetite = v),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Collapsible Equine Specialized Exam
+              Material(
+                color: AppColors.surfaceWhite,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: const BorderSide(color: AppColors.borderWarm),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ExpansionTile(
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+                  childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  title: Text(
+                    context.l10n.equineSpecializedExam,
+                    style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  children: [
+                    DropdownButtonFormField<String>(
+                      initialValue: _respiratoryCheck,
+                      isExpanded: true,
+                      decoration: _inputDecoration(context.l10n.respiratoryCheckLabel),
+                      items: const [
+                        DropdownMenuItem(value: 'normal', child: Text('Normal')),
+                        DropdownMenuItem(value: 'harsh_lung', child: Text('Harsh Lung Sounds')),
+                        DropdownMenuItem(value: 'wheezes', child: Text('Wheezes')),
+                        DropdownMenuItem(value: 'crackles', child: Text('Crackles')),
+                        DropdownMenuItem(value: 'nasal_discharge', child: Text('Nasal Discharge')),
+                        DropdownMenuItem(value: 'cough', child: Text('Cough')),
+                      ],
+                      onChanged: (v) => setState(() => _respiratoryCheck = v),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _gutSounds,
+                            isExpanded: true,
+                            decoration: _inputDecoration(context.l10n.gutSoundsLabel),
+                            items: const [
+                              DropdownMenuItem(value: 'normal', child: Text('Normal')),
+                              DropdownMenuItem(value: 'hyperactive', child: Text('Hyperactive')),
+                              DropdownMenuItem(value: 'reduced', child: Text('Reduced')),
+                              DropdownMenuItem(value: 'absent', child: Text('Absent')),
+                            ],
+                            onChanged: (v) => setState(() => _gutSounds = v),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _digestiveDisorder,
+                            isExpanded: true,
+                            decoration: _inputDecoration(context.l10n.digestiveDisorderLabel),
+                            items: const [
+                              DropdownMenuItem(value: 'none', child: Text('None')),
+                              DropdownMenuItem(value: 'colic', child: Text('Colic')),
+                              DropdownMenuItem(value: 'impaction', child: Text('Impaction')),
+                              DropdownMenuItem(value: 'gas_tympany', child: Text('Gas / Tympany')),
+                              DropdownMenuItem(value: 'diarrhea', child: Text('Diarrhea')),
+                              DropdownMenuItem(value: 'reflux', child: Text('Gastric Reflux')),
+                            ],
+                            onChanged: (v) => setState(() => _digestiveDisorder = v),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _gutCommentController,
+                      decoration: _inputDecoration(context.l10n.gutCommentLabel),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _movement,
+                            isExpanded: true,
+                            decoration: _inputDecoration(context.l10n.movementLabel),
+                            items: const [
+                              DropdownMenuItem(value: 'sound', child: Text('Sound')),
+                              DropdownMenuItem(value: 'stiff', child: Text('Stiff')),
+                              DropdownMenuItem(value: 'reluctant', child: Text('Reluctant to Move')),
+                              DropdownMenuItem(value: 'ataxic', child: Text('Ataxic')),
+                            ],
+                            onChanged: (v) => setState(() => _movement = v),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _lamenessDegree,
+                            isExpanded: true,
+                            decoration: _inputDecoration(context.l10n.degreeOfLamenessLabel),
+                            items: const [
+                              DropdownMenuItem(value: '0/5', child: Text('0 / 5')),
+                              DropdownMenuItem(value: '1/5', child: Text('1 / 5')),
+                              DropdownMenuItem(value: '2/5', child: Text('2 / 5')),
+                              DropdownMenuItem(value: '3/5', child: Text('3 / 5')),
+                              DropdownMenuItem(value: '4/5', child: Text('4 / 5')),
+                              DropdownMenuItem(value: '5/5', child: Text('5 / 5')),
+                            ],
+                            onChanged: (v) => setState(() => _lamenessDegree = v),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(context.l10n.lameOnLabel, style: AppTextStyles.badgeLabel.copyWith(color: AppColors.textMuted)),
+                    ),
+                    Wrap(
+                      spacing: 6,
+                      children: ['RF', 'LF', 'RH', 'LH'].map((limb) {
+                        final selected = _lameOn.contains(limb);
+                        return FilterChip(
+                          label: Text(limb),
+                          selected: selected,
+                          onSelected: (v) => setState(() {
+                            if (v) {
+                              _lameOn.add(limb);
+                            } else {
+                              _lameOn.remove(limb);
+                            }
+                          }),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(context.l10n.digitalPulseLabel, style: AppTextStyles.badgeLabel.copyWith(color: AppColors.textMuted)),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      children: ['RF', 'LF', 'RH', 'LH'].map((limb) {
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Checkbox(
+                              value: _digitalPulse[limb] ?? false,
+                              onChanged: (v) => setState(() => _digitalPulse[limb] = v ?? false),
+                            ),
+                            Text(limb),
+                          ],
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      controller: _lamenessCommentController,
+                      decoration: _inputDecoration(context.l10n.lamenessCommentLabel),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
               TextFormField(
                 controller: _objectiveController,
                 maxLines: 3,
@@ -402,8 +730,8 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
               ),
               const SizedBox(height: 16),
 
-              // (A) Assessment
-              _buildSectionHeader('A', 'Assessment', 'Diagnostic interpretations, differentials, prognosis'),
+              // (A) Diagnosis
+              _buildSectionHeader('A', context.l10n.diagnosisAssessmentLabel, 'Diagnostic interpretations, differentials, prognosis'),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _assessmentController,
@@ -412,8 +740,8 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
               ),
               const SizedBox(height: 16),
 
-              // (P) Plan Header
-              _buildSectionHeader('P', 'Plan', 'Treatment protocols, medications, monitoring, re-check orders'),
+              // (P) Treatment Plan Header
+              _buildSectionHeader('P', context.l10n.treatmentPlanLabel, 'Treatment protocols, medications, monitoring, re-check orders'),
               const SizedBox(height: 10),
 
               // Structured Prescription & Medicine Selector Card

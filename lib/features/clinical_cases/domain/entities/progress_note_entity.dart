@@ -18,6 +18,11 @@ class ProgressNoteEntity extends Equatable {
   final int? respiratoryRateBpm;
   final int? bodyConditionScore; // 1-9
   final int? painScore; // 0-4
+  final String? mucousMembrane;
+  final double? crtSeconds;
+  final String? generalAttitude;
+  final String? appetite;
+  final Map<String, dynamic>? examFindings;
   final DateTime recordedAt;
   final DateTime createdAt;
   final String syncStatus;
@@ -39,6 +44,11 @@ class ProgressNoteEntity extends Equatable {
     this.respiratoryRateBpm,
     this.bodyConditionScore,
     this.painScore,
+    this.mucousMembrane,
+    this.crtSeconds,
+    this.generalAttitude,
+    this.appetite,
+    this.examFindings,
     required this.recordedAt,
     required this.createdAt,
     this.syncStatus = 'synced',
@@ -82,6 +92,11 @@ class ProgressNoteEntity extends Equatable {
         respiratoryRateBpm,
         bodyConditionScore,
         painScore,
+        mucousMembrane,
+        crtSeconds,
+        generalAttitude,
+        appetite,
+        examFindings,
         recordedAt,
         createdAt,
         syncStatus,

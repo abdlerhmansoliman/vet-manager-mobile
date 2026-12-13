@@ -16,6 +16,9 @@ class CaseSummaryVitalColumn extends Equatable {
   final String? bloodPressure;
   final String? weightKg;
   final String? mucousMembrane;
+  final String? crtSeconds;
+  final String? generalAttitude;
+  final String? appetite;
 
   const CaseSummaryVitalColumn({
     required this.columnKey,
@@ -33,6 +36,9 @@ class CaseSummaryVitalColumn extends Equatable {
     this.bloodPressure,
     this.weightKg,
     this.mucousMembrane,
+    this.crtSeconds,
+    this.generalAttitude,
+    this.appetite,
   });
 
   String? valueForMetric(String key) {
@@ -53,6 +59,12 @@ class CaseSummaryVitalColumn extends Equatable {
         return weightKg;
       case 'mucous_membrane':
         return mucousMembrane;
+      case 'crt_seconds':
+        return crtSeconds;
+      case 'general_attitude':
+        return generalAttitude;
+      case 'appetite':
+        return appetite;
       default:
         return null;
     }
@@ -75,6 +87,9 @@ class CaseSummaryVitalColumn extends Equatable {
         bloodPressure,
         weightKg,
         mucousMembrane,
+        crtSeconds,
+        generalAttitude,
+        appetite,
       ];
 }
 

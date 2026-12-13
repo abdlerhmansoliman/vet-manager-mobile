@@ -263,8 +263,12 @@ class _CaseSummaryScreenState extends State<CaseSummaryScreen> {
       ('temperature_c', l10n.temperatureCelsiusLabel),
       ('heart_rate_bpm', l10n.heartRateBpmLabel),
       ('respiratory_rate', l10n.respiratoryRateBpmLabel),
+      ('crt_seconds', l10n.crtSecondsLabel),
+      ('mucous_membrane', l10n.mucousMembraneLabel),
       ('body_condition_score', l10n.bodyConditionScoreLabel),
       ('pain_score', l10n.painScoreLabel),
+      ('general_attitude', l10n.generalAttitudeLabel),
+      ('appetite', l10n.appetiteLabel),
     ];
 
     return Container(

@@ -1241,4 +1241,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get careSettingFieldFarm => 'Field / Farm';
+
+  @override
+  String get crtSecondsLabel => 'CRT (sec)';
+
+  @override
+  String get mucousMembraneLabel => 'Mucous Membrane';
+
+  @override
+  String get generalAttitudeLabel => 'General Attitude';
+
+  @override
+  String get appetiteLabel => 'Appetite';
+
+  @override
+  String get equineSpecializedExam =>
+      'Equine Specialized Exam (GI, Resp & Lameness)';
+
+  @override
+  String get respiratoryCheckLabel => 'Respiratory Check';
+
+  @override
+  String get gutSoundsLabel => 'Gut Sounds';
+
+  @override
+  String get digestiveDisorderLabel => 'Digestive Disorder';
+
+  @override
+  String get gutCommentLabel => 'Gut Comment';
+
+  @override
+  String get movementLabel => 'Movement';
+
+  @override
+  String get degreeOfLamenessLabel => 'Degree of Lameness (AAEP)';
+
+  @override
+  String get lameOnLabel => 'Lame On';
+
+  @override
+  String get digitalPulseLabel => 'Digital Pulse';
+
+  @override
+  String get lamenessCommentLabel => 'Lameness Comment';
+
+  @override
+  String get historySubjectiveLabel => 'History (Subjective)';
+
+  @override
+  String get notesObjectiveLabel => 'Notes (Objective)';
+
+  @override
+  String get diagnosisAssessmentLabel => 'Diagnosis (Assessment)';
+
+  @override
+  String get treatmentPlanLabel => 'Treatment Plan';
 }

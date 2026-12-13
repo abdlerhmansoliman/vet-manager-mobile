@@ -42,6 +42,9 @@ class MediaUploadQueueTable extends Table {
   /// Optional clinician description (e.g., "Right lateral abdominal radiograph")
   TextColumn get title => text().nullable().withLength(max: 191)();
 
+  /// Media category: clinical, identification_form
+  TextColumn get category => text().withDefault(const Constant('clinical'))();
+
   /// Processing state: pending, uploading, completed, failed
   TextColumn get status => text().withDefault(const Constant('pending'))();
 

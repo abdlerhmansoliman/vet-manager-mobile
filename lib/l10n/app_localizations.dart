@@ -2467,6 +2467,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Field / Farm'**
   String get careSettingFieldFarm;
+
+  /// No description provided for @crtSecondsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CRT (sec)'**
+  String get crtSecondsLabel;
+
+  /// No description provided for @mucousMembraneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mucous Membrane'**
+  String get mucousMembraneLabel;
+
+  /// No description provided for @generalAttitudeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'General Attitude'**
+  String get generalAttitudeLabel;
+
+  /// No description provided for @appetiteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Appetite'**
+  String get appetiteLabel;
+
+  /// No description provided for @equineSpecializedExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Equine Specialized Exam (GI, Resp & Lameness)'**
+  String get equineSpecializedExam;
+
+  /// No description provided for @respiratoryCheckLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Respiratory Check'**
+  String get respiratoryCheckLabel;
+
+  /// No description provided for @gutSoundsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gut Sounds'**
+  String get gutSoundsLabel;
+
+  /// No description provided for @digestiveDisorderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Digestive Disorder'**
+  String get digestiveDisorderLabel;
+
+  /// No description provided for @gutCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gut Comment'**
+  String get gutCommentLabel;
+
+  /// No description provided for @movementLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement'**
+  String get movementLabel;
+
+  /// No description provided for @degreeOfLamenessLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Degree of Lameness (AAEP)'**
+  String get degreeOfLamenessLabel;
+
+  /// No description provided for @lameOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lame On'**
+  String get lameOnLabel;
+
+  /// No description provided for @digitalPulseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Pulse'**
+  String get digitalPulseLabel;
+
+  /// No description provided for @lamenessCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lameness Comment'**
+  String get lamenessCommentLabel;
+
+  /// No description provided for @historySubjectiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'History (Subjective)'**
+  String get historySubjectiveLabel;
+
+  /// No description provided for @notesObjectiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (Objective)'**
+  String get notesObjectiveLabel;
+
+  /// No description provided for @diagnosisAssessmentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnosis (Assessment)'**
+  String get diagnosisAssessmentLabel;
+
+  /// No description provided for @treatmentPlanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment Plan'**
+  String get treatmentPlanLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -3926,6 +3926,36 @@ class $ClinicalProgressNotesTableTable extends ClinicalProgressNotesTable
   late final GeneratedColumn<int> painScore = GeneratedColumn<int>(
       'pain_score', aliasedName, true,
       type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _mucousMembraneMeta =
+      const VerificationMeta('mucousMembrane');
+  @override
+  late final GeneratedColumn<String> mucousMembrane = GeneratedColumn<String>(
+      'mucous_membrane', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _crtSecondsMeta =
+      const VerificationMeta('crtSeconds');
+  @override
+  late final GeneratedColumn<double> crtSeconds = GeneratedColumn<double>(
+      'crt_seconds', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _generalAttitudeMeta =
+      const VerificationMeta('generalAttitude');
+  @override
+  late final GeneratedColumn<String> generalAttitude = GeneratedColumn<String>(
+      'general_attitude', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _appetiteMeta =
+      const VerificationMeta('appetite');
+  @override
+  late final GeneratedColumn<String> appetite = GeneratedColumn<String>(
+      'appetite', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _examFindingsMeta =
+      const VerificationMeta('examFindings');
+  @override
+  late final GeneratedColumn<String> examFindings = GeneratedColumn<String>(
+      'exam_findings', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _recordedAtMeta =
       const VerificationMeta('recordedAt');
   @override
@@ -3970,6 +4000,11 @@ class $ClinicalProgressNotesTableTable extends ClinicalProgressNotesTable
         respiratoryRateBpm,
         bodyConditionScore,
         painScore,
+        mucousMembrane,
+        crtSeconds,
+        generalAttitude,
+        appetite,
+        examFindings,
         recordedAt,
         createdAt,
         updatedAt,
@@ -4075,6 +4110,34 @@ class $ClinicalProgressNotesTableTable extends ClinicalProgressNotesTable
       context.handle(_painScoreMeta,
           painScore.isAcceptableOrUnknown(data['pain_score']!, _painScoreMeta));
     }
+    if (data.containsKey('mucous_membrane')) {
+      context.handle(
+          _mucousMembraneMeta,
+          mucousMembrane.isAcceptableOrUnknown(
+              data['mucous_membrane']!, _mucousMembraneMeta));
+    }
+    if (data.containsKey('crt_seconds')) {
+      context.handle(
+          _crtSecondsMeta,
+          crtSeconds.isAcceptableOrUnknown(
+              data['crt_seconds']!, _crtSecondsMeta));
+    }
+    if (data.containsKey('general_attitude')) {
+      context.handle(
+          _generalAttitudeMeta,
+          generalAttitude.isAcceptableOrUnknown(
+              data['general_attitude']!, _generalAttitudeMeta));
+    }
+    if (data.containsKey('appetite')) {
+      context.handle(_appetiteMeta,
+          appetite.isAcceptableOrUnknown(data['appetite']!, _appetiteMeta));
+    }
+    if (data.containsKey('exam_findings')) {
+      context.handle(
+          _examFindingsMeta,
+          examFindings.isAcceptableOrUnknown(
+              data['exam_findings']!, _examFindingsMeta));
+    }
     if (data.containsKey('recorded_at')) {
       context.handle(
           _recordedAtMeta,
@@ -4143,6 +4206,16 @@ class $ClinicalProgressNotesTableTable extends ClinicalProgressNotesTable
           DriftSqlType.int, data['${effectivePrefix}body_condition_score']),
       painScore: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}pain_score']),
+      mucousMembrane: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}mucous_membrane']),
+      crtSeconds: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}crt_seconds']),
+      generalAttitude: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}general_attitude']),
+      appetite: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}appetite']),
+      examFindings: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}exam_findings']),
       recordedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}recorded_at'])!,
       createdAt: attachedDatabase.typeMapping
@@ -4210,6 +4283,21 @@ class ClinicalProgressNoteData extends DataClass
   /// Colorado State University Acute Pain Scale (0 to 4)
   final int? painScore;
 
+  /// Mucous membrane status (e.g. Pink & Moist, Pale, Congested, Toxic, Icteric, Cyanotic)
+  final String? mucousMembrane;
+
+  /// Capillary Refill Time in seconds (e.g. 1.5, 2.0)
+  final double? crtSeconds;
+
+  /// General Attitude (e.g. BAR, QAR, Depressed, Obtunded, Anxious)
+  final String? generalAttitude;
+
+  /// Appetite status (e.g. Normal, Reduced, Anorexic)
+  final String? appetite;
+
+  /// Structured species-specific exam findings (JSON: respiratory, gastrointestinal, musculoskeletal)
+  final String? examFindings;
+
   /// Timestamp when clinical examination was performed
   final DateTime recordedAt;
 
@@ -4238,6 +4326,11 @@ class ClinicalProgressNoteData extends DataClass
       this.respiratoryRateBpm,
       this.bodyConditionScore,
       this.painScore,
+      this.mucousMembrane,
+      this.crtSeconds,
+      this.generalAttitude,
+      this.appetite,
+      this.examFindings,
       required this.recordedAt,
       required this.createdAt,
       required this.updatedAt,
@@ -4280,6 +4373,21 @@ class ClinicalProgressNoteData extends DataClass
     }
     if (!nullToAbsent || painScore != null) {
       map['pain_score'] = Variable<int>(painScore);
+    }
+    if (!nullToAbsent || mucousMembrane != null) {
+      map['mucous_membrane'] = Variable<String>(mucousMembrane);
+    }
+    if (!nullToAbsent || crtSeconds != null) {
+      map['crt_seconds'] = Variable<double>(crtSeconds);
+    }
+    if (!nullToAbsent || generalAttitude != null) {
+      map['general_attitude'] = Variable<String>(generalAttitude);
+    }
+    if (!nullToAbsent || appetite != null) {
+      map['appetite'] = Variable<String>(appetite);
+    }
+    if (!nullToAbsent || examFindings != null) {
+      map['exam_findings'] = Variable<String>(examFindings);
     }
     map['recorded_at'] = Variable<DateTime>(recordedAt);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -4324,6 +4432,21 @@ class ClinicalProgressNoteData extends DataClass
       painScore: painScore == null && nullToAbsent
           ? const Value.absent()
           : Value(painScore),
+      mucousMembrane: mucousMembrane == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mucousMembrane),
+      crtSeconds: crtSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(crtSeconds),
+      generalAttitude: generalAttitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(generalAttitude),
+      appetite: appetite == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appetite),
+      examFindings: examFindings == null && nullToAbsent
+          ? const Value.absent()
+          : Value(examFindings),
       recordedAt: Value(recordedAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -4352,6 +4475,11 @@ class ClinicalProgressNoteData extends DataClass
       respiratoryRateBpm: serializer.fromJson<int?>(json['respiratoryRateBpm']),
       bodyConditionScore: serializer.fromJson<int?>(json['bodyConditionScore']),
       painScore: serializer.fromJson<int?>(json['painScore']),
+      mucousMembrane: serializer.fromJson<String?>(json['mucousMembrane']),
+      crtSeconds: serializer.fromJson<double?>(json['crtSeconds']),
+      generalAttitude: serializer.fromJson<String?>(json['generalAttitude']),
+      appetite: serializer.fromJson<String?>(json['appetite']),
+      examFindings: serializer.fromJson<String?>(json['examFindings']),
       recordedAt: serializer.fromJson<DateTime>(json['recordedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -4378,6 +4506,11 @@ class ClinicalProgressNoteData extends DataClass
       'respiratoryRateBpm': serializer.toJson<int?>(respiratoryRateBpm),
       'bodyConditionScore': serializer.toJson<int?>(bodyConditionScore),
       'painScore': serializer.toJson<int?>(painScore),
+      'mucousMembrane': serializer.toJson<String?>(mucousMembrane),
+      'crtSeconds': serializer.toJson<double?>(crtSeconds),
+      'generalAttitude': serializer.toJson<String?>(generalAttitude),
+      'appetite': serializer.toJson<String?>(appetite),
+      'examFindings': serializer.toJson<String?>(examFindings),
       'recordedAt': serializer.toJson<DateTime>(recordedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -4402,6 +4535,11 @@ class ClinicalProgressNoteData extends DataClass
           Value<int?> respiratoryRateBpm = const Value.absent(),
           Value<int?> bodyConditionScore = const Value.absent(),
           Value<int?> painScore = const Value.absent(),
+          Value<String?> mucousMembrane = const Value.absent(),
+          Value<double?> crtSeconds = const Value.absent(),
+          Value<String?> generalAttitude = const Value.absent(),
+          Value<String?> appetite = const Value.absent(),
+          Value<String?> examFindings = const Value.absent(),
           DateTime? recordedAt,
           DateTime? createdAt,
           DateTime? updatedAt,
@@ -4430,6 +4568,15 @@ class ClinicalProgressNoteData extends DataClass
             ? bodyConditionScore.value
             : this.bodyConditionScore,
         painScore: painScore.present ? painScore.value : this.painScore,
+        mucousMembrane:
+            mucousMembrane.present ? mucousMembrane.value : this.mucousMembrane,
+        crtSeconds: crtSeconds.present ? crtSeconds.value : this.crtSeconds,
+        generalAttitude: generalAttitude.present
+            ? generalAttitude.value
+            : this.generalAttitude,
+        appetite: appetite.present ? appetite.value : this.appetite,
+        examFindings:
+            examFindings.present ? examFindings.value : this.examFindings,
         recordedAt: recordedAt ?? this.recordedAt,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
@@ -4468,6 +4615,18 @@ class ClinicalProgressNoteData extends DataClass
           ? data.bodyConditionScore.value
           : this.bodyConditionScore,
       painScore: data.painScore.present ? data.painScore.value : this.painScore,
+      mucousMembrane: data.mucousMembrane.present
+          ? data.mucousMembrane.value
+          : this.mucousMembrane,
+      crtSeconds:
+          data.crtSeconds.present ? data.crtSeconds.value : this.crtSeconds,
+      generalAttitude: data.generalAttitude.present
+          ? data.generalAttitude.value
+          : this.generalAttitude,
+      appetite: data.appetite.present ? data.appetite.value : this.appetite,
+      examFindings: data.examFindings.present
+          ? data.examFindings.value
+          : this.examFindings,
       recordedAt:
           data.recordedAt.present ? data.recordedAt.value : this.recordedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -4496,6 +4655,11 @@ class ClinicalProgressNoteData extends DataClass
           ..write('respiratoryRateBpm: $respiratoryRateBpm, ')
           ..write('bodyConditionScore: $bodyConditionScore, ')
           ..write('painScore: $painScore, ')
+          ..write('mucousMembrane: $mucousMembrane, ')
+          ..write('crtSeconds: $crtSeconds, ')
+          ..write('generalAttitude: $generalAttitude, ')
+          ..write('appetite: $appetite, ')
+          ..write('examFindings: $examFindings, ')
           ..write('recordedAt: $recordedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -4505,27 +4669,33 @@ class ClinicalProgressNoteData extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-      id,
-      caseId,
-      visitId,
-      patientId,
-      veterinarianId,
-      veterinarianName,
-      noteType,
-      subjective,
-      objective,
-      assessment,
-      plan,
-      temperatureCelsius,
-      heartRateBpm,
-      respiratoryRateBpm,
-      bodyConditionScore,
-      painScore,
-      recordedAt,
-      createdAt,
-      updatedAt,
-      syncStatus);
+  int get hashCode => Object.hashAll([
+        id,
+        caseId,
+        visitId,
+        patientId,
+        veterinarianId,
+        veterinarianName,
+        noteType,
+        subjective,
+        objective,
+        assessment,
+        plan,
+        temperatureCelsius,
+        heartRateBpm,
+        respiratoryRateBpm,
+        bodyConditionScore,
+        painScore,
+        mucousMembrane,
+        crtSeconds,
+        generalAttitude,
+        appetite,
+        examFindings,
+        recordedAt,
+        createdAt,
+        updatedAt,
+        syncStatus
+      ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4546,6 +4716,11 @@ class ClinicalProgressNoteData extends DataClass
           other.respiratoryRateBpm == this.respiratoryRateBpm &&
           other.bodyConditionScore == this.bodyConditionScore &&
           other.painScore == this.painScore &&
+          other.mucousMembrane == this.mucousMembrane &&
+          other.crtSeconds == this.crtSeconds &&
+          other.generalAttitude == this.generalAttitude &&
+          other.appetite == this.appetite &&
+          other.examFindings == this.examFindings &&
           other.recordedAt == this.recordedAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -4570,6 +4745,11 @@ class ClinicalProgressNotesTableCompanion
   final Value<int?> respiratoryRateBpm;
   final Value<int?> bodyConditionScore;
   final Value<int?> painScore;
+  final Value<String?> mucousMembrane;
+  final Value<double?> crtSeconds;
+  final Value<String?> generalAttitude;
+  final Value<String?> appetite;
+  final Value<String?> examFindings;
   final Value<DateTime> recordedAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -4592,6 +4772,11 @@ class ClinicalProgressNotesTableCompanion
     this.respiratoryRateBpm = const Value.absent(),
     this.bodyConditionScore = const Value.absent(),
     this.painScore = const Value.absent(),
+    this.mucousMembrane = const Value.absent(),
+    this.crtSeconds = const Value.absent(),
+    this.generalAttitude = const Value.absent(),
+    this.appetite = const Value.absent(),
+    this.examFindings = const Value.absent(),
     this.recordedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -4615,6 +4800,11 @@ class ClinicalProgressNotesTableCompanion
     this.respiratoryRateBpm = const Value.absent(),
     this.bodyConditionScore = const Value.absent(),
     this.painScore = const Value.absent(),
+    this.mucousMembrane = const Value.absent(),
+    this.crtSeconds = const Value.absent(),
+    this.generalAttitude = const Value.absent(),
+    this.appetite = const Value.absent(),
+    this.examFindings = const Value.absent(),
     required DateTime recordedAt,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -4645,6 +4835,11 @@ class ClinicalProgressNotesTableCompanion
     Expression<int>? respiratoryRateBpm,
     Expression<int>? bodyConditionScore,
     Expression<int>? painScore,
+    Expression<String>? mucousMembrane,
+    Expression<double>? crtSeconds,
+    Expression<String>? generalAttitude,
+    Expression<String>? appetite,
+    Expression<String>? examFindings,
     Expression<DateTime>? recordedAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -4670,6 +4865,11 @@ class ClinicalProgressNotesTableCompanion
       if (bodyConditionScore != null)
         'body_condition_score': bodyConditionScore,
       if (painScore != null) 'pain_score': painScore,
+      if (mucousMembrane != null) 'mucous_membrane': mucousMembrane,
+      if (crtSeconds != null) 'crt_seconds': crtSeconds,
+      if (generalAttitude != null) 'general_attitude': generalAttitude,
+      if (appetite != null) 'appetite': appetite,
+      if (examFindings != null) 'exam_findings': examFindings,
       if (recordedAt != null) 'recorded_at': recordedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -4695,6 +4895,11 @@ class ClinicalProgressNotesTableCompanion
       Value<int?>? respiratoryRateBpm,
       Value<int?>? bodyConditionScore,
       Value<int?>? painScore,
+      Value<String?>? mucousMembrane,
+      Value<double?>? crtSeconds,
+      Value<String?>? generalAttitude,
+      Value<String?>? appetite,
+      Value<String?>? examFindings,
       Value<DateTime>? recordedAt,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt,
@@ -4717,6 +4922,11 @@ class ClinicalProgressNotesTableCompanion
       respiratoryRateBpm: respiratoryRateBpm ?? this.respiratoryRateBpm,
       bodyConditionScore: bodyConditionScore ?? this.bodyConditionScore,
       painScore: painScore ?? this.painScore,
+      mucousMembrane: mucousMembrane ?? this.mucousMembrane,
+      crtSeconds: crtSeconds ?? this.crtSeconds,
+      generalAttitude: generalAttitude ?? this.generalAttitude,
+      appetite: appetite ?? this.appetite,
+      examFindings: examFindings ?? this.examFindings,
       recordedAt: recordedAt ?? this.recordedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -4776,6 +4986,21 @@ class ClinicalProgressNotesTableCompanion
     if (painScore.present) {
       map['pain_score'] = Variable<int>(painScore.value);
     }
+    if (mucousMembrane.present) {
+      map['mucous_membrane'] = Variable<String>(mucousMembrane.value);
+    }
+    if (crtSeconds.present) {
+      map['crt_seconds'] = Variable<double>(crtSeconds.value);
+    }
+    if (generalAttitude.present) {
+      map['general_attitude'] = Variable<String>(generalAttitude.value);
+    }
+    if (appetite.present) {
+      map['appetite'] = Variable<String>(appetite.value);
+    }
+    if (examFindings.present) {
+      map['exam_findings'] = Variable<String>(examFindings.value);
+    }
     if (recordedAt.present) {
       map['recorded_at'] = Variable<DateTime>(recordedAt.value);
     }
@@ -4813,6 +5038,11 @@ class ClinicalProgressNotesTableCompanion
           ..write('respiratoryRateBpm: $respiratoryRateBpm, ')
           ..write('bodyConditionScore: $bodyConditionScore, ')
           ..write('painScore: $painScore, ')
+          ..write('mucousMembrane: $mucousMembrane, ')
+          ..write('crtSeconds: $crtSeconds, ')
+          ..write('generalAttitude: $generalAttitude, ')
+          ..write('appetite: $appetite, ')
+          ..write('examFindings: $examFindings, ')
           ..write('recordedAt: $recordedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -6354,6 +6584,14 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
       additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 191),
       type: DriftSqlType.string,
       requiredDuringInsert: false);
+  static const VerificationMeta _categoryMeta =
+      const VerificationMeta('category');
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+      'category', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('clinical'));
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -6400,6 +6638,7 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
         fileSizeBytes,
         checksumSha256,
         title,
+        category,
         status,
         retryCount,
         errorMessage,
@@ -6476,6 +6715,10 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
       context.handle(
           _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
     }
+    if (data.containsKey('category')) {
+      context.handle(_categoryMeta,
+          category.isAcceptableOrUnknown(data['category']!, _categoryMeta));
+    }
     if (data.containsKey('status')) {
       context.handle(_statusMeta,
           status.isAcceptableOrUnknown(data['status']!, _statusMeta));
@@ -6535,6 +6778,8 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
           DriftSqlType.string, data['${effectivePrefix}checksum_sha256'])!,
       title: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}title']),
+      category: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category'])!,
       status: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       retryCount: attachedDatabase.typeMapping
@@ -6589,6 +6834,9 @@ class MediaUploadQueueData extends DataClass
   /// Optional clinician description (e.g., "Right lateral abdominal radiograph")
   final String? title;
 
+  /// Media category: clinical, identification_form
+  final String category;
+
   /// Processing state: pending, uploading, completed, failed
   final String status;
 
@@ -6615,6 +6863,7 @@ class MediaUploadQueueData extends DataClass
       required this.fileSizeBytes,
       required this.checksumSha256,
       this.title,
+      required this.category,
       required this.status,
       required this.retryCount,
       this.errorMessage,
@@ -6644,6 +6893,7 @@ class MediaUploadQueueData extends DataClass
     if (!nullToAbsent || title != null) {
       map['title'] = Variable<String>(title);
     }
+    map['category'] = Variable<String>(category);
     map['status'] = Variable<String>(status);
     map['retry_count'] = Variable<int>(retryCount);
     if (!nullToAbsent || errorMessage != null) {
@@ -6677,6 +6927,7 @@ class MediaUploadQueueData extends DataClass
       checksumSha256: Value(checksumSha256),
       title:
           title == null && nullToAbsent ? const Value.absent() : Value(title),
+      category: Value(category),
       status: Value(status),
       retryCount: Value(retryCount),
       errorMessage: errorMessage == null && nullToAbsent
@@ -6704,6 +6955,7 @@ class MediaUploadQueueData extends DataClass
       fileSizeBytes: serializer.fromJson<int>(json['fileSizeBytes']),
       checksumSha256: serializer.fromJson<String>(json['checksumSha256']),
       title: serializer.fromJson<String?>(json['title']),
+      category: serializer.fromJson<String>(json['category']),
       status: serializer.fromJson<String>(json['status']),
       retryCount: serializer.fromJson<int>(json['retryCount']),
       errorMessage: serializer.fromJson<String?>(json['errorMessage']),
@@ -6726,6 +6978,7 @@ class MediaUploadQueueData extends DataClass
       'fileSizeBytes': serializer.toJson<int>(fileSizeBytes),
       'checksumSha256': serializer.toJson<String>(checksumSha256),
       'title': serializer.toJson<String?>(title),
+      'category': serializer.toJson<String>(category),
       'status': serializer.toJson<String>(status),
       'retryCount': serializer.toJson<int>(retryCount),
       'errorMessage': serializer.toJson<String?>(errorMessage),
@@ -6746,6 +6999,7 @@ class MediaUploadQueueData extends DataClass
           int? fileSizeBytes,
           String? checksumSha256,
           Value<String?> title = const Value.absent(),
+          String? category,
           String? status,
           int? retryCount,
           Value<String?> errorMessage = const Value.absent(),
@@ -6763,6 +7017,7 @@ class MediaUploadQueueData extends DataClass
         fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
         checksumSha256: checksumSha256 ?? this.checksumSha256,
         title: title.present ? title.value : this.title,
+        category: category ?? this.category,
         status: status ?? this.status,
         retryCount: retryCount ?? this.retryCount,
         errorMessage:
@@ -6789,6 +7044,7 @@ class MediaUploadQueueData extends DataClass
           ? data.checksumSha256.value
           : this.checksumSha256,
       title: data.title.present ? data.title.value : this.title,
+      category: data.category.present ? data.category.value : this.category,
       status: data.status.present ? data.status.value : this.status,
       retryCount:
           data.retryCount.present ? data.retryCount.value : this.retryCount,
@@ -6815,6 +7071,7 @@ class MediaUploadQueueData extends DataClass
           ..write('fileSizeBytes: $fileSizeBytes, ')
           ..write('checksumSha256: $checksumSha256, ')
           ..write('title: $title, ')
+          ..write('category: $category, ')
           ..write('status: $status, ')
           ..write('retryCount: $retryCount, ')
           ..write('errorMessage: $errorMessage, ')
@@ -6837,6 +7094,7 @@ class MediaUploadQueueData extends DataClass
       fileSizeBytes,
       checksumSha256,
       title,
+      category,
       status,
       retryCount,
       errorMessage,
@@ -6857,6 +7115,7 @@ class MediaUploadQueueData extends DataClass
           other.fileSizeBytes == this.fileSizeBytes &&
           other.checksumSha256 == this.checksumSha256 &&
           other.title == this.title &&
+          other.category == this.category &&
           other.status == this.status &&
           other.retryCount == this.retryCount &&
           other.errorMessage == this.errorMessage &&
@@ -6877,6 +7136,7 @@ class MediaUploadQueueTableCompanion
   final Value<int> fileSizeBytes;
   final Value<String> checksumSha256;
   final Value<String?> title;
+  final Value<String> category;
   final Value<String> status;
   final Value<int> retryCount;
   final Value<String?> errorMessage;
@@ -6895,6 +7155,7 @@ class MediaUploadQueueTableCompanion
     this.fileSizeBytes = const Value.absent(),
     this.checksumSha256 = const Value.absent(),
     this.title = const Value.absent(),
+    this.category = const Value.absent(),
     this.status = const Value.absent(),
     this.retryCount = const Value.absent(),
     this.errorMessage = const Value.absent(),
@@ -6914,6 +7175,7 @@ class MediaUploadQueueTableCompanion
     required int fileSizeBytes,
     required String checksumSha256,
     this.title = const Value.absent(),
+    this.category = const Value.absent(),
     this.status = const Value.absent(),
     this.retryCount = const Value.absent(),
     this.errorMessage = const Value.absent(),
@@ -6938,6 +7200,7 @@ class MediaUploadQueueTableCompanion
     Expression<int>? fileSizeBytes,
     Expression<String>? checksumSha256,
     Expression<String>? title,
+    Expression<String>? category,
     Expression<String>? status,
     Expression<int>? retryCount,
     Expression<String>? errorMessage,
@@ -6957,6 +7220,7 @@ class MediaUploadQueueTableCompanion
       if (fileSizeBytes != null) 'file_size_bytes': fileSizeBytes,
       if (checksumSha256 != null) 'checksum_sha256': checksumSha256,
       if (title != null) 'title': title,
+      if (category != null) 'category': category,
       if (status != null) 'status': status,
       if (retryCount != null) 'retry_count': retryCount,
       if (errorMessage != null) 'error_message': errorMessage,
@@ -6978,6 +7242,7 @@ class MediaUploadQueueTableCompanion
       Value<int>? fileSizeBytes,
       Value<String>? checksumSha256,
       Value<String?>? title,
+      Value<String>? category,
       Value<String>? status,
       Value<int>? retryCount,
       Value<String?>? errorMessage,
@@ -6996,6 +7261,7 @@ class MediaUploadQueueTableCompanion
       fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
       checksumSha256: checksumSha256 ?? this.checksumSha256,
       title: title ?? this.title,
+      category: category ?? this.category,
       status: status ?? this.status,
       retryCount: retryCount ?? this.retryCount,
       errorMessage: errorMessage ?? this.errorMessage,
@@ -7041,6 +7307,9 @@ class MediaUploadQueueTableCompanion
     if (title.present) {
       map['title'] = Variable<String>(title.value);
     }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -7076,6 +7345,7 @@ class MediaUploadQueueTableCompanion
           ..write('fileSizeBytes: $fileSizeBytes, ')
           ..write('checksumSha256: $checksumSha256, ')
           ..write('title: $title, ')
+          ..write('category: $category, ')
           ..write('status: $status, ')
           ..write('retryCount: $retryCount, ')
           ..write('errorMessage: $errorMessage, ')
@@ -15883,6 +16153,11 @@ typedef $$ClinicalProgressNotesTableTableCreateCompanionBuilder
   Value<int?> respiratoryRateBpm,
   Value<int?> bodyConditionScore,
   Value<int?> painScore,
+  Value<String?> mucousMembrane,
+  Value<double?> crtSeconds,
+  Value<String?> generalAttitude,
+  Value<String?> appetite,
+  Value<String?> examFindings,
   required DateTime recordedAt,
   required DateTime createdAt,
   required DateTime updatedAt,
@@ -15907,6 +16182,11 @@ typedef $$ClinicalProgressNotesTableTableUpdateCompanionBuilder
   Value<int?> respiratoryRateBpm,
   Value<int?> bodyConditionScore,
   Value<int?> painScore,
+  Value<String?> mucousMembrane,
+  Value<double?> crtSeconds,
+  Value<String?> generalAttitude,
+  Value<String?> appetite,
+  Value<String?> examFindings,
   Value<DateTime> recordedAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -16006,6 +16286,23 @@ class $$ClinicalProgressNotesTableTableFilterComposer
 
   ColumnFilters<int> get painScore => $composableBuilder(
       column: $table.painScore, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get mucousMembrane => $composableBuilder(
+      column: $table.mucousMembrane,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get crtSeconds => $composableBuilder(
+      column: $table.crtSeconds, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get generalAttitude => $composableBuilder(
+      column: $table.generalAttitude,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get appetite => $composableBuilder(
+      column: $table.appetite, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get examFindings => $composableBuilder(
+      column: $table.examFindings, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get recordedAt => $composableBuilder(
       column: $table.recordedAt, builder: (column) => ColumnFilters(column));
@@ -16117,6 +16414,24 @@ class $$ClinicalProgressNotesTableTableOrderingComposer
   ColumnOrderings<int> get painScore => $composableBuilder(
       column: $table.painScore, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get mucousMembrane => $composableBuilder(
+      column: $table.mucousMembrane,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get crtSeconds => $composableBuilder(
+      column: $table.crtSeconds, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get generalAttitude => $composableBuilder(
+      column: $table.generalAttitude,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get appetite => $composableBuilder(
+      column: $table.appetite, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get examFindings => $composableBuilder(
+      column: $table.examFindings,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get recordedAt => $composableBuilder(
       column: $table.recordedAt, builder: (column) => ColumnOrderings(column));
 
@@ -16221,6 +16536,21 @@ class $$ClinicalProgressNotesTableTableAnnotationComposer
   GeneratedColumn<int> get painScore =>
       $composableBuilder(column: $table.painScore, builder: (column) => column);
 
+  GeneratedColumn<String> get mucousMembrane => $composableBuilder(
+      column: $table.mucousMembrane, builder: (column) => column);
+
+  GeneratedColumn<double> get crtSeconds => $composableBuilder(
+      column: $table.crtSeconds, builder: (column) => column);
+
+  GeneratedColumn<String> get generalAttitude => $composableBuilder(
+      column: $table.generalAttitude, builder: (column) => column);
+
+  GeneratedColumn<String> get appetite =>
+      $composableBuilder(column: $table.appetite, builder: (column) => column);
+
+  GeneratedColumn<String> get examFindings => $composableBuilder(
+      column: $table.examFindings, builder: (column) => column);
+
   GeneratedColumn<DateTime> get recordedAt => $composableBuilder(
       column: $table.recordedAt, builder: (column) => column);
 
@@ -16318,6 +16648,11 @@ class $$ClinicalProgressNotesTableTableTableManager extends RootTableManager<
             Value<int?> respiratoryRateBpm = const Value.absent(),
             Value<int?> bodyConditionScore = const Value.absent(),
             Value<int?> painScore = const Value.absent(),
+            Value<String?> mucousMembrane = const Value.absent(),
+            Value<double?> crtSeconds = const Value.absent(),
+            Value<String?> generalAttitude = const Value.absent(),
+            Value<String?> appetite = const Value.absent(),
+            Value<String?> examFindings = const Value.absent(),
             Value<DateTime> recordedAt = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -16341,6 +16676,11 @@ class $$ClinicalProgressNotesTableTableTableManager extends RootTableManager<
             respiratoryRateBpm: respiratoryRateBpm,
             bodyConditionScore: bodyConditionScore,
             painScore: painScore,
+            mucousMembrane: mucousMembrane,
+            crtSeconds: crtSeconds,
+            generalAttitude: generalAttitude,
+            appetite: appetite,
+            examFindings: examFindings,
             recordedAt: recordedAt,
             createdAt: createdAt,
             updatedAt: updatedAt,
@@ -16364,6 +16704,11 @@ class $$ClinicalProgressNotesTableTableTableManager extends RootTableManager<
             Value<int?> respiratoryRateBpm = const Value.absent(),
             Value<int?> bodyConditionScore = const Value.absent(),
             Value<int?> painScore = const Value.absent(),
+            Value<String?> mucousMembrane = const Value.absent(),
+            Value<double?> crtSeconds = const Value.absent(),
+            Value<String?> generalAttitude = const Value.absent(),
+            Value<String?> appetite = const Value.absent(),
+            Value<String?> examFindings = const Value.absent(),
             required DateTime recordedAt,
             required DateTime createdAt,
             required DateTime updatedAt,
@@ -16387,6 +16732,11 @@ class $$ClinicalProgressNotesTableTableTableManager extends RootTableManager<
             respiratoryRateBpm: respiratoryRateBpm,
             bodyConditionScore: bodyConditionScore,
             painScore: painScore,
+            mucousMembrane: mucousMembrane,
+            crtSeconds: crtSeconds,
+            generalAttitude: generalAttitude,
+            appetite: appetite,
+            examFindings: examFindings,
             recordedAt: recordedAt,
             createdAt: createdAt,
             updatedAt: updatedAt,
@@ -17472,6 +17822,7 @@ typedef $$MediaUploadQueueTableTableCreateCompanionBuilder
   required int fileSizeBytes,
   required String checksumSha256,
   Value<String?> title,
+  Value<String> category,
   Value<String> status,
   Value<int> retryCount,
   Value<String?> errorMessage,
@@ -17492,6 +17843,7 @@ typedef $$MediaUploadQueueTableTableUpdateCompanionBuilder
   Value<int> fileSizeBytes,
   Value<String> checksumSha256,
   Value<String?> title,
+  Value<String> category,
   Value<String> status,
   Value<int> retryCount,
   Value<String?> errorMessage,
@@ -17585,6 +17937,9 @@ class $$MediaUploadQueueTableTableFilterComposer
 
   ColumnFilters<String> get title => $composableBuilder(
       column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get category => $composableBuilder(
+      column: $table.category, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get status => $composableBuilder(
       column: $table.status, builder: (column) => ColumnFilters(column));
@@ -17698,6 +18053,9 @@ class $$MediaUploadQueueTableTableOrderingComposer
   ColumnOrderings<String> get title => $composableBuilder(
       column: $table.title, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get category => $composableBuilder(
+      column: $table.category, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get status => $composableBuilder(
       column: $table.status, builder: (column) => ColumnOrderings(column));
 
@@ -17807,6 +18165,9 @@ class $$MediaUploadQueueTableTableAnnotationComposer
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -17923,6 +18284,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             Value<int> fileSizeBytes = const Value.absent(),
             Value<String> checksumSha256 = const Value.absent(),
             Value<String?> title = const Value.absent(),
+            Value<String> category = const Value.absent(),
             Value<String> status = const Value.absent(),
             Value<int> retryCount = const Value.absent(),
             Value<String?> errorMessage = const Value.absent(),
@@ -17942,6 +18304,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             fileSizeBytes: fileSizeBytes,
             checksumSha256: checksumSha256,
             title: title,
+            category: category,
             status: status,
             retryCount: retryCount,
             errorMessage: errorMessage,
@@ -17961,6 +18324,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             required int fileSizeBytes,
             required String checksumSha256,
             Value<String?> title = const Value.absent(),
+            Value<String> category = const Value.absent(),
             Value<String> status = const Value.absent(),
             Value<int> retryCount = const Value.absent(),
             Value<String?> errorMessage = const Value.absent(),
@@ -17980,6 +18344,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             fileSizeBytes: fileSizeBytes,
             checksumSha256: checksumSha256,
             title: title,
+            category: category,
             status: status,
             retryCount: retryCount,
             errorMessage: errorMessage,

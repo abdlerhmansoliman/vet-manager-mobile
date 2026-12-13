@@ -1228,4 +1228,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get careSettingFieldFarm => 'رعاية مزرعة';
+
+  @override
+  String get crtSecondsLabel => 'زمن امتلاء الشعيرات (ث)';
+
+  @override
+  String get mucousMembraneLabel => 'الأغشية المخاطية';
+
+  @override
+  String get generalAttitudeLabel => 'الحالة العامة';
+
+  @override
+  String get appetiteLabel => 'الشهية';
+
+  @override
+  String get equineSpecializedExam =>
+      'فحص الخيول المتخصص (المغص، التنفس والعرج)';
+
+  @override
+  String get respiratoryCheckLabel => 'فحص التنفس';
+
+  @override
+  String get gutSoundsLabel => 'أصوات الأمعاء';
+
+  @override
+  String get digestiveDisorderLabel => 'اضطرابات الهضم';
+
+  @override
+  String get gutCommentLabel => 'ملاحظات البطن والأمعاء';
+
+  @override
+  String get movementLabel => 'الحركة والمشي';
+
+  @override
+  String get degreeOfLamenessLabel => 'درجة العرج (AAEP)';
+
+  @override
+  String get lameOnLabel => 'الطرف المصاب';
+
+  @override
+  String get digitalPulseLabel => 'النبض الرقمي للحافر';
+
+  @override
+  String get lamenessCommentLabel => 'ملاحظات العرج';
+
+  @override
+  String get historySubjectiveLabel => 'التاريخ المرضي (S)';
+
+  @override
+  String get notesObjectiveLabel => 'ملاحظات الفحص (O)';
+
+  @override
+  String get diagnosisAssessmentLabel => 'التشخيص (A)';
+
+  @override
+  String get treatmentPlanLabel => 'خطة العلاج (P)';
 }
