@@ -2293,6 +2293,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record'**
   String get targetRecordLabel;
+
+  /// No description provided for @fullCaseFlowsheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Case Flowsheet'**
+  String get fullCaseFlowsheet;
+
+  /// No description provided for @shareOrDownloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share / Download PDF'**
+  String get shareOrDownloadPdf;
+
+  /// No description provided for @vitalsFlowsheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitals Flowsheet'**
+  String get vitalsFlowsheet;
+
+  /// No description provided for @medicationsAndDosesLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications & Doses Log'**
+  String get medicationsAndDosesLog;
+
+  /// No description provided for @visualProgressGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual Progress Gallery'**
+  String get visualProgressGallery;
+
+  /// No description provided for @chronologicalVisitsTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronological Visits Timeline'**
+  String get chronologicalVisitsTimeline;
+
+  /// No description provided for @vitalMetricLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vital Metric'**
+  String get vitalMetricLabel;
+
+  /// No description provided for @temperatureCelsiusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature (°C)'**
+  String get temperatureCelsiusLabel;
+
+  /// No description provided for @heartRateBpmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart Rate (bpm)'**
+  String get heartRateBpmLabel;
+
+  /// No description provided for @respiratoryRateBpmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Respiratory Rate (rpm)'**
+  String get respiratoryRateBpmLabel;
+
+  /// No description provided for @bodyConditionScoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BCS'**
+  String get bodyConditionScoreLabel;
+
+  /// No description provided for @painScoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pain Score'**
+  String get painScoreLabel;
+
+  /// No description provided for @noVitalsRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits or vitals recorded for this case yet.'**
+  String get noVitalsRecorded;
+
+  /// No description provided for @noMedicationsRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No medications administered for this case yet.'**
+  String get noMedicationsRecorded;
+
+  /// No description provided for @noMediaRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No diagnostic images recorded for this case yet.'**
+  String get noMediaRecorded;
+
+  /// No description provided for @noVisitsRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits recorded for this case yet.'**
+  String get noVisitsRecorded;
+
+  /// No description provided for @signedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed'**
+  String get signedLabel;
+
+  /// No description provided for @offlineModeBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Ready'**
+  String get offlineModeBadge;
+
+  /// No description provided for @generalCaseCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'General Case Check'**
+  String get generalCaseCheck;
+
+  /// No description provided for @visitTypeOutpatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Outpatient'**
+  String get visitTypeOutpatient;
+
+  /// No description provided for @visitTypeInpatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Inpatient'**
+  String get visitTypeInpatient;
+
+  /// No description provided for @visitTypeFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow Up'**
+  String get visitTypeFollowUp;
+
+  /// No description provided for @visitTypeConsultation.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation'**
+  String get visitTypeConsultation;
+
+  /// No description provided for @visitTypeEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get visitTypeEmergency;
+
+  /// No description provided for @visitTypeSurgery.
+  ///
+  /// In en, this message translates to:
+  /// **'Surgery'**
+  String get visitTypeSurgery;
+
+  /// No description provided for @visitTypeFieldFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Field Farm Visit'**
+  String get visitTypeFieldFarm;
 }
 
 class _AppLocalizationsDelegate

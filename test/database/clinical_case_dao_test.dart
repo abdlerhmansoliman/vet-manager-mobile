@@ -591,5 +591,142 @@ void main() {
       final visitSync = syncItems.where((s) => s.entityType == 'visit' && s.action == 'update' && s.entityId == 'visit-to-edit');
       expect(visitSync.isNotEmpty, isTrue);
     });
+
+    test('getCaseFullSummary aggregates visits, unmerged notes, doses, and local media offline in ascending order', () async {
+      final t1 = DateTime.utc(2026, 12, 1, 9, 0);
+      final t2 = DateTime.utc(2026, 12, 2, 10, 0);
+
+      await dao.recordCase(
+        tenantId: 'tenant-1',
+        caseCompanion: ClinicalCasesTableCompanion.insert(
+          id: 'case-summary-dao',
+          tenantId: 'tenant-1',
+          caseNumber: 'CAS-SUM-01',
+          patientId: 'p-1',
+          primaryVeterinarianId: 'vet-1',
+          chiefComplaint: 'Offline summary aggregation test',
+          admittedAt: t1,
+          createdAt: t1,
+          updatedAt: t1,
+        ),
+      );
+
+      // Insert visit 2 BEFORE visit 1 to verify ascending ordering by visitDate
+      await dao.recordVisit(
+        tenantId: 'tenant-1',
+        visitCompanion: VisitsTableCompanion.insert(
+          id: 'v-sum-2',
+          tenantId: 'tenant-1',
+          caseId: 'case-summary-dao',
+          patientId: 'p-1',
+          veterinarianId: 'vet-1',
+          veterinarianName: 'Dr. Jane Smith',
+          title: 'Day 2 Re-check',
+          visitType: const Value('follow_up'),
+          visitDate: t2,
+          createdAt: t2,
+          updatedAt: t2,
+        ),
+      );
+
+      await dao.recordVisit(
+        tenantId: 'tenant-1',
+        visitCompanion: VisitsTableCompanion.insert(
+          id: 'v-sum-1',
+          tenantId: 'tenant-1',
+          caseId: 'case-summary-dao',
+          patientId: 'p-1',
+          veterinarianId: 'vet-1',
+          veterinarianName: 'Dr. Jane Smith',
+          title: 'Day 1 Admission',
+          visitType: const Value('consultation'),
+          visitDate: t1,
+          createdAt: t1,
+          updatedAt: t1,
+        ),
+      );
+
+      await dao.recordProgressNote(
+        tenantId: 'tenant-1',
+        noteCompanion: ClinicalProgressNotesTableCompanion.insert(
+          id: 'n-sum-1',
+          caseId: 'case-summary-dao',
+          visitId: const Value('v-sum-1'),
+          patientId: 'p-1',
+          veterinarianId: 'vet-1',
+          veterinarianName: 'Dr. Jane Smith',
+          temperatureCelsius: const Value(39.1),
+          recordedAt: t1,
+          createdAt: t1,
+          updatedAt: t1,
+        ),
+      );
+
+      await dao.recordProgressNote(
+        tenantId: 'tenant-1',
+        noteCompanion: ClinicalProgressNotesTableCompanion.insert(
+          id: 'n-sum-2',
+          caseId: 'case-summary-dao',
+          visitId: const Value('v-sum-1'),
+          patientId: 'p-1',
+          veterinarianId: 'vet-1',
+          veterinarianName: 'Dr. Jane Smith',
+          temperatureCelsius: const Value(38.4),
+          recordedAt: t1.add(const Duration(hours: 6)),
+          createdAt: t1.add(const Duration(hours: 6)),
+          updatedAt: t1.add(const Duration(hours: 6)),
+        ),
+      );
+
+      await dao.recordDoseAdministration(
+        tenantId: 'tenant-1',
+        doseCompanion: DoseAdministrationsTableCompanion.insert(
+          id: 'd-sum-1',
+          tenantId: 'tenant-1',
+          visitId: 'v-sum-1',
+          caseId: 'case-summary-dao',
+          patientId: 'p-1',
+          medicineName: 'Flunixin',
+          doseQuantity: '10',
+          unit: 'ml',
+          route: 'IV',
+          veterinarianId: 'vet-1',
+          veterinarianName: 'Dr. Jane Smith',
+          administeredAt: t1.add(const Duration(minutes: 30)),
+          createdAt: t1.add(const Duration(minutes: 30)),
+        ),
+      );
+
+      await db.into(db.mediaUploadQueueTable).insert(
+        MediaUploadQueueTableCompanion.insert(
+          id: 'm-sum-1',
+          tenantId: 'tenant-1',
+          caseId: const Value('case-summary-dao'),
+          visitId: const Value('v-sum-1'),
+          localFilePath: '/tmp/wound_day1.webp',
+          fileSizeBytes: 2048,
+          checksumSha256: 'a' * 64,
+          title: const Value('Day 1 Wound'),
+          createdAt: t1.add(const Duration(minutes: 45)),
+        ),
+      );
+
+      final bundle = await dao.getCaseFullSummary(
+        tenantId: 'tenant-1',
+        caseId: 'case-summary-dao',
+      );
+
+      expect(bundle, isNotNull);
+      expect(bundle!.visits.length, 2);
+      expect(bundle.visits.first.id, 'v-sum-1');
+      expect(bundle.visits.last.id, 'v-sum-2');
+      expect(bundle.progressNotes.length, 2);
+      expect(bundle.progressNotes.first.temperatureCelsius, 39.1);
+      expect(bundle.progressNotes.last.temperatureCelsius, 38.4);
+      expect(bundle.doseAdministrations.length, 1);
+      expect(bundle.doseAdministrations.first.medicineName, 'Flunixin');
+      expect(bundle.mediaItems.length, 1);
+      expect(bundle.mediaItems.first.title, 'Day 1 Wound');
+    });
   });
 }

@@ -12,6 +12,7 @@ import '../../features/clients_patients/domain/repositories/patient_repository.d
 import '../../features/clinical_cases/domain/repositories/case_repository.dart';
 import '../../features/clinical_cases/presentation/screens/clinic_home_screen.dart';
 import '../../features/clinical_cases/presentation/screens/case_detail_screen.dart';
+import '../../features/clinical_cases/presentation/screens/case_summary_screen.dart';
 import '../../features/clinical_cases/presentation/screens/visit_detail_screen.dart';
 import '../../features/staff_profile/domain/entities/staff_entity.dart';
 import '../../features/staff_profile/domain/repositories/staff_repository.dart';
@@ -33,6 +34,8 @@ abstract class AppRoutes {
   static const String patients = '/patients';
   static const String cases = '/cases';
   static const String caseDetail = '/cases/:id';
+  static const String caseSummary = '/cases/:id/summary';
+  static String caseSummaryPath(String caseId) => '/cases/$caseId/summary';
   static const String visitDetail = '/cases/:caseId/visits/:visitId';
   static String visitDetailPath(String caseId, String visitId) => '/cases/$caseId/visits/$visitId';
   static const String doctorProfile = '/profile';
@@ -163,6 +166,16 @@ class AppRouter {
             caseId: caseId,
             repository: _caseRepository,
             mediaRepository: _mediaRepository,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.caseSummary,
+        builder: (context, state) {
+          final caseId = state.pathParameters['id'] ?? '';
+          return CaseSummaryScreen(
+            caseId: caseId,
+            repository: _caseRepository,
           );
         },
       ),

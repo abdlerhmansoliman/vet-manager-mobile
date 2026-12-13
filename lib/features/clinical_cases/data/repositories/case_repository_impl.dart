@@ -10,6 +10,7 @@ import '../../../../database/app_database.dart';
 import '../../../../database/daos/clinical_case_dao.dart';
 import '../../../notifications/data/services/unsigned_visit_reminder_service.dart';
 import '../../domain/entities/case_entity.dart';
+import '../../domain/entities/case_full_summary_entity.dart';
 import '../../domain/entities/diagnosis_entity.dart';
 import '../../domain/entities/inventory_product_option.dart';
 import '../../domain/entities/progress_note_entity.dart';
@@ -534,6 +535,164 @@ class CaseRepositoryImpl implements ICaseRepository {
     return _downloadPdf(
       '/cases/$safeId/pdf',
       'Failed to retrieve case study PDF: empty response received.',
+    );
+  }
+
+  @override
+  Future<Uint8List> getCaseSummaryPdf(String caseId) async {
+    final safeId = Uri.encodeComponent(caseId.trim());
+    return _downloadPdf(
+      '/cases/$safeId/summary/pdf',
+      'Failed to retrieve case summary PDF: empty response received.',
+    );
+  }
+
+  @override
+  Future<CaseFullSummaryEntity?> getCaseFullSummary(String caseId) async {
+    final tenantId = await _getTenantId();
+    final bundle = await _dao.getCaseFullSummary(tenantId: tenantId, caseId: caseId);
+    if (bundle == null) return null;
+
+    final visitsById = {for (final v in bundle.visits) v.id: v};
+    final notesByVisitId = <String, List<ClinicalProgressNoteData>>{};
+    final unlinkedNotes = <ClinicalProgressNoteData>[];
+    for (final note in bundle.progressNotes) {
+      if (note.visitId != null && visitsById.containsKey(note.visitId)) {
+        notesByVisitId.putIfAbsent(note.visitId!, () => []).add(note);
+      } else {
+        unlinkedNotes.add(note);
+      }
+    }
+
+    final vitalColumns = <CaseSummaryVitalColumn>[];
+    final visitEntries = <CaseSummaryVisitEntry>[];
+
+    for (final visit in bundle.visits) {
+      final visitNotes = notesByVisitId[visit.id] ?? const [];
+      if (visitNotes.isEmpty) {
+        vitalColumns.add(
+          CaseSummaryVitalColumn(
+            columnKey: visit.id,
+            visitId: visit.id,
+            visitTitle: visit.title,
+            visitType: visit.visitType,
+            recordedAt: visit.visitDate,
+            vetName: visit.veterinarianName,
+          ),
+        );
+      } else {
+        for (final note in visitNotes) {
+          vitalColumns.add(
+            CaseSummaryVitalColumn(
+              columnKey: '${visit.id}_${note.id}',
+              visitId: visit.id,
+              noteId: note.id,
+              visitTitle: visit.title,
+              visitType: visit.visitType,
+              recordedAt: note.recordedAt,
+              vetName: note.veterinarianName,
+              temperatureC: note.temperatureCelsius?.toStringAsFixed(1),
+              heartRateBpm: note.heartRateBpm,
+              respiratoryRate: note.respiratoryRateBpm,
+              bodyConditionScore: note.bodyConditionScore,
+              painScore: note.painScore,
+            ),
+          );
+        }
+      }
+
+      visitEntries.add(
+        CaseSummaryVisitEntry(
+          id: visit.id,
+          title: visit.title,
+          visitType: visit.visitType,
+          status: visit.status,
+          isSigned: visit.isSigned,
+          visitDate: visit.visitDate,
+          notes: visitNotes
+              .map(
+                (n) => CaseSummaryNoteEntry(
+                  id: n.id,
+                  vetName: n.veterinarianName,
+                  subjective: n.subjective,
+                  objective: n.objective,
+                  assessment: n.assessment,
+                  plan: n.plan,
+                  isSigned: visit.isSigned,
+                  createdAt: n.recordedAt,
+                ),
+              )
+              .toList(),
+        ),
+      );
+    }
+
+    for (final note in unlinkedNotes) {
+      vitalColumns.add(
+        CaseSummaryVitalColumn(
+          columnKey: 'case_${note.id}',
+          visitId: '',
+          noteId: note.id,
+          visitTitle: '',
+          visitType: 'case_note',
+          recordedAt: note.recordedAt,
+          vetName: note.veterinarianName,
+          temperatureC: note.temperatureCelsius?.toStringAsFixed(1),
+          heartRateBpm: note.heartRateBpm,
+          respiratoryRate: note.respiratoryRateBpm,
+          bodyConditionScore: note.bodyConditionScore,
+          painScore: note.painScore,
+        ),
+      );
+    }
+
+    vitalColumns.sort((a, b) {
+      final aTime = a.recordedAt?.millisecondsSinceEpoch ?? 0;
+      final bTime = b.recordedAt?.millisecondsSinceEpoch ?? 0;
+      return aTime.compareTo(bTime);
+    });
+
+    final medications = bundle.doseAdministrations.map((dose) {
+      final visit = visitsById[dose.visitId];
+      return CaseSummaryMedicationEntry(
+        id: dose.id,
+        visitId: dose.visitId,
+        visitTitle: visit?.title ?? '',
+        productName: dose.medicineName,
+        doseAmount: dose.doseQuantity,
+        unit: dose.unit,
+        route: dose.route,
+        administeredBy: dose.veterinarianName,
+        administeredAt: dose.administeredAt,
+      );
+    }).toList();
+
+    final mediaItems = bundle.mediaItems.map((m) {
+      final visit = m.visitId != null ? visitsById[m.visitId!] : null;
+      return CaseSummaryMediaEntry(
+        id: m.id,
+        visitId: m.visitId,
+        visitTitle: visit?.title ?? '',
+        visitDate: visit?.visitDate,
+        localFilePath: m.localFilePath,
+        remoteUrl: m.remoteUrl,
+        title: m.title,
+        createdAt: m.createdAt,
+      );
+    }).toList();
+
+    return CaseFullSummaryEntity(
+      caseId: bundle.clinicalCase.id,
+      caseNumber: bundle.clinicalCase.caseNumber,
+      status: bundle.clinicalCase.status,
+      priority: bundle.clinicalCase.priority,
+      patientName: bundle.patient.nameOrTag,
+      patientSpecies: bundle.patient.species,
+      clientName: bundle.client.name,
+      vitalColumns: vitalColumns,
+      medications: medications,
+      mediaItems: mediaItems,
+      visits: visitEntries,
     );
   }
 

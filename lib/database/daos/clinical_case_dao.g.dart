@@ -14,6 +14,8 @@ mixin _$ClinicalCaseDaoMixin on DatabaseAccessor<AppDatabase> {
   $DoseAdministrationsTableTable get doseAdministrationsTable =>
       attachedDatabase.doseAdministrationsTable;
   $DiagnosesTableTable get diagnosesTable => attachedDatabase.diagnosesTable;
+  $MediaUploadQueueTableTable get mediaUploadQueueTable =>
+      attachedDatabase.mediaUploadQueueTable;
   $SyncQueueTableTable get syncQueueTable => attachedDatabase.syncQueueTable;
   ClinicalCaseDaoManager get managers => ClinicalCaseDaoManager(this);
 }
@@ -40,6 +42,9 @@ class ClinicalCaseDaoManager {
   $$DiagnosesTableTableTableManager get diagnosesTable =>
       $$DiagnosesTableTableTableManager(
           _db.attachedDatabase, _db.diagnosesTable);
+  $$MediaUploadQueueTableTableTableManager get mediaUploadQueueTable =>
+      $$MediaUploadQueueTableTableTableManager(
+          _db.attachedDatabase, _db.mediaUploadQueueTable);
   $$SyncQueueTableTableTableManager get syncQueueTable =>
       $$SyncQueueTableTableTableManager(
           _db.attachedDatabase, _db.syncQueueTable);

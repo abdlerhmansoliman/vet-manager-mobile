@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import '../entities/case_entity.dart';
+import '../entities/case_full_summary_entity.dart';
 import '../entities/inventory_product_option.dart';
 import '../entities/progress_note_entity.dart';
 import '../entities/visit_entity.dart';
@@ -153,5 +154,11 @@ abstract class ICaseRepository {
 
   /// Generates and downloads the comprehensive clinical case study dossier PDF from the backend.
   Future<Uint8List> getCasePdf(String caseId);
+
+  /// Aggregates the complete offline-first Case Flowsheet & Summary from Drift SQLite.
+  Future<CaseFullSummaryEntity?> getCaseFullSummary(String caseId);
+
+  /// Downloads the Full Case Flowsheet & Complete Summary PDF from the backend when online.
+  Future<Uint8List> getCaseSummaryPdf(String caseId);
 }
 

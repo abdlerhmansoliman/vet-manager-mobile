@@ -1140,4 +1140,83 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get targetRecordLabel => 'السجل';
+
+  @override
+  String get fullCaseFlowsheet => 'ملف التطور الشامل';
+
+  @override
+  String get shareOrDownloadPdf => 'مشاركة / تحميل PDF';
+
+  @override
+  String get vitalsFlowsheet => 'جدول تطور القياسات';
+
+  @override
+  String get medicationsAndDosesLog => 'سجل الأدوية والجرعات';
+
+  @override
+  String get visualProgressGallery => 'معرض التطور البصري';
+
+  @override
+  String get chronologicalVisitsTimeline => 'السجل الزمني للزيارات';
+
+  @override
+  String get vitalMetricLabel => 'القياس الحيوي';
+
+  @override
+  String get temperatureCelsiusLabel => 'الحرارة (°C)';
+
+  @override
+  String get heartRateBpmLabel => 'معدل القلب (bpm)';
+
+  @override
+  String get respiratoryRateBpmLabel => 'معدل التنفس (rpm)';
+
+  @override
+  String get bodyConditionScoreLabel => 'تقييم الجسم';
+
+  @override
+  String get painScoreLabel => 'درجة الألم';
+
+  @override
+  String get noVitalsRecorded =>
+      'لا توجد زيارات أو قياسات مسجلة لهذه الحالة بعد.';
+
+  @override
+  String get noMedicationsRecorded => 'لم يتم صرف أدوية لهذه الحالة بعد.';
+
+  @override
+  String get noMediaRecorded => 'لا توجد صور تشخيصية مسجلة لهذه الحالة بعد.';
+
+  @override
+  String get noVisitsRecorded => 'لا توجد زيارات مسجلة لهذه الحالة بعد.';
+
+  @override
+  String get signedLabel => 'موقعة';
+
+  @override
+  String get offlineModeBadge => 'يعمل أوفلاين';
+
+  @override
+  String get generalCaseCheck => 'فحص عام للحالة';
+
+  @override
+  String get visitTypeOutpatient => 'عيادة خارجية';
+
+  @override
+  String get visitTypeInpatient => 'إقامة داخلية';
+
+  @override
+  String get visitTypeFollowUp => 'متابعة';
+
+  @override
+  String get visitTypeConsultation => 'استشارة';
+
+  @override
+  String get visitTypeEmergency => 'طوارئ';
+
+  @override
+  String get visitTypeSurgery => 'جراحة';
+
+  @override
+  String get visitTypeFieldFarm => 'زيارة مزرعة ميدانية';
 }

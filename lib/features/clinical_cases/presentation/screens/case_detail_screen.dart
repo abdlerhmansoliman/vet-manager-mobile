@@ -23,6 +23,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../notifications/presentation/cubit/notification_cubit.dart';
 import 'visit_detail_screen.dart';
+import 'case_summary_screen.dart';
 import '../../../media/domain/repositories/media_repository.dart';
 
 /// Comprehensive clinical encounter detail screen featuring hierarchical visits,
@@ -261,6 +262,21 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
               ),
             ),
             actions: [
+              IconButton(
+                key: const Key('open_case_summary_button'),
+                icon: const Icon(Icons.analytics_outlined, color: AppColors.primaryEmerald),
+                tooltip: context.l10n.fullCaseFlowsheet,
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CaseSummaryScreen(
+                        caseId: summary.id,
+                        repository: _resolveCaseRepo(context),
+                      ),
+                    ),
+                  );
+                },
+              ),
               if (_isExportingPdf)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -307,6 +323,36 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
                     .animate()
                     .fadeIn(duration: 250.ms)
                     .slideY(begin: 0.08, end: 0, curve: Curves.easeOutQuad),
+                const SizedBox(height: 12),
+
+                // Prominent Full Case Flowsheet CTA
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    key: const Key('open_case_summary_cta_button'),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => CaseSummaryScreen(
+                            caseId: summary.id,
+                            repository: _resolveCaseRepo(context),
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.analytics_outlined, color: AppColors.primaryEmerald),
+                    label: Text(
+                      context.l10n.fullCaseFlowsheet,
+                      style: AppTextStyles.titleSmall.copyWith(color: AppColors.primaryEmeraldDark),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.primaryEmeraldLight.withValues(alpha: 0.45),
+                      side: const BorderSide(color: AppColors.primaryEmerald),
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
 
                 // Triage Severity & Status Bar

@@ -10,6 +10,7 @@ import '../tables/visits_table.dart';
 import '../tables/clinical_progress_notes_table.dart';
 import '../tables/dose_administrations_table.dart';
 import '../tables/diagnoses_table.dart';
+import '../tables/media_upload_queue_table.dart';
 import '../tables/sync_queue_table.dart';
 
 part 'clinical_case_dao.g.dart';
@@ -67,6 +68,27 @@ class VisitDetailBundle {
   });
 }
 
+/// Complete offline-first Case Flowsheet & Summary bundle.
+class CaseFullSummaryBundle {
+  final ClinicalCaseData clinicalCase;
+  final PatientData patient;
+  final ClientData client;
+  final List<VisitData> visits;
+  final List<ClinicalProgressNoteData> progressNotes;
+  final List<DoseAdministrationData> doseAdministrations;
+  final List<MediaUploadQueueData> mediaItems;
+
+  const CaseFullSummaryBundle({
+    required this.clinicalCase,
+    required this.patient,
+    required this.client,
+    required this.visits,
+    required this.progressNotes,
+    required this.doseAdministrations,
+    required this.mediaItems,
+  });
+}
+
 /// Data Access Object for Clinical Cases, Visits, Encounters, and Triage Boards.
 @DriftAccessor(tables: [
   ClientsTable,
@@ -76,6 +98,7 @@ class VisitDetailBundle {
   ClinicalProgressNotesTable,
   DoseAdministrationsTable,
   DiagnosesTable,
+  MediaUploadQueueTable,
   SyncQueueTable,
 ])
 class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseDaoMixin {
@@ -1097,5 +1120,68 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           ..where((n) => n.visitId.equals(visitId))
           ..orderBy([(n) => OrderingTerm(expression: n.recordedAt, mode: OrderingMode.asc)]))
         .watch();
+  }
+
+  /// Offline-first query aggregating all visits, SOAP notes, vitals, doses, and local media for a case.
+  Future<CaseFullSummaryBundle?> getCaseFullSummary({
+    required String tenantId,
+    required String caseId,
+  }) async {
+    final clinicalCase = await (select(clinicalCasesTable)
+          ..where((c) => c.id.equals(caseId) & c.tenantId.equals(tenantId) & c.deletedAt.isNull()))
+        .getSingleOrNull();
+    if (clinicalCase == null) return null;
+
+    final patient = await (select(patientsTable)
+          ..where((p) => p.id.equals(clinicalCase.patientId)))
+        .getSingleOrNull();
+    if (patient == null) return null;
+
+    final client = await (select(clientsTable)
+          ..where((cl) => cl.id.equals(patient.clientId)))
+        .getSingleOrNull();
+    if (client == null) return null;
+
+    final visits = await (select(visitsTable)
+          ..where((v) => v.caseId.equals(caseId) & v.tenantId.equals(tenantId) & v.deletedAt.isNull())
+          ..orderBy([
+            (v) => OrderingTerm(expression: v.visitDate, mode: OrderingMode.asc),
+            (v) => OrderingTerm(expression: v.createdAt, mode: OrderingMode.asc),
+          ]))
+        .get();
+
+    final notes = await (select(clinicalProgressNotesTable)
+          ..where((n) => n.caseId.equals(caseId))
+          ..orderBy([
+            (n) => OrderingTerm(expression: n.recordedAt, mode: OrderingMode.asc),
+            (n) => OrderingTerm(expression: n.createdAt, mode: OrderingMode.asc),
+          ]))
+        .get();
+
+    final doses = await (select(doseAdministrationsTable)
+          ..where((d) => d.caseId.equals(caseId) & d.tenantId.equals(tenantId))
+          ..orderBy([
+            (d) => OrderingTerm(expression: d.administeredAt, mode: OrderingMode.asc),
+            (d) => OrderingTerm(expression: d.createdAt, mode: OrderingMode.asc),
+          ]))
+        .get();
+
+    final visitIds = visits.map((v) => v.id).toList();
+    final media = await (select(mediaUploadQueueTable)
+          ..where((m) =>
+              m.tenantId.equals(tenantId) &
+              (m.caseId.equals(caseId) | (visitIds.isNotEmpty ? m.visitId.isIn(visitIds) : const Constant(false))))
+          ..orderBy([(m) => OrderingTerm(expression: m.createdAt, mode: OrderingMode.asc)]))
+        .get();
+
+    return CaseFullSummaryBundle(
+      clinicalCase: clinicalCase,
+      patient: patient,
+      client: client,
+      visits: visits,
+      progressNotes: notes,
+      doseAdministrations: doses,
+      mediaItems: media,
+    );
   }
 }

@@ -1151,4 +1151,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get targetRecordLabel => 'Record';
+
+  @override
+  String get fullCaseFlowsheet => 'Full Case Flowsheet';
+
+  @override
+  String get shareOrDownloadPdf => 'Share / Download PDF';
+
+  @override
+  String get vitalsFlowsheet => 'Vitals Flowsheet';
+
+  @override
+  String get medicationsAndDosesLog => 'Medications & Doses Log';
+
+  @override
+  String get visualProgressGallery => 'Visual Progress Gallery';
+
+  @override
+  String get chronologicalVisitsTimeline => 'Chronological Visits Timeline';
+
+  @override
+  String get vitalMetricLabel => 'Vital Metric';
+
+  @override
+  String get temperatureCelsiusLabel => 'Temperature (°C)';
+
+  @override
+  String get heartRateBpmLabel => 'Heart Rate (bpm)';
+
+  @override
+  String get respiratoryRateBpmLabel => 'Respiratory Rate (rpm)';
+
+  @override
+  String get bodyConditionScoreLabel => 'BCS';
+
+  @override
+  String get painScoreLabel => 'Pain Score';
+
+  @override
+  String get noVitalsRecorded =>
+      'No visits or vitals recorded for this case yet.';
+
+  @override
+  String get noMedicationsRecorded =>
+      'No medications administered for this case yet.';
+
+  @override
+  String get noMediaRecorded =>
+      'No diagnostic images recorded for this case yet.';
+
+  @override
+  String get noVisitsRecorded => 'No visits recorded for this case yet.';
+
+  @override
+  String get signedLabel => 'Signed';
+
+  @override
+  String get offlineModeBadge => 'Offline Ready';
+
+  @override
+  String get generalCaseCheck => 'General Case Check';
+
+  @override
+  String get visitTypeOutpatient => 'Outpatient';
+
+  @override
+  String get visitTypeInpatient => 'Inpatient';
+
+  @override
+  String get visitTypeFollowUp => 'Follow Up';
+
+  @override
+  String get visitTypeConsultation => 'Consultation';
+
+  @override
+  String get visitTypeEmergency => 'Emergency';
+
+  @override
+  String get visitTypeSurgery => 'Surgery';
+
+  @override
+  String get visitTypeFieldFarm => 'Field Farm Visit';
 }
