@@ -89,6 +89,51 @@ class _CaseSummaryScreenState extends State<CaseSummaryScreen> {
     return DateFormat('yyyy-MM-dd HH:mm').format(dt.toLocal());
   }
 
+  String _formatExamOption(BuildContext context, String? raw) {
+    if (raw == null || raw.isEmpty) return '—';
+    final l10n = context.l10n;
+    switch (raw) {
+      case 'pink_moist':
+        return l10n.examPinkMoist;
+      case 'pale':
+        return l10n.examPale;
+      case 'congested':
+        return l10n.examCongested;
+      case 'toxic_line':
+        return l10n.examToxicLine;
+      case 'icteric':
+        return l10n.examIcteric;
+      case 'cyanotic':
+        return l10n.examCyanotic;
+      case 'bar':
+        return l10n.examBar;
+      case 'qar':
+        return l10n.examQar;
+      case 'depressed':
+        return l10n.examDepressed;
+      case 'obtunded':
+        return l10n.examObtunded;
+      case 'anxious':
+        return l10n.examAnxious;
+      case 'normal':
+        return l10n.examNormal;
+      case 'reduced':
+        return l10n.examReduced;
+      case 'anorexic':
+        return l10n.examAnorexic;
+      default:
+        return raw.replaceAll('_', ' ');
+    }
+  }
+
+  String _formatFlowsheetValue(BuildContext context, String metricKey, String? raw) {
+    if (raw == null || raw.isEmpty) return '—';
+    if (metricKey == 'mucous_membrane' || metricKey == 'general_attitude' || metricKey == 'appetite') {
+      return _formatExamOption(context, raw);
+    }
+    return raw;
+  }
+
   String _formatVisitType(BuildContext context, String visitType) {
     final l10n = context.l10n;
     switch (visitType) {
@@ -324,7 +369,7 @@ class _CaseSummaryScreenState extends State<CaseSummaryScreen> {
                               '$colTitle\n${_formatDateTime(col.recordedAt)}',
                             ),
                             for (final m in metrics)
-                              _flowsheetCell(col.valueForMetric(m.$1) ?? '—'),
+                              _flowsheetCell(_formatFlowsheetValue(context, m.$1, col.valueForMetric(m.$1))),
                           ],
                         );
                       },

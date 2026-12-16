@@ -426,5 +426,19 @@
   "historySubjectiveLabel": "History (Subjective)",
   "notesObjectiveLabel": "Notes (Objective)",
   "diagnosisAssessmentLabel": "Diagnosis (Assessment)",
-  "treatmentPlanLabel": "Treatment Plan"
+  "treatmentPlanLabel": "Treatment Plan",
+  "examPinkMoist": "Pink & Moist",
+  "examPale": "Pale",
+  "examCongested": "Congested / Red",
+  "examToxicLine": "Toxic Line",
+  "examIcteric": "Icteric",
+  "examCyanotic": "Cyanotic",
+  "examBar": "BAR (Bright & Alert)",
+  "examQar": "QAR (Quiet)",
+  "examDepressed": "Depressed",
+  "examObtunded": "Obtunded",
+  "examAnxious": "Anxious / Colicky",
+  "examNormal": "Normal",
+  "examReduced": "Reduced",
+  "examAnorexic": "Anorexic / Off Feed"
 }

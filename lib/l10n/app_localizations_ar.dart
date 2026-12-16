@@ -1283,4 +1283,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get treatmentPlanLabel => 'خطة العلاج (P)';
+
+  @override
+  String get examPinkMoist => 'وردية ورطبة';
+
+  @override
+  String get examPale => 'شاحبة';
+
+  @override
+  String get examCongested => 'محتقنة / حمراء';
+
+  @override
+  String get examToxicLine => 'خط سمّي';
+
+  @override
+  String get examIcteric => 'صفراء';
+
+  @override
+  String get examCyanotic => 'زرقاء';
+
+  @override
+  String get examBar => 'نشيط ومنتبه (BAR)';
+
+  @override
+  String get examQar => 'هادئ ومستجيب (QAR)';
+
+  @override
+  String get examDepressed => 'خامل / مكتئب';
+
+  @override
+  String get examObtunded => 'فاقد للانتباه';
+
+  @override
+  String get examAnxious => 'قلق / أعراض مغص';
+
+  @override
+  String get examNormal => 'طبيعي';
+
+  @override
+  String get examReduced => 'منخفض';
+
+  @override
+  String get examAnorexic => 'ممتنع عن الأكل';
 }

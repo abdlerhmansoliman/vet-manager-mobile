@@ -2575,6 +2575,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Treatment Plan'**
   String get treatmentPlanLabel;
+
+  /// No description provided for @examPinkMoist.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink & Moist'**
+  String get examPinkMoist;
+
+  /// No description provided for @examPale.
+  ///
+  /// In en, this message translates to:
+  /// **'Pale'**
+  String get examPale;
+
+  /// No description provided for @examCongested.
+  ///
+  /// In en, this message translates to:
+  /// **'Congested / Red'**
+  String get examCongested;
+
+  /// No description provided for @examToxicLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Toxic Line'**
+  String get examToxicLine;
+
+  /// No description provided for @examIcteric.
+  ///
+  /// In en, this message translates to:
+  /// **'Icteric'**
+  String get examIcteric;
+
+  /// No description provided for @examCyanotic.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyanotic'**
+  String get examCyanotic;
+
+  /// No description provided for @examBar.
+  ///
+  /// In en, this message translates to:
+  /// **'BAR (Bright & Alert)'**
+  String get examBar;
+
+  /// No description provided for @examQar.
+  ///
+  /// In en, this message translates to:
+  /// **'QAR (Quiet)'**
+  String get examQar;
+
+  /// No description provided for @examDepressed.
+  ///
+  /// In en, this message translates to:
+  /// **'Depressed'**
+  String get examDepressed;
+
+  /// No description provided for @examObtunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Obtunded'**
+  String get examObtunded;
+
+  /// No description provided for @examAnxious.
+  ///
+  /// In en, this message translates to:
+  /// **'Anxious / Colicky'**
+  String get examAnxious;
+
+  /// No description provided for @examNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get examNormal;
+
+  /// No description provided for @examReduced.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced'**
+  String get examReduced;
+
+  /// No description provided for @examAnorexic.
+  ///
+  /// In en, this message translates to:
+  /// **'Anorexic / Off Feed'**
+  String get examAnorexic;
 }
 
 class _AppLocalizationsDelegate

@@ -423,5 +423,19 @@
   "historySubjectiveLabel": "التاريخ المرضي (S)",
   "notesObjectiveLabel": "ملاحظات الفحص (O)",
   "diagnosisAssessmentLabel": "التشخيص (A)",
-  "treatmentPlanLabel": "خطة العلاج (P)"
+  "treatmentPlanLabel": "خطة العلاج (P)",
+  "examPinkMoist": "وردية ورطبة",
+  "examPale": "شاحبة",
+  "examCongested": "محتقنة / حمراء",
+  "examToxicLine": "خط سمّي",
+  "examIcteric": "صفراء",
+  "examCyanotic": "زرقاء",
+  "examBar": "نشيط ومنتبه (BAR)",
+  "examQar": "هادئ ومستجيب (QAR)",
+  "examDepressed": "خامل / مكتئب",
+  "examObtunded": "فاقد للانتباه",
+  "examAnxious": "قلق / أعراض مغص",
+  "examNormal": "طبيعي",
+  "examReduced": "منخفض",
+  "examAnorexic": "ممتنع عن الأكل"
 }

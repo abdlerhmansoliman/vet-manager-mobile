@@ -1296,4 +1296,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get treatmentPlanLabel => 'Treatment Plan';
+
+  @override
+  String get examPinkMoist => 'Pink & Moist';
+
+  @override
+  String get examPale => 'Pale';
+
+  @override
+  String get examCongested => 'Congested / Red';
+
+  @override
+  String get examToxicLine => 'Toxic Line';
+
+  @override
+  String get examIcteric => 'Icteric';
+
+  @override
+  String get examCyanotic => 'Cyanotic';
+
+  @override
+  String get examBar => 'BAR (Bright & Alert)';
+
+  @override
+  String get examQar => 'QAR (Quiet)';
+
+  @override
+  String get examDepressed => 'Depressed';
+
+  @override
+  String get examObtunded => 'Obtunded';
+
+  @override
+  String get examAnxious => 'Anxious / Colicky';
+
+  @override
+  String get examNormal => 'Normal';
+
+  @override
+  String get examReduced => 'Reduced';
+
+  @override
+  String get examAnorexic => 'Anorexic / Off Feed';
 }
