@@ -71,7 +71,10 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
       return FileImage(File(widget.image.url.replaceFirst('file://', '')));
     }
     if (widget.image.url.isNotEmpty && widget.image.url.startsWith('http')) {
-      return CachedNetworkImageProvider(widget.image.url);
+      return CachedNetworkImageProvider(
+        widget.image.url,
+        cacheKey: widget.image.id,
+      );
     }
     if (widget.image.localPath != null) {
       return FileImage(File(widget.image.localPath!));

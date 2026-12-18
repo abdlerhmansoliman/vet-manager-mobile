@@ -518,6 +518,7 @@ class _CaseSummaryScreenState extends State<CaseSummaryScreen> {
                               : (media.remoteUrl != null
                                   ? CachedNetworkImage(
                                       imageUrl: media.remoteUrl!,
+                                      cacheKey: media.id,
                                       width: 140,
                                       fit: BoxFit.cover,
                                     )

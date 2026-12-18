@@ -343,6 +343,7 @@ class _DiagnosticMediaGalleryState extends State<DiagnosticMediaGallery> {
                         )
                       : CachedNetworkImage(
                           imageUrl: item.url,
+                          cacheKey: item.id,
                           fit: BoxFit.cover,
                           placeholder: (_, __) => Container(
                             color: AppColors.backgroundCream,
