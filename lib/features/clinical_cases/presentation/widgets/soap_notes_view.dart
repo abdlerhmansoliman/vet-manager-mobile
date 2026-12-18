@@ -87,6 +87,7 @@ class SoapNotesView extends StatelessWidget {
                   CreateSoapNoteSheet.show(
                     context: context,
                     defaultVetName: defaultVetName ?? 'Dr. Attending Clinician, DVM',
+                    loadInventoryProducts: () => context.read<ICaseRepository>().getInventoryProducts(),
                     onConfirm: ({
                       subjective,
                       objective,

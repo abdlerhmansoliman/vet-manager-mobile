@@ -4,6 +4,7 @@ import '../../../../app/theme/text_styles.dart';
 import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/widgets/animated_pressable.dart';
 import '../../../../core/widgets/blurred_bottom_sheet.dart';
+import '../../domain/entities/inventory_product_option.dart';
 import '../../domain/entities/prescription_item.dart';
 import '../../domain/entities/veterinary_formulary.dart';
 
@@ -11,6 +12,8 @@ import '../../domain/entities/veterinary_formulary.dart';
 /// structured medication selection, and unit dosing.
 class CreateSoapNoteSheet extends StatefulWidget {
   final String defaultVetName;
+  final Future<List<InventoryProductOption>> Function()? loadInventoryProducts;
+  final List<InventoryProductOption> initialProducts;
   final void Function({
     String? subjective,
     String? objective,
@@ -33,12 +36,16 @@ class CreateSoapNoteSheet extends StatefulWidget {
   const CreateSoapNoteSheet({
     super.key,
     this.defaultVetName = 'Dr. Attending Clinician, DVM',
+    this.loadInventoryProducts,
+    this.initialProducts = const [],
     required this.onConfirm,
   });
 
   static Future<void> show({
     required BuildContext context,
     String defaultVetName = 'Dr. Attending Clinician, DVM',
+    Future<List<InventoryProductOption>> Function()? loadInventoryProducts,
+    List<InventoryProductOption> initialProducts = const [],
     required void Function({
       String? subjective,
       String? objective,
@@ -62,6 +69,8 @@ class CreateSoapNoteSheet extends StatefulWidget {
       context: context,
       builder: (ctx) => CreateSoapNoteSheet(
         defaultVetName: defaultVetName,
+        loadInventoryProducts: loadInventoryProducts,
+        initialProducts: initialProducts,
         onConfirm: onConfirm,
       ),
     );
@@ -116,6 +125,9 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
   String _selectedUnit = 'ml';
   String _selectedRoute = 'PO (Oral)';
   String _selectedFrequency = 'BID (Twice daily)';
+  String? _selectedProductId;
+  List<InventoryProductOption> _inventoryProducts = [];
+  bool _loadingProducts = false;
   String? _prescriptionError;
 
   @override
@@ -133,6 +145,26 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
     _crtController = TextEditingController();
     _gutCommentController = TextEditingController();
     _lamenessCommentController = TextEditingController();
+    _inventoryProducts = widget.initialProducts;
+    _loadProducts();
+  }
+
+  Future<void> _loadProducts() async {
+    if (widget.loadInventoryProducts == null) return;
+    setState(() => _loadingProducts = true);
+    try {
+      final products = await widget.loadInventoryProducts!();
+      if (mounted) {
+        setState(() {
+          _inventoryProducts = products;
+          _loadingProducts = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _loadingProducts = false);
+      }
+    }
   }
 
   @override
@@ -176,6 +208,7 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
       _prescriptions.add(
         PrescriptionItem(
           medicineName: medName,
+          productId: _selectedProductId,
           doseQuantity: dose,
           unit: _selectedUnit,
           route: _selectedRoute,
@@ -187,6 +220,7 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
       );
 
       // Reset entry inputs
+      _selectedProductId = null;
       _autocompleteTextController?.clear();
       _medicineSearchController.clear();
       _doseController.clear();
@@ -843,45 +877,74 @@ class _CreateSoapNoteSheetState extends State<CreateSoapNoteSheet> {
           ),
           const SizedBox(height: 12),
 
-          // Medicine Name with Autocomplete suggestions
+          // Medicine Name with Autocomplete suggestions from synced clinic inventory
           Text(
             'Select Medicine',
             style: AppTextStyles.badgeLabel.copyWith(color: AppColors.textMuted),
           ),
           const SizedBox(height: 4),
-          Autocomplete<VeterinaryMedicationRef>(
+          if (!_loadingProducts && _inventoryProducts.isEmpty)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.amber.shade50,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.amber.shade200),
+              ),
+              child: Text(
+                context.l10n.noInventoryProductsSynced,
+                style: AppTextStyles.bodySmall.copyWith(color: Colors.amber.shade900),
+              ),
+            ),
+          Autocomplete<InventoryProductOption>(
             optionsBuilder: (TextEditingValue textEditingValue) {
               final query = textEditingValue.text.trim().toLowerCase();
               if (query.isEmpty) {
-                return VeterinaryFormulary.commonMedications.take(6);
+                return _inventoryProducts.take(10);
               }
-              return VeterinaryFormulary.commonMedications.where(
-                (med) =>
-                    med.name.toLowerCase().contains(query) ||
-                    med.category.toLowerCase().contains(query),
+              return _inventoryProducts.where(
+                (prod) =>
+                    prod.name.toLowerCase().contains(query) ||
+                    prod.sku.toLowerCase().contains(query),
               );
             },
             displayStringForOption: (option) => option.name,
             onSelected: (option) {
               _medicineSearchController.text = option.name;
               setState(() {
-                _selectedUnit = option.defaultUnit;
-                _selectedRoute = option.defaultRoute;
-                _selectedFrequency = option.defaultFrequency;
+                _selectedProductId = option.id;
+                if (VeterinaryFormulary.standardUnits.contains(option.baseUnit)) {
+                  _selectedUnit = option.baseUnit;
+                }
               });
             },
             fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
               _autocompleteTextController = controller;
-              // Keep external controller in sync
               controller.addListener(() {
                 _medicineSearchController.text = controller.text;
               });
               return TextFormField(
                 controller: controller,
                 focusNode: focusNode,
-                decoration: _inputDecoration('Search or enter medication name (e.g. Meloxicam)...')
+                onChanged: (_) {
+                  if (_selectedProductId != null) {
+                    setState(() => _selectedProductId = null);
+                  }
+                },
+                decoration: _inputDecoration('Search or enter medication name...')
                     .copyWith(
                   prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textMuted),
+                  suffixIcon: _loadingProducts
+                      ? const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : null,
                 ),
               );
             },

@@ -86,14 +86,34 @@ class PatientCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            if (patient.breed != null && patient.breed!.isNotEmpty) ...[
-                              const SizedBox(width: 6),
-                              Text(
-                                '• ${patient.breed}',
-                                style: AppTextStyles.bodySmall.copyWith(
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.backgroundCream,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: AppColors.borderWarm),
+                              ),
+                              child: Text(
+                                '#${patient.id.length > 8 ? patient.id.substring(0, 8).toUpperCase() : patient.id.toUpperCase()}',
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  fontFamily: 'monospace',
                                   color: AppColors.textMuted,
                                 ),
-                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (patient.breed != null && patient.breed!.isNotEmpty) ...[
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  '• ${patient.breed}',
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    color: AppColors.textMuted,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ],
                           ],

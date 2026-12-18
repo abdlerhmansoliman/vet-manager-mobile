@@ -66,8 +66,12 @@ class ClientPatientDao extends DatabaseAccessor<AppDatabase> with _$ClientPatien
 
     // Apply cross-entity search query if specified
     if (query != null && query.trim().isNotEmpty) {
-      final sanitized = '%${query.trim().toLowerCase()}%';
-      final queryPredicate = patientsTable.nameOrTag.lower().like(sanitized) |
+      final raw = query.trim().toLowerCase();
+      final withoutHash = raw.startsWith('#') ? raw.substring(1).trim() : raw;
+      final effective = withoutHash.isNotEmpty ? withoutHash : raw;
+      final sanitized = '%$effective%';
+      final queryPredicate = patientsTable.id.lower().like(sanitized) |
+          patientsTable.nameOrTag.lower().like(sanitized) |
           patientsTable.microchipNumber.lower().like(sanitized) |
           patientsTable.earTagId.lower().like(sanitized) |
           clientsTable.name.lower().like(sanitized) |

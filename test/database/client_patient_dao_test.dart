@@ -169,7 +169,13 @@ void main() {
       final res5 = await dao.watchPatientsWithClient(tenantId: tenantId, query: '555-0142').first;
       expect(res5.length, equals(1));
 
-      // 6. Search non-matching
+      // 6. Search by patient ID (with or without leading #)
+      final resId = await dao.watchPatientsWithClient(tenantId: tenantId, query: 'robodog').first;
+      expect(resId.length, equals(1));
+      final resHashId = await dao.watchPatientsWithClient(tenantId: tenantId, query: '#pat-robo').first;
+      expect(resHashId.length, equals(1));
+
+      // 7. Search non-matching
       final res6 = await dao.watchPatientsWithClient(tenantId: tenantId, query: 'nonexistent').first;
       expect(res6.isEmpty, isTrue);
     });

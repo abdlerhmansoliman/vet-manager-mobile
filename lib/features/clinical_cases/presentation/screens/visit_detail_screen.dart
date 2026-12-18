@@ -644,6 +644,7 @@ class _VisitDetailViewState extends State<_VisitDetailView> {
                     CreateSoapNoteSheet.show(
                       context: context,
                       defaultVetName: visit.veterinarianName,
+                      loadInventoryProducts: () => context.read<ICaseRepository>().getInventoryProducts(),
                       onConfirm: ({
                         subjective,
                         objective,
