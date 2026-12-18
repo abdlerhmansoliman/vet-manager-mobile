@@ -47,6 +47,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Wolfie'), findsOneWidget);
+    expect(find.text('#PAT-1'), findsOneWidget);
     expect(find.text('• German Shepherd'), findsOneWidget);
     expect(find.text('Canine'), findsOneWidget);
     expect(find.text(' • 3 yrs'), findsOneWidget);
