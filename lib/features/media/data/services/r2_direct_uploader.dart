@@ -91,10 +91,24 @@ class R2DirectUploader {
     try {
       final fileLength = await file.length();
       final headers = <String, dynamic>{
-        'Content-Type': mimeType,
         'Content-Length': fileLength,
-        if (extraHeaders != null) ...extraHeaders,
       };
+      var hasContentType = false;
+      if (extraHeaders != null) {
+        for (final entry in extraHeaders.entries) {
+          final lowerKey = entry.key.toLowerCase();
+          if (lowerKey == 'host') {
+            continue;
+          }
+          if (lowerKey == 'content-type') {
+            hasContentType = true;
+          }
+          headers[entry.key] = entry.value;
+        }
+      }
+      if (!hasContentType) {
+        headers['Content-Type'] = mimeType;
+      }
 
       final fileStream = file.openRead();
 

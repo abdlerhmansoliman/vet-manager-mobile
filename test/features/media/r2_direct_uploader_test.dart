@@ -136,5 +136,88 @@ void main() {
         throwsA(isA<NetworkException>()),
       );
     });
+
+    test('uploadToPresignedUrl strips Host and avoids duplicating Content-Type when extraHeaders provides it', () async {
+      when(
+        () => mockDio.put<dynamic>(
+          'https://r2.example.com/presigned',
+          data: any(named: 'data'),
+          options: any(named: 'options'),
+          onSendProgress: any(named: 'onSendProgress'),
+        ),
+      ).thenAnswer((_) async => Response<dynamic>(
+            requestOptions: RequestOptions(path: ''),
+            statusCode: 200,
+          ));
+
+      await uploader.uploadToPresignedUrl(
+        file: sampleFile,
+        presignedUrl: 'https://r2.example.com/presigned',
+        mimeType: 'image/webp',
+        extraHeaders: {
+          'Host': 'acc.r2.cloudflarestorage.com',
+          'content-type': 'image/webp',
+          'x-amz-acl': 'private',
+        },
+      );
+
+      final captured = verify(
+        () => mockDio.put<dynamic>(
+          'https://r2.example.com/presigned',
+          data: any(named: 'data'),
+          options: captureAny(named: 'options'),
+          onSendProgress: any(named: 'onSendProgress'),
+        ),
+      ).captured;
+
+      final options = captured.single as Options;
+      final headers = options.headers!;
+      expect(headers.keys.any((k) => k.toLowerCase() == 'host'), isFalse);
+      expect(
+        headers.keys.where((k) => k.toLowerCase() == 'content-type').length,
+        equals(1),
+      );
+      expect(headers['content-type'], equals('image/webp'));
+      expect(headers['x-amz-acl'], equals('private'));
+      expect(headers['Content-Length'], equals(5));
+    });
+
+    test('uploadToPresignedUrl falls back to mimeType when extraHeaders omits Content-Type', () async {
+      when(
+        () => mockDio.put<dynamic>(
+          'https://r2.example.com/presigned-no-ct',
+          data: any(named: 'data'),
+          options: any(named: 'options'),
+          onSendProgress: any(named: 'onSendProgress'),
+        ),
+      ).thenAnswer((_) async => Response<dynamic>(
+            requestOptions: RequestOptions(path: ''),
+            statusCode: 200,
+          ));
+
+      await uploader.uploadToPresignedUrl(
+        file: sampleFile,
+        presignedUrl: 'https://r2.example.com/presigned-no-ct',
+        mimeType: 'image/jpeg',
+        extraHeaders: {
+          'host': 'acc.r2.cloudflarestorage.com',
+        },
+      );
+
+      final captured = verify(
+        () => mockDio.put<dynamic>(
+          'https://r2.example.com/presigned-no-ct',
+          data: any(named: 'data'),
+          options: captureAny(named: 'options'),
+          onSendProgress: any(named: 'onSendProgress'),
+        ),
+      ).captured;
+
+      final options = captured.single as Options;
+      final headers = options.headers!;
+      expect(headers.keys.any((k) => k.toLowerCase() == 'host'), isFalse);
+      expect(headers['Content-Type'], equals('image/jpeg'));
+      expect(headers['Content-Length'], equals(5));
+    });
   });
 }

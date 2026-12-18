@@ -114,8 +114,9 @@ class MediaRepositoryImpl implements IMediaRepository {
           );
 
           // Step C: Confirm upload with backend so Image metadata is registered in MySQL
+          String? confirmedUrl;
           try {
-            await _apiClient.post<Map<String, dynamic>>(
+            final confirmRes = await _apiClient.post<Map<String, dynamic>>(
               '/cases/$resolvedCaseId/media/confirm',
               data: {
                 'file_url': fileUrl ?? uploadUrl,
@@ -126,11 +127,14 @@ class MediaRepositoryImpl implements IMediaRepository {
                 'mime_type': compressed.mimeType,
               },
             );
+            confirmedUrl = (confirmRes.data?['data'] as Map<String, dynamic>?)?['url']?.toString();
           } catch (_) {
             // Even if immediate confirmation fails, file is safely in MinIO S3 and queue tracks it
           }
 
-          remoteUrl = fileUrl ?? uploadUrl;
+          remoteUrl = (confirmedUrl != null && confirmedUrl.isNotEmpty)
+              ? confirmedUrl
+              : (fileUrl ?? uploadUrl);
         }
       }
 
