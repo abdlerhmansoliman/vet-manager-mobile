@@ -6533,6 +6533,12 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
       requiredDuringInsert: false,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('REFERENCES visits (id)'));
+  static const VerificationMeta _reproductiveVisitIdMeta =
+      const VerificationMeta('reproductiveVisitId');
+  @override
+  late final GeneratedColumn<String> reproductiveVisitId =
+      GeneratedColumn<String>('reproductive_visit_id', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _patientIdMeta =
       const VerificationMeta('patientId');
   @override
@@ -6631,6 +6637,7 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
         tenantId,
         caseId,
         visitId,
+        reproductiveVisitId,
         patientId,
         localFilePath,
         remoteUrl,
@@ -6674,6 +6681,12 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
     if (data.containsKey('visit_id')) {
       context.handle(_visitIdMeta,
           visitId.isAcceptableOrUnknown(data['visit_id']!, _visitIdMeta));
+    }
+    if (data.containsKey('reproductive_visit_id')) {
+      context.handle(
+          _reproductiveVisitIdMeta,
+          reproductiveVisitId.isAcceptableOrUnknown(
+              data['reproductive_visit_id']!, _reproductiveVisitIdMeta));
     }
     if (data.containsKey('patient_id')) {
       context.handle(_patientIdMeta,
@@ -6764,6 +6777,8 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
           .read(DriftSqlType.string, data['${effectivePrefix}case_id']),
       visitId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}visit_id']),
+      reproductiveVisitId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}reproductive_visit_id']),
       patientId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}patient_id']),
       localFilePath: attachedDatabase.typeMapping.read(
@@ -6813,6 +6828,9 @@ class MediaUploadQueueData extends DataClass
   /// Optional association to specific visit
   final String? visitId;
 
+  /// Optional association to specific reproductive visit
+  final String? reproductiveVisitId;
+
   /// Optional association directly to patient record
   final String? patientId;
 
@@ -6856,6 +6874,7 @@ class MediaUploadQueueData extends DataClass
       required this.tenantId,
       this.caseId,
       this.visitId,
+      this.reproductiveVisitId,
       this.patientId,
       required this.localFilePath,
       this.remoteUrl,
@@ -6879,6 +6898,9 @@ class MediaUploadQueueData extends DataClass
     }
     if (!nullToAbsent || visitId != null) {
       map['visit_id'] = Variable<String>(visitId);
+    }
+    if (!nullToAbsent || reproductiveVisitId != null) {
+      map['reproductive_visit_id'] = Variable<String>(reproductiveVisitId);
     }
     if (!nullToAbsent || patientId != null) {
       map['patient_id'] = Variable<String>(patientId);
@@ -6915,6 +6937,9 @@ class MediaUploadQueueData extends DataClass
       visitId: visitId == null && nullToAbsent
           ? const Value.absent()
           : Value(visitId),
+      reproductiveVisitId: reproductiveVisitId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reproductiveVisitId),
       patientId: patientId == null && nullToAbsent
           ? const Value.absent()
           : Value(patientId),
@@ -6948,6 +6973,8 @@ class MediaUploadQueueData extends DataClass
       tenantId: serializer.fromJson<String>(json['tenantId']),
       caseId: serializer.fromJson<String?>(json['caseId']),
       visitId: serializer.fromJson<String?>(json['visitId']),
+      reproductiveVisitId:
+          serializer.fromJson<String?>(json['reproductiveVisitId']),
       patientId: serializer.fromJson<String?>(json['patientId']),
       localFilePath: serializer.fromJson<String>(json['localFilePath']),
       remoteUrl: serializer.fromJson<String?>(json['remoteUrl']),
@@ -6971,6 +6998,7 @@ class MediaUploadQueueData extends DataClass
       'tenantId': serializer.toJson<String>(tenantId),
       'caseId': serializer.toJson<String?>(caseId),
       'visitId': serializer.toJson<String?>(visitId),
+      'reproductiveVisitId': serializer.toJson<String?>(reproductiveVisitId),
       'patientId': serializer.toJson<String?>(patientId),
       'localFilePath': serializer.toJson<String>(localFilePath),
       'remoteUrl': serializer.toJson<String?>(remoteUrl),
@@ -6992,6 +7020,7 @@ class MediaUploadQueueData extends DataClass
           String? tenantId,
           Value<String?> caseId = const Value.absent(),
           Value<String?> visitId = const Value.absent(),
+          Value<String?> reproductiveVisitId = const Value.absent(),
           Value<String?> patientId = const Value.absent(),
           String? localFilePath,
           Value<String?> remoteUrl = const Value.absent(),
@@ -7010,6 +7039,9 @@ class MediaUploadQueueData extends DataClass
         tenantId: tenantId ?? this.tenantId,
         caseId: caseId.present ? caseId.value : this.caseId,
         visitId: visitId.present ? visitId.value : this.visitId,
+        reproductiveVisitId: reproductiveVisitId.present
+            ? reproductiveVisitId.value
+            : this.reproductiveVisitId,
         patientId: patientId.present ? patientId.value : this.patientId,
         localFilePath: localFilePath ?? this.localFilePath,
         remoteUrl: remoteUrl.present ? remoteUrl.value : this.remoteUrl,
@@ -7031,6 +7063,9 @@ class MediaUploadQueueData extends DataClass
       tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
       caseId: data.caseId.present ? data.caseId.value : this.caseId,
       visitId: data.visitId.present ? data.visitId.value : this.visitId,
+      reproductiveVisitId: data.reproductiveVisitId.present
+          ? data.reproductiveVisitId.value
+          : this.reproductiveVisitId,
       patientId: data.patientId.present ? data.patientId.value : this.patientId,
       localFilePath: data.localFilePath.present
           ? data.localFilePath.value
@@ -7064,6 +7099,7 @@ class MediaUploadQueueData extends DataClass
           ..write('tenantId: $tenantId, ')
           ..write('caseId: $caseId, ')
           ..write('visitId: $visitId, ')
+          ..write('reproductiveVisitId: $reproductiveVisitId, ')
           ..write('patientId: $patientId, ')
           ..write('localFilePath: $localFilePath, ')
           ..write('remoteUrl: $remoteUrl, ')
@@ -7087,6 +7123,7 @@ class MediaUploadQueueData extends DataClass
       tenantId,
       caseId,
       visitId,
+      reproductiveVisitId,
       patientId,
       localFilePath,
       remoteUrl,
@@ -7108,6 +7145,7 @@ class MediaUploadQueueData extends DataClass
           other.tenantId == this.tenantId &&
           other.caseId == this.caseId &&
           other.visitId == this.visitId &&
+          other.reproductiveVisitId == this.reproductiveVisitId &&
           other.patientId == this.patientId &&
           other.localFilePath == this.localFilePath &&
           other.remoteUrl == this.remoteUrl &&
@@ -7129,6 +7167,7 @@ class MediaUploadQueueTableCompanion
   final Value<String> tenantId;
   final Value<String?> caseId;
   final Value<String?> visitId;
+  final Value<String?> reproductiveVisitId;
   final Value<String?> patientId;
   final Value<String> localFilePath;
   final Value<String?> remoteUrl;
@@ -7148,6 +7187,7 @@ class MediaUploadQueueTableCompanion
     this.tenantId = const Value.absent(),
     this.caseId = const Value.absent(),
     this.visitId = const Value.absent(),
+    this.reproductiveVisitId = const Value.absent(),
     this.patientId = const Value.absent(),
     this.localFilePath = const Value.absent(),
     this.remoteUrl = const Value.absent(),
@@ -7168,6 +7208,7 @@ class MediaUploadQueueTableCompanion
     required String tenantId,
     this.caseId = const Value.absent(),
     this.visitId = const Value.absent(),
+    this.reproductiveVisitId = const Value.absent(),
     this.patientId = const Value.absent(),
     required String localFilePath,
     this.remoteUrl = const Value.absent(),
@@ -7193,6 +7234,7 @@ class MediaUploadQueueTableCompanion
     Expression<String>? tenantId,
     Expression<String>? caseId,
     Expression<String>? visitId,
+    Expression<String>? reproductiveVisitId,
     Expression<String>? patientId,
     Expression<String>? localFilePath,
     Expression<String>? remoteUrl,
@@ -7213,6 +7255,8 @@ class MediaUploadQueueTableCompanion
       if (tenantId != null) 'tenant_id': tenantId,
       if (caseId != null) 'case_id': caseId,
       if (visitId != null) 'visit_id': visitId,
+      if (reproductiveVisitId != null)
+        'reproductive_visit_id': reproductiveVisitId,
       if (patientId != null) 'patient_id': patientId,
       if (localFilePath != null) 'local_file_path': localFilePath,
       if (remoteUrl != null) 'remote_url': remoteUrl,
@@ -7235,6 +7279,7 @@ class MediaUploadQueueTableCompanion
       Value<String>? tenantId,
       Value<String?>? caseId,
       Value<String?>? visitId,
+      Value<String?>? reproductiveVisitId,
       Value<String?>? patientId,
       Value<String>? localFilePath,
       Value<String?>? remoteUrl,
@@ -7254,6 +7299,7 @@ class MediaUploadQueueTableCompanion
       tenantId: tenantId ?? this.tenantId,
       caseId: caseId ?? this.caseId,
       visitId: visitId ?? this.visitId,
+      reproductiveVisitId: reproductiveVisitId ?? this.reproductiveVisitId,
       patientId: patientId ?? this.patientId,
       localFilePath: localFilePath ?? this.localFilePath,
       remoteUrl: remoteUrl ?? this.remoteUrl,
@@ -7285,6 +7331,10 @@ class MediaUploadQueueTableCompanion
     }
     if (visitId.present) {
       map['visit_id'] = Variable<String>(visitId.value);
+    }
+    if (reproductiveVisitId.present) {
+      map['reproductive_visit_id'] =
+          Variable<String>(reproductiveVisitId.value);
     }
     if (patientId.present) {
       map['patient_id'] = Variable<String>(patientId.value);
@@ -7338,6 +7388,7 @@ class MediaUploadQueueTableCompanion
           ..write('tenantId: $tenantId, ')
           ..write('caseId: $caseId, ')
           ..write('visitId: $visitId, ')
+          ..write('reproductiveVisitId: $reproductiveVisitId, ')
           ..write('patientId: $patientId, ')
           ..write('localFilePath: $localFilePath, ')
           ..write('remoteUrl: $remoteUrl, ')
@@ -13040,6 +13091,3045 @@ class NotificationsTableCompanion extends UpdateCompanion<NotificationData> {
   }
 }
 
+class $ReproductiveCasesTableTable extends ReproductiveCasesTable
+    with TableInfo<$ReproductiveCasesTableTable, ReproductiveCaseData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReproductiveCasesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _caseNumberMeta =
+      const VerificationMeta('caseNumber');
+  @override
+  late final GeneratedColumn<String> caseNumber = GeneratedColumn<String>(
+      'case_number', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _patientIdMeta =
+      const VerificationMeta('patientId');
+  @override
+  late final GeneratedColumn<String> patientId = GeneratedColumn<String>(
+      'patient_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES patients (id)'));
+  static const VerificationMeta _attendingVetIdMeta =
+      const VerificationMeta('attendingVetId');
+  @override
+  late final GeneratedColumn<String> attendingVetId = GeneratedColumn<String>(
+      'attending_vet_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _cycleTypeMeta =
+      const VerificationMeta('cycleType');
+  @override
+  late final GeneratedColumn<String> cycleType = GeneratedColumn<String>(
+      'cycle_type', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('breeding_tracking'));
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('monitoring'));
+  static const VerificationMeta _breedingMethodMeta =
+      const VerificationMeta('breedingMethod');
+  @override
+  late final GeneratedColumn<String> breedingMethod = GeneratedColumn<String>(
+      'breeding_method', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _sirePatientIdMeta =
+      const VerificationMeta('sirePatientId');
+  @override
+  late final GeneratedColumn<String> sirePatientId = GeneratedColumn<String>(
+      'sire_patient_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _sireNameMeta =
+      const VerificationMeta('sireName');
+  @override
+  late final GeneratedColumn<String> sireName = GeneratedColumn<String>(
+      'sire_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _inseminationDateMeta =
+      const VerificationMeta('inseminationDate');
+  @override
+  late final GeneratedColumn<DateTime> inseminationDate =
+      GeneratedColumn<DateTime>('insemination_date', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _expectedDeliveryDateMeta =
+      const VerificationMeta('expectedDeliveryDate');
+  @override
+  late final GeneratedColumn<DateTime> expectedDeliveryDate =
+      GeneratedColumn<DateTime>('expected_delivery_date', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _latestPregnancyStatusMeta =
+      const VerificationMeta('latestPregnancyStatus');
+  @override
+  late final GeneratedColumn<String> latestPregnancyStatus =
+      GeneratedColumn<String>('latest_pregnancy_status', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _nextVisitDateMeta =
+      const VerificationMeta('nextVisitDate');
+  @override
+  late final GeneratedColumn<DateTime> nextVisitDate =
+      GeneratedColumn<DateTime>('next_visit_date', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _isPlaceholderMeta =
+      const VerificationMeta('isPlaceholder');
+  @override
+  late final GeneratedColumn<bool> isPlaceholder = GeneratedColumn<bool>(
+      'is_placeholder', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_placeholder" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _lastSyncedAtMeta =
+      const VerificationMeta('lastSyncedAt');
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+      'last_synced_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        tenantId,
+        caseNumber,
+        patientId,
+        attendingVetId,
+        title,
+        cycleType,
+        status,
+        breedingMethod,
+        sirePatientId,
+        sireName,
+        inseminationDate,
+        expectedDeliveryDate,
+        latestPregnancyStatus,
+        nextVisitDate,
+        notes,
+        isPlaceholder,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        syncStatus,
+        lastSyncedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reproductive_cases';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ReproductiveCaseData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('case_number')) {
+      context.handle(
+          _caseNumberMeta,
+          caseNumber.isAcceptableOrUnknown(
+              data['case_number']!, _caseNumberMeta));
+    } else if (isInserting) {
+      context.missing(_caseNumberMeta);
+    }
+    if (data.containsKey('patient_id')) {
+      context.handle(_patientIdMeta,
+          patientId.isAcceptableOrUnknown(data['patient_id']!, _patientIdMeta));
+    } else if (isInserting) {
+      context.missing(_patientIdMeta);
+    }
+    if (data.containsKey('attending_vet_id')) {
+      context.handle(
+          _attendingVetIdMeta,
+          attendingVetId.isAcceptableOrUnknown(
+              data['attending_vet_id']!, _attendingVetIdMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    }
+    if (data.containsKey('cycle_type')) {
+      context.handle(_cycleTypeMeta,
+          cycleType.isAcceptableOrUnknown(data['cycle_type']!, _cycleTypeMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('breeding_method')) {
+      context.handle(
+          _breedingMethodMeta,
+          breedingMethod.isAcceptableOrUnknown(
+              data['breeding_method']!, _breedingMethodMeta));
+    }
+    if (data.containsKey('sire_patient_id')) {
+      context.handle(
+          _sirePatientIdMeta,
+          sirePatientId.isAcceptableOrUnknown(
+              data['sire_patient_id']!, _sirePatientIdMeta));
+    }
+    if (data.containsKey('sire_name')) {
+      context.handle(_sireNameMeta,
+          sireName.isAcceptableOrUnknown(data['sire_name']!, _sireNameMeta));
+    }
+    if (data.containsKey('insemination_date')) {
+      context.handle(
+          _inseminationDateMeta,
+          inseminationDate.isAcceptableOrUnknown(
+              data['insemination_date']!, _inseminationDateMeta));
+    }
+    if (data.containsKey('expected_delivery_date')) {
+      context.handle(
+          _expectedDeliveryDateMeta,
+          expectedDeliveryDate.isAcceptableOrUnknown(
+              data['expected_delivery_date']!, _expectedDeliveryDateMeta));
+    }
+    if (data.containsKey('latest_pregnancy_status')) {
+      context.handle(
+          _latestPregnancyStatusMeta,
+          latestPregnancyStatus.isAcceptableOrUnknown(
+              data['latest_pregnancy_status']!, _latestPregnancyStatusMeta));
+    }
+    if (data.containsKey('next_visit_date')) {
+      context.handle(
+          _nextVisitDateMeta,
+          nextVisitDate.isAcceptableOrUnknown(
+              data['next_visit_date']!, _nextVisitDateMeta));
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('is_placeholder')) {
+      context.handle(
+          _isPlaceholderMeta,
+          isPlaceholder.isAcceptableOrUnknown(
+              data['is_placeholder']!, _isPlaceholderMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+          _lastSyncedAtMeta,
+          lastSyncedAt.isAcceptableOrUnknown(
+              data['last_synced_at']!, _lastSyncedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReproductiveCaseData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReproductiveCaseData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      caseNumber: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}case_number'])!,
+      patientId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}patient_id'])!,
+      attendingVetId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}attending_vet_id']),
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title']),
+      cycleType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}cycle_type'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      breedingMethod: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}breeding_method']),
+      sirePatientId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sire_patient_id']),
+      sireName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sire_name']),
+      inseminationDate: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}insemination_date']),
+      expectedDeliveryDate: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime,
+          data['${effectivePrefix}expected_delivery_date']),
+      latestPregnancyStatus: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}latest_pregnancy_status']),
+      nextVisitDate: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}next_visit_date']),
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      isPlaceholder: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_placeholder'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}last_synced_at']),
+    );
+  }
+
+  @override
+  $ReproductiveCasesTableTable createAlias(String alias) {
+    return $ReproductiveCasesTableTable(attachedDatabase, alias);
+  }
+}
+
+class ReproductiveCaseData extends DataClass
+    implements Insertable<ReproductiveCaseData> {
+  final String id;
+  final String tenantId;
+  final String caseNumber;
+  final String patientId;
+  final String? attendingVetId;
+  final String? title;
+  final String cycleType;
+  final String status;
+  final String? breedingMethod;
+  final String? sirePatientId;
+  final String? sireName;
+  final DateTime? inseminationDate;
+  final DateTime? expectedDeliveryDate;
+  final String? latestPregnancyStatus;
+  final DateTime? nextVisitDate;
+  final String? notes;
+  final bool isPlaceholder;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String syncStatus;
+  final DateTime? lastSyncedAt;
+  const ReproductiveCaseData(
+      {required this.id,
+      required this.tenantId,
+      required this.caseNumber,
+      required this.patientId,
+      this.attendingVetId,
+      this.title,
+      required this.cycleType,
+      required this.status,
+      this.breedingMethod,
+      this.sirePatientId,
+      this.sireName,
+      this.inseminationDate,
+      this.expectedDeliveryDate,
+      this.latestPregnancyStatus,
+      this.nextVisitDate,
+      this.notes,
+      required this.isPlaceholder,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      required this.syncStatus,
+      this.lastSyncedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['case_number'] = Variable<String>(caseNumber);
+    map['patient_id'] = Variable<String>(patientId);
+    if (!nullToAbsent || attendingVetId != null) {
+      map['attending_vet_id'] = Variable<String>(attendingVetId);
+    }
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    map['cycle_type'] = Variable<String>(cycleType);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || breedingMethod != null) {
+      map['breeding_method'] = Variable<String>(breedingMethod);
+    }
+    if (!nullToAbsent || sirePatientId != null) {
+      map['sire_patient_id'] = Variable<String>(sirePatientId);
+    }
+    if (!nullToAbsent || sireName != null) {
+      map['sire_name'] = Variable<String>(sireName);
+    }
+    if (!nullToAbsent || inseminationDate != null) {
+      map['insemination_date'] = Variable<DateTime>(inseminationDate);
+    }
+    if (!nullToAbsent || expectedDeliveryDate != null) {
+      map['expected_delivery_date'] = Variable<DateTime>(expectedDeliveryDate);
+    }
+    if (!nullToAbsent || latestPregnancyStatus != null) {
+      map['latest_pregnancy_status'] = Variable<String>(latestPregnancyStatus);
+    }
+    if (!nullToAbsent || nextVisitDate != null) {
+      map['next_visit_date'] = Variable<DateTime>(nextVisitDate);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['is_placeholder'] = Variable<bool>(isPlaceholder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    return map;
+  }
+
+  ReproductiveCasesTableCompanion toCompanion(bool nullToAbsent) {
+    return ReproductiveCasesTableCompanion(
+      id: Value(id),
+      tenantId: Value(tenantId),
+      caseNumber: Value(caseNumber),
+      patientId: Value(patientId),
+      attendingVetId: attendingVetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attendingVetId),
+      title:
+          title == null && nullToAbsent ? const Value.absent() : Value(title),
+      cycleType: Value(cycleType),
+      status: Value(status),
+      breedingMethod: breedingMethod == null && nullToAbsent
+          ? const Value.absent()
+          : Value(breedingMethod),
+      sirePatientId: sirePatientId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sirePatientId),
+      sireName: sireName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sireName),
+      inseminationDate: inseminationDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(inseminationDate),
+      expectedDeliveryDate: expectedDeliveryDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expectedDeliveryDate),
+      latestPregnancyStatus: latestPregnancyStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latestPregnancyStatus),
+      nextVisitDate: nextVisitDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextVisitDate),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      isPlaceholder: Value(isPlaceholder),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncStatus: Value(syncStatus),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+    );
+  }
+
+  factory ReproductiveCaseData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReproductiveCaseData(
+      id: serializer.fromJson<String>(json['id']),
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      caseNumber: serializer.fromJson<String>(json['caseNumber']),
+      patientId: serializer.fromJson<String>(json['patientId']),
+      attendingVetId: serializer.fromJson<String?>(json['attendingVetId']),
+      title: serializer.fromJson<String?>(json['title']),
+      cycleType: serializer.fromJson<String>(json['cycleType']),
+      status: serializer.fromJson<String>(json['status']),
+      breedingMethod: serializer.fromJson<String?>(json['breedingMethod']),
+      sirePatientId: serializer.fromJson<String?>(json['sirePatientId']),
+      sireName: serializer.fromJson<String?>(json['sireName']),
+      inseminationDate:
+          serializer.fromJson<DateTime?>(json['inseminationDate']),
+      expectedDeliveryDate:
+          serializer.fromJson<DateTime?>(json['expectedDeliveryDate']),
+      latestPregnancyStatus:
+          serializer.fromJson<String?>(json['latestPregnancyStatus']),
+      nextVisitDate: serializer.fromJson<DateTime?>(json['nextVisitDate']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      isPlaceholder: serializer.fromJson<bool>(json['isPlaceholder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tenantId': serializer.toJson<String>(tenantId),
+      'caseNumber': serializer.toJson<String>(caseNumber),
+      'patientId': serializer.toJson<String>(patientId),
+      'attendingVetId': serializer.toJson<String?>(attendingVetId),
+      'title': serializer.toJson<String?>(title),
+      'cycleType': serializer.toJson<String>(cycleType),
+      'status': serializer.toJson<String>(status),
+      'breedingMethod': serializer.toJson<String?>(breedingMethod),
+      'sirePatientId': serializer.toJson<String?>(sirePatientId),
+      'sireName': serializer.toJson<String?>(sireName),
+      'inseminationDate': serializer.toJson<DateTime?>(inseminationDate),
+      'expectedDeliveryDate':
+          serializer.toJson<DateTime?>(expectedDeliveryDate),
+      'latestPregnancyStatus':
+          serializer.toJson<String?>(latestPregnancyStatus),
+      'nextVisitDate': serializer.toJson<DateTime?>(nextVisitDate),
+      'notes': serializer.toJson<String?>(notes),
+      'isPlaceholder': serializer.toJson<bool>(isPlaceholder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+    };
+  }
+
+  ReproductiveCaseData copyWith(
+          {String? id,
+          String? tenantId,
+          String? caseNumber,
+          String? patientId,
+          Value<String?> attendingVetId = const Value.absent(),
+          Value<String?> title = const Value.absent(),
+          String? cycleType,
+          String? status,
+          Value<String?> breedingMethod = const Value.absent(),
+          Value<String?> sirePatientId = const Value.absent(),
+          Value<String?> sireName = const Value.absent(),
+          Value<DateTime?> inseminationDate = const Value.absent(),
+          Value<DateTime?> expectedDeliveryDate = const Value.absent(),
+          Value<String?> latestPregnancyStatus = const Value.absent(),
+          Value<DateTime?> nextVisitDate = const Value.absent(),
+          Value<String?> notes = const Value.absent(),
+          bool? isPlaceholder,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? syncStatus,
+          Value<DateTime?> lastSyncedAt = const Value.absent()}) =>
+      ReproductiveCaseData(
+        id: id ?? this.id,
+        tenantId: tenantId ?? this.tenantId,
+        caseNumber: caseNumber ?? this.caseNumber,
+        patientId: patientId ?? this.patientId,
+        attendingVetId:
+            attendingVetId.present ? attendingVetId.value : this.attendingVetId,
+        title: title.present ? title.value : this.title,
+        cycleType: cycleType ?? this.cycleType,
+        status: status ?? this.status,
+        breedingMethod:
+            breedingMethod.present ? breedingMethod.value : this.breedingMethod,
+        sirePatientId:
+            sirePatientId.present ? sirePatientId.value : this.sirePatientId,
+        sireName: sireName.present ? sireName.value : this.sireName,
+        inseminationDate: inseminationDate.present
+            ? inseminationDate.value
+            : this.inseminationDate,
+        expectedDeliveryDate: expectedDeliveryDate.present
+            ? expectedDeliveryDate.value
+            : this.expectedDeliveryDate,
+        latestPregnancyStatus: latestPregnancyStatus.present
+            ? latestPregnancyStatus.value
+            : this.latestPregnancyStatus,
+        nextVisitDate:
+            nextVisitDate.present ? nextVisitDate.value : this.nextVisitDate,
+        notes: notes.present ? notes.value : this.notes,
+        isPlaceholder: isPlaceholder ?? this.isPlaceholder,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        syncStatus: syncStatus ?? this.syncStatus,
+        lastSyncedAt:
+            lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+      );
+  ReproductiveCaseData copyWithCompanion(ReproductiveCasesTableCompanion data) {
+    return ReproductiveCaseData(
+      id: data.id.present ? data.id.value : this.id,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      caseNumber:
+          data.caseNumber.present ? data.caseNumber.value : this.caseNumber,
+      patientId: data.patientId.present ? data.patientId.value : this.patientId,
+      attendingVetId: data.attendingVetId.present
+          ? data.attendingVetId.value
+          : this.attendingVetId,
+      title: data.title.present ? data.title.value : this.title,
+      cycleType: data.cycleType.present ? data.cycleType.value : this.cycleType,
+      status: data.status.present ? data.status.value : this.status,
+      breedingMethod: data.breedingMethod.present
+          ? data.breedingMethod.value
+          : this.breedingMethod,
+      sirePatientId: data.sirePatientId.present
+          ? data.sirePatientId.value
+          : this.sirePatientId,
+      sireName: data.sireName.present ? data.sireName.value : this.sireName,
+      inseminationDate: data.inseminationDate.present
+          ? data.inseminationDate.value
+          : this.inseminationDate,
+      expectedDeliveryDate: data.expectedDeliveryDate.present
+          ? data.expectedDeliveryDate.value
+          : this.expectedDeliveryDate,
+      latestPregnancyStatus: data.latestPregnancyStatus.present
+          ? data.latestPregnancyStatus.value
+          : this.latestPregnancyStatus,
+      nextVisitDate: data.nextVisitDate.present
+          ? data.nextVisitDate.value
+          : this.nextVisitDate,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      isPlaceholder: data.isPlaceholder.present
+          ? data.isPlaceholder.value
+          : this.isPlaceholder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReproductiveCaseData(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('caseNumber: $caseNumber, ')
+          ..write('patientId: $patientId, ')
+          ..write('attendingVetId: $attendingVetId, ')
+          ..write('title: $title, ')
+          ..write('cycleType: $cycleType, ')
+          ..write('status: $status, ')
+          ..write('breedingMethod: $breedingMethod, ')
+          ..write('sirePatientId: $sirePatientId, ')
+          ..write('sireName: $sireName, ')
+          ..write('inseminationDate: $inseminationDate, ')
+          ..write('expectedDeliveryDate: $expectedDeliveryDate, ')
+          ..write('latestPregnancyStatus: $latestPregnancyStatus, ')
+          ..write('nextVisitDate: $nextVisitDate, ')
+          ..write('notes: $notes, ')
+          ..write('isPlaceholder: $isPlaceholder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('lastSyncedAt: $lastSyncedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        tenantId,
+        caseNumber,
+        patientId,
+        attendingVetId,
+        title,
+        cycleType,
+        status,
+        breedingMethod,
+        sirePatientId,
+        sireName,
+        inseminationDate,
+        expectedDeliveryDate,
+        latestPregnancyStatus,
+        nextVisitDate,
+        notes,
+        isPlaceholder,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        syncStatus,
+        lastSyncedAt
+      ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReproductiveCaseData &&
+          other.id == this.id &&
+          other.tenantId == this.tenantId &&
+          other.caseNumber == this.caseNumber &&
+          other.patientId == this.patientId &&
+          other.attendingVetId == this.attendingVetId &&
+          other.title == this.title &&
+          other.cycleType == this.cycleType &&
+          other.status == this.status &&
+          other.breedingMethod == this.breedingMethod &&
+          other.sirePatientId == this.sirePatientId &&
+          other.sireName == this.sireName &&
+          other.inseminationDate == this.inseminationDate &&
+          other.expectedDeliveryDate == this.expectedDeliveryDate &&
+          other.latestPregnancyStatus == this.latestPregnancyStatus &&
+          other.nextVisitDate == this.nextVisitDate &&
+          other.notes == this.notes &&
+          other.isPlaceholder == this.isPlaceholder &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncStatus == this.syncStatus &&
+          other.lastSyncedAt == this.lastSyncedAt);
+}
+
+class ReproductiveCasesTableCompanion
+    extends UpdateCompanion<ReproductiveCaseData> {
+  final Value<String> id;
+  final Value<String> tenantId;
+  final Value<String> caseNumber;
+  final Value<String> patientId;
+  final Value<String?> attendingVetId;
+  final Value<String?> title;
+  final Value<String> cycleType;
+  final Value<String> status;
+  final Value<String?> breedingMethod;
+  final Value<String?> sirePatientId;
+  final Value<String?> sireName;
+  final Value<DateTime?> inseminationDate;
+  final Value<DateTime?> expectedDeliveryDate;
+  final Value<String?> latestPregnancyStatus;
+  final Value<DateTime?> nextVisitDate;
+  final Value<String?> notes;
+  final Value<bool> isPlaceholder;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> syncStatus;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<int> rowid;
+  const ReproductiveCasesTableCompanion({
+    this.id = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.caseNumber = const Value.absent(),
+    this.patientId = const Value.absent(),
+    this.attendingVetId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.cycleType = const Value.absent(),
+    this.status = const Value.absent(),
+    this.breedingMethod = const Value.absent(),
+    this.sirePatientId = const Value.absent(),
+    this.sireName = const Value.absent(),
+    this.inseminationDate = const Value.absent(),
+    this.expectedDeliveryDate = const Value.absent(),
+    this.latestPregnancyStatus = const Value.absent(),
+    this.nextVisitDate = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.isPlaceholder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReproductiveCasesTableCompanion.insert({
+    required String id,
+    required String tenantId,
+    required String caseNumber,
+    required String patientId,
+    this.attendingVetId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.cycleType = const Value.absent(),
+    this.status = const Value.absent(),
+    this.breedingMethod = const Value.absent(),
+    this.sirePatientId = const Value.absent(),
+    this.sireName = const Value.absent(),
+    this.inseminationDate = const Value.absent(),
+    this.expectedDeliveryDate = const Value.absent(),
+    this.latestPregnancyStatus = const Value.absent(),
+    this.nextVisitDate = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.isPlaceholder = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        tenantId = Value(tenantId),
+        caseNumber = Value(caseNumber),
+        patientId = Value(patientId),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<ReproductiveCaseData> custom({
+    Expression<String>? id,
+    Expression<String>? tenantId,
+    Expression<String>? caseNumber,
+    Expression<String>? patientId,
+    Expression<String>? attendingVetId,
+    Expression<String>? title,
+    Expression<String>? cycleType,
+    Expression<String>? status,
+    Expression<String>? breedingMethod,
+    Expression<String>? sirePatientId,
+    Expression<String>? sireName,
+    Expression<DateTime>? inseminationDate,
+    Expression<DateTime>? expectedDeliveryDate,
+    Expression<String>? latestPregnancyStatus,
+    Expression<DateTime>? nextVisitDate,
+    Expression<String>? notes,
+    Expression<bool>? isPlaceholder,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (caseNumber != null) 'case_number': caseNumber,
+      if (patientId != null) 'patient_id': patientId,
+      if (attendingVetId != null) 'attending_vet_id': attendingVetId,
+      if (title != null) 'title': title,
+      if (cycleType != null) 'cycle_type': cycleType,
+      if (status != null) 'status': status,
+      if (breedingMethod != null) 'breeding_method': breedingMethod,
+      if (sirePatientId != null) 'sire_patient_id': sirePatientId,
+      if (sireName != null) 'sire_name': sireName,
+      if (inseminationDate != null) 'insemination_date': inseminationDate,
+      if (expectedDeliveryDate != null)
+        'expected_delivery_date': expectedDeliveryDate,
+      if (latestPregnancyStatus != null)
+        'latest_pregnancy_status': latestPregnancyStatus,
+      if (nextVisitDate != null) 'next_visit_date': nextVisitDate,
+      if (notes != null) 'notes': notes,
+      if (isPlaceholder != null) 'is_placeholder': isPlaceholder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReproductiveCasesTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? tenantId,
+      Value<String>? caseNumber,
+      Value<String>? patientId,
+      Value<String?>? attendingVetId,
+      Value<String?>? title,
+      Value<String>? cycleType,
+      Value<String>? status,
+      Value<String?>? breedingMethod,
+      Value<String?>? sirePatientId,
+      Value<String?>? sireName,
+      Value<DateTime?>? inseminationDate,
+      Value<DateTime?>? expectedDeliveryDate,
+      Value<String?>? latestPregnancyStatus,
+      Value<DateTime?>? nextVisitDate,
+      Value<String?>? notes,
+      Value<bool>? isPlaceholder,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String>? syncStatus,
+      Value<DateTime?>? lastSyncedAt,
+      Value<int>? rowid}) {
+    return ReproductiveCasesTableCompanion(
+      id: id ?? this.id,
+      tenantId: tenantId ?? this.tenantId,
+      caseNumber: caseNumber ?? this.caseNumber,
+      patientId: patientId ?? this.patientId,
+      attendingVetId: attendingVetId ?? this.attendingVetId,
+      title: title ?? this.title,
+      cycleType: cycleType ?? this.cycleType,
+      status: status ?? this.status,
+      breedingMethod: breedingMethod ?? this.breedingMethod,
+      sirePatientId: sirePatientId ?? this.sirePatientId,
+      sireName: sireName ?? this.sireName,
+      inseminationDate: inseminationDate ?? this.inseminationDate,
+      expectedDeliveryDate: expectedDeliveryDate ?? this.expectedDeliveryDate,
+      latestPregnancyStatus:
+          latestPregnancyStatus ?? this.latestPregnancyStatus,
+      nextVisitDate: nextVisitDate ?? this.nextVisitDate,
+      notes: notes ?? this.notes,
+      isPlaceholder: isPlaceholder ?? this.isPlaceholder,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (caseNumber.present) {
+      map['case_number'] = Variable<String>(caseNumber.value);
+    }
+    if (patientId.present) {
+      map['patient_id'] = Variable<String>(patientId.value);
+    }
+    if (attendingVetId.present) {
+      map['attending_vet_id'] = Variable<String>(attendingVetId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (cycleType.present) {
+      map['cycle_type'] = Variable<String>(cycleType.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (breedingMethod.present) {
+      map['breeding_method'] = Variable<String>(breedingMethod.value);
+    }
+    if (sirePatientId.present) {
+      map['sire_patient_id'] = Variable<String>(sirePatientId.value);
+    }
+    if (sireName.present) {
+      map['sire_name'] = Variable<String>(sireName.value);
+    }
+    if (inseminationDate.present) {
+      map['insemination_date'] = Variable<DateTime>(inseminationDate.value);
+    }
+    if (expectedDeliveryDate.present) {
+      map['expected_delivery_date'] =
+          Variable<DateTime>(expectedDeliveryDate.value);
+    }
+    if (latestPregnancyStatus.present) {
+      map['latest_pregnancy_status'] =
+          Variable<String>(latestPregnancyStatus.value);
+    }
+    if (nextVisitDate.present) {
+      map['next_visit_date'] = Variable<DateTime>(nextVisitDate.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (isPlaceholder.present) {
+      map['is_placeholder'] = Variable<bool>(isPlaceholder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReproductiveCasesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('caseNumber: $caseNumber, ')
+          ..write('patientId: $patientId, ')
+          ..write('attendingVetId: $attendingVetId, ')
+          ..write('title: $title, ')
+          ..write('cycleType: $cycleType, ')
+          ..write('status: $status, ')
+          ..write('breedingMethod: $breedingMethod, ')
+          ..write('sirePatientId: $sirePatientId, ')
+          ..write('sireName: $sireName, ')
+          ..write('inseminationDate: $inseminationDate, ')
+          ..write('expectedDeliveryDate: $expectedDeliveryDate, ')
+          ..write('latestPregnancyStatus: $latestPregnancyStatus, ')
+          ..write('nextVisitDate: $nextVisitDate, ')
+          ..write('notes: $notes, ')
+          ..write('isPlaceholder: $isPlaceholder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReproductiveVisitsTableTable extends ReproductiveVisitsTable
+    with TableInfo<$ReproductiveVisitsTableTable, ReproductiveVisitData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReproductiveVisitsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _reproductiveCaseIdMeta =
+      const VerificationMeta('reproductiveCaseId');
+  @override
+  late final GeneratedColumn<String> reproductiveCaseId =
+      GeneratedColumn<String>('reproductive_case_id', aliasedName, false,
+          type: DriftSqlType.string,
+          requiredDuringInsert: true,
+          defaultConstraints: GeneratedColumn.constraintIsAlways(
+              'REFERENCES reproductive_cases (id)'));
+  static const VerificationMeta _visitNumberMeta =
+      const VerificationMeta('visitNumber');
+  @override
+  late final GeneratedColumn<int> visitNumber = GeneratedColumn<int>(
+      'visit_number', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _visitDateMeta =
+      const VerificationMeta('visitDate');
+  @override
+  late final GeneratedColumn<DateTime> visitDate = GeneratedColumn<DateTime>(
+      'visit_date', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _vetIdMeta = const VerificationMeta('vetId');
+  @override
+  late final GeneratedColumn<String> vetId = GeneratedColumn<String>(
+      'vet_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _pregnancyCheckMeta =
+      const VerificationMeta('pregnancyCheck');
+  @override
+  late final GeneratedColumn<String> pregnancyCheck = GeneratedColumn<String>(
+      'pregnancy_check', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _rightOvaryMeta =
+      const VerificationMeta('rightOvary');
+  @override
+  late final GeneratedColumn<String> rightOvary = GeneratedColumn<String>(
+      'right_ovary', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _leftOvaryMeta =
+      const VerificationMeta('leftOvary');
+  @override
+  late final GeneratedColumn<String> leftOvary = GeneratedColumn<String>(
+      'left_ovary', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _uterineEdemaMeta =
+      const VerificationMeta('uterineEdema');
+  @override
+  late final GeneratedColumn<String> uterineEdema = GeneratedColumn<String>(
+      'uterine_edema', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _cervixMeta = const VerificationMeta('cervix');
+  @override
+  late final GeneratedColumn<String> cervix = GeneratedColumn<String>(
+      'cervix', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _uterineToneMeta =
+      const VerificationMeta('uterineTone');
+  @override
+  late final GeneratedColumn<String> uterineTone = GeneratedColumn<String>(
+      'uterine_tone', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _uterusMeta = const VerificationMeta('uterus');
+  @override
+  late final GeneratedColumn<String> uterus = GeneratedColumn<String>(
+      'uterus', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _inseminationTimeAdviceMeta =
+      const VerificationMeta('inseminationTimeAdvice');
+  @override
+  late final GeneratedColumn<String> inseminationTimeAdvice =
+      GeneratedColumn<String>('insemination_time_advice', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _medicationsNotesMeta =
+      const VerificationMeta('medicationsNotes');
+  @override
+  late final GeneratedColumn<String> medicationsNotes = GeneratedColumn<String>(
+      'medications_notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _nextVisitDateMeta =
+      const VerificationMeta('nextVisitDate');
+  @override
+  late final GeneratedColumn<DateTime> nextVisitDate =
+      GeneratedColumn<DateTime>('next_visit_date', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _isSignedMeta =
+      const VerificationMeta('isSigned');
+  @override
+  late final GeneratedColumn<bool> isSigned = GeneratedColumn<bool>(
+      'is_signed', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_signed" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _signedAtMeta =
+      const VerificationMeta('signedAt');
+  @override
+  late final GeneratedColumn<DateTime> signedAt = GeneratedColumn<DateTime>(
+      'signed_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _signedByMeta =
+      const VerificationMeta('signedBy');
+  @override
+  late final GeneratedColumn<String> signedBy = GeneratedColumn<String>(
+      'signed_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _isPlaceholderMeta =
+      const VerificationMeta('isPlaceholder');
+  @override
+  late final GeneratedColumn<bool> isPlaceholder = GeneratedColumn<bool>(
+      'is_placeholder', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_placeholder" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        tenantId,
+        reproductiveCaseId,
+        visitNumber,
+        visitDate,
+        vetId,
+        pregnancyCheck,
+        rightOvary,
+        leftOvary,
+        uterineEdema,
+        cervix,
+        uterineTone,
+        uterus,
+        inseminationTimeAdvice,
+        medicationsNotes,
+        notes,
+        nextVisitDate,
+        isSigned,
+        signedAt,
+        signedBy,
+        isPlaceholder,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        syncStatus
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reproductive_visits';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ReproductiveVisitData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('reproductive_case_id')) {
+      context.handle(
+          _reproductiveCaseIdMeta,
+          reproductiveCaseId.isAcceptableOrUnknown(
+              data['reproductive_case_id']!, _reproductiveCaseIdMeta));
+    } else if (isInserting) {
+      context.missing(_reproductiveCaseIdMeta);
+    }
+    if (data.containsKey('visit_number')) {
+      context.handle(
+          _visitNumberMeta,
+          visitNumber.isAcceptableOrUnknown(
+              data['visit_number']!, _visitNumberMeta));
+    }
+    if (data.containsKey('visit_date')) {
+      context.handle(_visitDateMeta,
+          visitDate.isAcceptableOrUnknown(data['visit_date']!, _visitDateMeta));
+    } else if (isInserting) {
+      context.missing(_visitDateMeta);
+    }
+    if (data.containsKey('vet_id')) {
+      context.handle(
+          _vetIdMeta, vetId.isAcceptableOrUnknown(data['vet_id']!, _vetIdMeta));
+    }
+    if (data.containsKey('pregnancy_check')) {
+      context.handle(
+          _pregnancyCheckMeta,
+          pregnancyCheck.isAcceptableOrUnknown(
+              data['pregnancy_check']!, _pregnancyCheckMeta));
+    }
+    if (data.containsKey('right_ovary')) {
+      context.handle(
+          _rightOvaryMeta,
+          rightOvary.isAcceptableOrUnknown(
+              data['right_ovary']!, _rightOvaryMeta));
+    }
+    if (data.containsKey('left_ovary')) {
+      context.handle(_leftOvaryMeta,
+          leftOvary.isAcceptableOrUnknown(data['left_ovary']!, _leftOvaryMeta));
+    }
+    if (data.containsKey('uterine_edema')) {
+      context.handle(
+          _uterineEdemaMeta,
+          uterineEdema.isAcceptableOrUnknown(
+              data['uterine_edema']!, _uterineEdemaMeta));
+    }
+    if (data.containsKey('cervix')) {
+      context.handle(_cervixMeta,
+          cervix.isAcceptableOrUnknown(data['cervix']!, _cervixMeta));
+    }
+    if (data.containsKey('uterine_tone')) {
+      context.handle(
+          _uterineToneMeta,
+          uterineTone.isAcceptableOrUnknown(
+              data['uterine_tone']!, _uterineToneMeta));
+    }
+    if (data.containsKey('uterus')) {
+      context.handle(_uterusMeta,
+          uterus.isAcceptableOrUnknown(data['uterus']!, _uterusMeta));
+    }
+    if (data.containsKey('insemination_time_advice')) {
+      context.handle(
+          _inseminationTimeAdviceMeta,
+          inseminationTimeAdvice.isAcceptableOrUnknown(
+              data['insemination_time_advice']!, _inseminationTimeAdviceMeta));
+    }
+    if (data.containsKey('medications_notes')) {
+      context.handle(
+          _medicationsNotesMeta,
+          medicationsNotes.isAcceptableOrUnknown(
+              data['medications_notes']!, _medicationsNotesMeta));
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('next_visit_date')) {
+      context.handle(
+          _nextVisitDateMeta,
+          nextVisitDate.isAcceptableOrUnknown(
+              data['next_visit_date']!, _nextVisitDateMeta));
+    }
+    if (data.containsKey('is_signed')) {
+      context.handle(_isSignedMeta,
+          isSigned.isAcceptableOrUnknown(data['is_signed']!, _isSignedMeta));
+    }
+    if (data.containsKey('signed_at')) {
+      context.handle(_signedAtMeta,
+          signedAt.isAcceptableOrUnknown(data['signed_at']!, _signedAtMeta));
+    }
+    if (data.containsKey('signed_by')) {
+      context.handle(_signedByMeta,
+          signedBy.isAcceptableOrUnknown(data['signed_by']!, _signedByMeta));
+    }
+    if (data.containsKey('is_placeholder')) {
+      context.handle(
+          _isPlaceholderMeta,
+          isPlaceholder.isAcceptableOrUnknown(
+              data['is_placeholder']!, _isPlaceholderMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReproductiveVisitData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReproductiveVisitData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      reproductiveCaseId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}reproductive_case_id'])!,
+      visitNumber: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}visit_number'])!,
+      visitDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}visit_date'])!,
+      vetId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}vet_id']),
+      pregnancyCheck: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}pregnancy_check']),
+      rightOvary: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}right_ovary']),
+      leftOvary: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}left_ovary']),
+      uterineEdema: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}uterine_edema']),
+      cervix: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}cervix']),
+      uterineTone: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}uterine_tone']),
+      uterus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}uterus']),
+      inseminationTimeAdvice: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}insemination_time_advice']),
+      medicationsNotes: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}medications_notes']),
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      nextVisitDate: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}next_visit_date']),
+      isSigned: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_signed'])!,
+      signedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}signed_at']),
+      signedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}signed_by']),
+      isPlaceholder: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_placeholder'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+    );
+  }
+
+  @override
+  $ReproductiveVisitsTableTable createAlias(String alias) {
+    return $ReproductiveVisitsTableTable(attachedDatabase, alias);
+  }
+}
+
+class ReproductiveVisitData extends DataClass
+    implements Insertable<ReproductiveVisitData> {
+  final String id;
+  final String tenantId;
+  final String reproductiveCaseId;
+  final int visitNumber;
+  final DateTime visitDate;
+  final String? vetId;
+  final String? pregnancyCheck;
+  final String? rightOvary;
+  final String? leftOvary;
+  final String? uterineEdema;
+
+  /// JSON array string of CervixState values
+  final String? cervix;
+  final String? uterineTone;
+  final String? uterus;
+
+  /// JSON array string of InseminationTimeAdvice values
+  final String? inseminationTimeAdvice;
+  final String? medicationsNotes;
+  final String? notes;
+  final DateTime? nextVisitDate;
+  final bool isSigned;
+  final DateTime? signedAt;
+  final String? signedBy;
+  final bool isPlaceholder;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String syncStatus;
+  const ReproductiveVisitData(
+      {required this.id,
+      required this.tenantId,
+      required this.reproductiveCaseId,
+      required this.visitNumber,
+      required this.visitDate,
+      this.vetId,
+      this.pregnancyCheck,
+      this.rightOvary,
+      this.leftOvary,
+      this.uterineEdema,
+      this.cervix,
+      this.uterineTone,
+      this.uterus,
+      this.inseminationTimeAdvice,
+      this.medicationsNotes,
+      this.notes,
+      this.nextVisitDate,
+      required this.isSigned,
+      this.signedAt,
+      this.signedBy,
+      required this.isPlaceholder,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      required this.syncStatus});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['reproductive_case_id'] = Variable<String>(reproductiveCaseId);
+    map['visit_number'] = Variable<int>(visitNumber);
+    map['visit_date'] = Variable<DateTime>(visitDate);
+    if (!nullToAbsent || vetId != null) {
+      map['vet_id'] = Variable<String>(vetId);
+    }
+    if (!nullToAbsent || pregnancyCheck != null) {
+      map['pregnancy_check'] = Variable<String>(pregnancyCheck);
+    }
+    if (!nullToAbsent || rightOvary != null) {
+      map['right_ovary'] = Variable<String>(rightOvary);
+    }
+    if (!nullToAbsent || leftOvary != null) {
+      map['left_ovary'] = Variable<String>(leftOvary);
+    }
+    if (!nullToAbsent || uterineEdema != null) {
+      map['uterine_edema'] = Variable<String>(uterineEdema);
+    }
+    if (!nullToAbsent || cervix != null) {
+      map['cervix'] = Variable<String>(cervix);
+    }
+    if (!nullToAbsent || uterineTone != null) {
+      map['uterine_tone'] = Variable<String>(uterineTone);
+    }
+    if (!nullToAbsent || uterus != null) {
+      map['uterus'] = Variable<String>(uterus);
+    }
+    if (!nullToAbsent || inseminationTimeAdvice != null) {
+      map['insemination_time_advice'] =
+          Variable<String>(inseminationTimeAdvice);
+    }
+    if (!nullToAbsent || medicationsNotes != null) {
+      map['medications_notes'] = Variable<String>(medicationsNotes);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || nextVisitDate != null) {
+      map['next_visit_date'] = Variable<DateTime>(nextVisitDate);
+    }
+    map['is_signed'] = Variable<bool>(isSigned);
+    if (!nullToAbsent || signedAt != null) {
+      map['signed_at'] = Variable<DateTime>(signedAt);
+    }
+    if (!nullToAbsent || signedBy != null) {
+      map['signed_by'] = Variable<String>(signedBy);
+    }
+    map['is_placeholder'] = Variable<bool>(isPlaceholder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  ReproductiveVisitsTableCompanion toCompanion(bool nullToAbsent) {
+    return ReproductiveVisitsTableCompanion(
+      id: Value(id),
+      tenantId: Value(tenantId),
+      reproductiveCaseId: Value(reproductiveCaseId),
+      visitNumber: Value(visitNumber),
+      visitDate: Value(visitDate),
+      vetId:
+          vetId == null && nullToAbsent ? const Value.absent() : Value(vetId),
+      pregnancyCheck: pregnancyCheck == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pregnancyCheck),
+      rightOvary: rightOvary == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightOvary),
+      leftOvary: leftOvary == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftOvary),
+      uterineEdema: uterineEdema == null && nullToAbsent
+          ? const Value.absent()
+          : Value(uterineEdema),
+      cervix:
+          cervix == null && nullToAbsent ? const Value.absent() : Value(cervix),
+      uterineTone: uterineTone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(uterineTone),
+      uterus:
+          uterus == null && nullToAbsent ? const Value.absent() : Value(uterus),
+      inseminationTimeAdvice: inseminationTimeAdvice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(inseminationTimeAdvice),
+      medicationsNotes: medicationsNotes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(medicationsNotes),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      nextVisitDate: nextVisitDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextVisitDate),
+      isSigned: Value(isSigned),
+      signedAt: signedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(signedAt),
+      signedBy: signedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(signedBy),
+      isPlaceholder: Value(isPlaceholder),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory ReproductiveVisitData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReproductiveVisitData(
+      id: serializer.fromJson<String>(json['id']),
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      reproductiveCaseId:
+          serializer.fromJson<String>(json['reproductiveCaseId']),
+      visitNumber: serializer.fromJson<int>(json['visitNumber']),
+      visitDate: serializer.fromJson<DateTime>(json['visitDate']),
+      vetId: serializer.fromJson<String?>(json['vetId']),
+      pregnancyCheck: serializer.fromJson<String?>(json['pregnancyCheck']),
+      rightOvary: serializer.fromJson<String?>(json['rightOvary']),
+      leftOvary: serializer.fromJson<String?>(json['leftOvary']),
+      uterineEdema: serializer.fromJson<String?>(json['uterineEdema']),
+      cervix: serializer.fromJson<String?>(json['cervix']),
+      uterineTone: serializer.fromJson<String?>(json['uterineTone']),
+      uterus: serializer.fromJson<String?>(json['uterus']),
+      inseminationTimeAdvice:
+          serializer.fromJson<String?>(json['inseminationTimeAdvice']),
+      medicationsNotes: serializer.fromJson<String?>(json['medicationsNotes']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      nextVisitDate: serializer.fromJson<DateTime?>(json['nextVisitDate']),
+      isSigned: serializer.fromJson<bool>(json['isSigned']),
+      signedAt: serializer.fromJson<DateTime?>(json['signedAt']),
+      signedBy: serializer.fromJson<String?>(json['signedBy']),
+      isPlaceholder: serializer.fromJson<bool>(json['isPlaceholder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tenantId': serializer.toJson<String>(tenantId),
+      'reproductiveCaseId': serializer.toJson<String>(reproductiveCaseId),
+      'visitNumber': serializer.toJson<int>(visitNumber),
+      'visitDate': serializer.toJson<DateTime>(visitDate),
+      'vetId': serializer.toJson<String?>(vetId),
+      'pregnancyCheck': serializer.toJson<String?>(pregnancyCheck),
+      'rightOvary': serializer.toJson<String?>(rightOvary),
+      'leftOvary': serializer.toJson<String?>(leftOvary),
+      'uterineEdema': serializer.toJson<String?>(uterineEdema),
+      'cervix': serializer.toJson<String?>(cervix),
+      'uterineTone': serializer.toJson<String?>(uterineTone),
+      'uterus': serializer.toJson<String?>(uterus),
+      'inseminationTimeAdvice':
+          serializer.toJson<String?>(inseminationTimeAdvice),
+      'medicationsNotes': serializer.toJson<String?>(medicationsNotes),
+      'notes': serializer.toJson<String?>(notes),
+      'nextVisitDate': serializer.toJson<DateTime?>(nextVisitDate),
+      'isSigned': serializer.toJson<bool>(isSigned),
+      'signedAt': serializer.toJson<DateTime?>(signedAt),
+      'signedBy': serializer.toJson<String?>(signedBy),
+      'isPlaceholder': serializer.toJson<bool>(isPlaceholder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  ReproductiveVisitData copyWith(
+          {String? id,
+          String? tenantId,
+          String? reproductiveCaseId,
+          int? visitNumber,
+          DateTime? visitDate,
+          Value<String?> vetId = const Value.absent(),
+          Value<String?> pregnancyCheck = const Value.absent(),
+          Value<String?> rightOvary = const Value.absent(),
+          Value<String?> leftOvary = const Value.absent(),
+          Value<String?> uterineEdema = const Value.absent(),
+          Value<String?> cervix = const Value.absent(),
+          Value<String?> uterineTone = const Value.absent(),
+          Value<String?> uterus = const Value.absent(),
+          Value<String?> inseminationTimeAdvice = const Value.absent(),
+          Value<String?> medicationsNotes = const Value.absent(),
+          Value<String?> notes = const Value.absent(),
+          Value<DateTime?> nextVisitDate = const Value.absent(),
+          bool? isSigned,
+          Value<DateTime?> signedAt = const Value.absent(),
+          Value<String?> signedBy = const Value.absent(),
+          bool? isPlaceholder,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? syncStatus}) =>
+      ReproductiveVisitData(
+        id: id ?? this.id,
+        tenantId: tenantId ?? this.tenantId,
+        reproductiveCaseId: reproductiveCaseId ?? this.reproductiveCaseId,
+        visitNumber: visitNumber ?? this.visitNumber,
+        visitDate: visitDate ?? this.visitDate,
+        vetId: vetId.present ? vetId.value : this.vetId,
+        pregnancyCheck:
+            pregnancyCheck.present ? pregnancyCheck.value : this.pregnancyCheck,
+        rightOvary: rightOvary.present ? rightOvary.value : this.rightOvary,
+        leftOvary: leftOvary.present ? leftOvary.value : this.leftOvary,
+        uterineEdema:
+            uterineEdema.present ? uterineEdema.value : this.uterineEdema,
+        cervix: cervix.present ? cervix.value : this.cervix,
+        uterineTone: uterineTone.present ? uterineTone.value : this.uterineTone,
+        uterus: uterus.present ? uterus.value : this.uterus,
+        inseminationTimeAdvice: inseminationTimeAdvice.present
+            ? inseminationTimeAdvice.value
+            : this.inseminationTimeAdvice,
+        medicationsNotes: medicationsNotes.present
+            ? medicationsNotes.value
+            : this.medicationsNotes,
+        notes: notes.present ? notes.value : this.notes,
+        nextVisitDate:
+            nextVisitDate.present ? nextVisitDate.value : this.nextVisitDate,
+        isSigned: isSigned ?? this.isSigned,
+        signedAt: signedAt.present ? signedAt.value : this.signedAt,
+        signedBy: signedBy.present ? signedBy.value : this.signedBy,
+        isPlaceholder: isPlaceholder ?? this.isPlaceholder,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        syncStatus: syncStatus ?? this.syncStatus,
+      );
+  ReproductiveVisitData copyWithCompanion(
+      ReproductiveVisitsTableCompanion data) {
+    return ReproductiveVisitData(
+      id: data.id.present ? data.id.value : this.id,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      reproductiveCaseId: data.reproductiveCaseId.present
+          ? data.reproductiveCaseId.value
+          : this.reproductiveCaseId,
+      visitNumber:
+          data.visitNumber.present ? data.visitNumber.value : this.visitNumber,
+      visitDate: data.visitDate.present ? data.visitDate.value : this.visitDate,
+      vetId: data.vetId.present ? data.vetId.value : this.vetId,
+      pregnancyCheck: data.pregnancyCheck.present
+          ? data.pregnancyCheck.value
+          : this.pregnancyCheck,
+      rightOvary:
+          data.rightOvary.present ? data.rightOvary.value : this.rightOvary,
+      leftOvary: data.leftOvary.present ? data.leftOvary.value : this.leftOvary,
+      uterineEdema: data.uterineEdema.present
+          ? data.uterineEdema.value
+          : this.uterineEdema,
+      cervix: data.cervix.present ? data.cervix.value : this.cervix,
+      uterineTone:
+          data.uterineTone.present ? data.uterineTone.value : this.uterineTone,
+      uterus: data.uterus.present ? data.uterus.value : this.uterus,
+      inseminationTimeAdvice: data.inseminationTimeAdvice.present
+          ? data.inseminationTimeAdvice.value
+          : this.inseminationTimeAdvice,
+      medicationsNotes: data.medicationsNotes.present
+          ? data.medicationsNotes.value
+          : this.medicationsNotes,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      nextVisitDate: data.nextVisitDate.present
+          ? data.nextVisitDate.value
+          : this.nextVisitDate,
+      isSigned: data.isSigned.present ? data.isSigned.value : this.isSigned,
+      signedAt: data.signedAt.present ? data.signedAt.value : this.signedAt,
+      signedBy: data.signedBy.present ? data.signedBy.value : this.signedBy,
+      isPlaceholder: data.isPlaceholder.present
+          ? data.isPlaceholder.value
+          : this.isPlaceholder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReproductiveVisitData(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('reproductiveCaseId: $reproductiveCaseId, ')
+          ..write('visitNumber: $visitNumber, ')
+          ..write('visitDate: $visitDate, ')
+          ..write('vetId: $vetId, ')
+          ..write('pregnancyCheck: $pregnancyCheck, ')
+          ..write('rightOvary: $rightOvary, ')
+          ..write('leftOvary: $leftOvary, ')
+          ..write('uterineEdema: $uterineEdema, ')
+          ..write('cervix: $cervix, ')
+          ..write('uterineTone: $uterineTone, ')
+          ..write('uterus: $uterus, ')
+          ..write('inseminationTimeAdvice: $inseminationTimeAdvice, ')
+          ..write('medicationsNotes: $medicationsNotes, ')
+          ..write('notes: $notes, ')
+          ..write('nextVisitDate: $nextVisitDate, ')
+          ..write('isSigned: $isSigned, ')
+          ..write('signedAt: $signedAt, ')
+          ..write('signedBy: $signedBy, ')
+          ..write('isPlaceholder: $isPlaceholder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        tenantId,
+        reproductiveCaseId,
+        visitNumber,
+        visitDate,
+        vetId,
+        pregnancyCheck,
+        rightOvary,
+        leftOvary,
+        uterineEdema,
+        cervix,
+        uterineTone,
+        uterus,
+        inseminationTimeAdvice,
+        medicationsNotes,
+        notes,
+        nextVisitDate,
+        isSigned,
+        signedAt,
+        signedBy,
+        isPlaceholder,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        syncStatus
+      ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReproductiveVisitData &&
+          other.id == this.id &&
+          other.tenantId == this.tenantId &&
+          other.reproductiveCaseId == this.reproductiveCaseId &&
+          other.visitNumber == this.visitNumber &&
+          other.visitDate == this.visitDate &&
+          other.vetId == this.vetId &&
+          other.pregnancyCheck == this.pregnancyCheck &&
+          other.rightOvary == this.rightOvary &&
+          other.leftOvary == this.leftOvary &&
+          other.uterineEdema == this.uterineEdema &&
+          other.cervix == this.cervix &&
+          other.uterineTone == this.uterineTone &&
+          other.uterus == this.uterus &&
+          other.inseminationTimeAdvice == this.inseminationTimeAdvice &&
+          other.medicationsNotes == this.medicationsNotes &&
+          other.notes == this.notes &&
+          other.nextVisitDate == this.nextVisitDate &&
+          other.isSigned == this.isSigned &&
+          other.signedAt == this.signedAt &&
+          other.signedBy == this.signedBy &&
+          other.isPlaceholder == this.isPlaceholder &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class ReproductiveVisitsTableCompanion
+    extends UpdateCompanion<ReproductiveVisitData> {
+  final Value<String> id;
+  final Value<String> tenantId;
+  final Value<String> reproductiveCaseId;
+  final Value<int> visitNumber;
+  final Value<DateTime> visitDate;
+  final Value<String?> vetId;
+  final Value<String?> pregnancyCheck;
+  final Value<String?> rightOvary;
+  final Value<String?> leftOvary;
+  final Value<String?> uterineEdema;
+  final Value<String?> cervix;
+  final Value<String?> uterineTone;
+  final Value<String?> uterus;
+  final Value<String?> inseminationTimeAdvice;
+  final Value<String?> medicationsNotes;
+  final Value<String?> notes;
+  final Value<DateTime?> nextVisitDate;
+  final Value<bool> isSigned;
+  final Value<DateTime?> signedAt;
+  final Value<String?> signedBy;
+  final Value<bool> isPlaceholder;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const ReproductiveVisitsTableCompanion({
+    this.id = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.reproductiveCaseId = const Value.absent(),
+    this.visitNumber = const Value.absent(),
+    this.visitDate = const Value.absent(),
+    this.vetId = const Value.absent(),
+    this.pregnancyCheck = const Value.absent(),
+    this.rightOvary = const Value.absent(),
+    this.leftOvary = const Value.absent(),
+    this.uterineEdema = const Value.absent(),
+    this.cervix = const Value.absent(),
+    this.uterineTone = const Value.absent(),
+    this.uterus = const Value.absent(),
+    this.inseminationTimeAdvice = const Value.absent(),
+    this.medicationsNotes = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.nextVisitDate = const Value.absent(),
+    this.isSigned = const Value.absent(),
+    this.signedAt = const Value.absent(),
+    this.signedBy = const Value.absent(),
+    this.isPlaceholder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReproductiveVisitsTableCompanion.insert({
+    required String id,
+    required String tenantId,
+    required String reproductiveCaseId,
+    this.visitNumber = const Value.absent(),
+    required DateTime visitDate,
+    this.vetId = const Value.absent(),
+    this.pregnancyCheck = const Value.absent(),
+    this.rightOvary = const Value.absent(),
+    this.leftOvary = const Value.absent(),
+    this.uterineEdema = const Value.absent(),
+    this.cervix = const Value.absent(),
+    this.uterineTone = const Value.absent(),
+    this.uterus = const Value.absent(),
+    this.inseminationTimeAdvice = const Value.absent(),
+    this.medicationsNotes = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.nextVisitDate = const Value.absent(),
+    this.isSigned = const Value.absent(),
+    this.signedAt = const Value.absent(),
+    this.signedBy = const Value.absent(),
+    this.isPlaceholder = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        tenantId = Value(tenantId),
+        reproductiveCaseId = Value(reproductiveCaseId),
+        visitDate = Value(visitDate),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<ReproductiveVisitData> custom({
+    Expression<String>? id,
+    Expression<String>? tenantId,
+    Expression<String>? reproductiveCaseId,
+    Expression<int>? visitNumber,
+    Expression<DateTime>? visitDate,
+    Expression<String>? vetId,
+    Expression<String>? pregnancyCheck,
+    Expression<String>? rightOvary,
+    Expression<String>? leftOvary,
+    Expression<String>? uterineEdema,
+    Expression<String>? cervix,
+    Expression<String>? uterineTone,
+    Expression<String>? uterus,
+    Expression<String>? inseminationTimeAdvice,
+    Expression<String>? medicationsNotes,
+    Expression<String>? notes,
+    Expression<DateTime>? nextVisitDate,
+    Expression<bool>? isSigned,
+    Expression<DateTime>? signedAt,
+    Expression<String>? signedBy,
+    Expression<bool>? isPlaceholder,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (reproductiveCaseId != null)
+        'reproductive_case_id': reproductiveCaseId,
+      if (visitNumber != null) 'visit_number': visitNumber,
+      if (visitDate != null) 'visit_date': visitDate,
+      if (vetId != null) 'vet_id': vetId,
+      if (pregnancyCheck != null) 'pregnancy_check': pregnancyCheck,
+      if (rightOvary != null) 'right_ovary': rightOvary,
+      if (leftOvary != null) 'left_ovary': leftOvary,
+      if (uterineEdema != null) 'uterine_edema': uterineEdema,
+      if (cervix != null) 'cervix': cervix,
+      if (uterineTone != null) 'uterine_tone': uterineTone,
+      if (uterus != null) 'uterus': uterus,
+      if (inseminationTimeAdvice != null)
+        'insemination_time_advice': inseminationTimeAdvice,
+      if (medicationsNotes != null) 'medications_notes': medicationsNotes,
+      if (notes != null) 'notes': notes,
+      if (nextVisitDate != null) 'next_visit_date': nextVisitDate,
+      if (isSigned != null) 'is_signed': isSigned,
+      if (signedAt != null) 'signed_at': signedAt,
+      if (signedBy != null) 'signed_by': signedBy,
+      if (isPlaceholder != null) 'is_placeholder': isPlaceholder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReproductiveVisitsTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? tenantId,
+      Value<String>? reproductiveCaseId,
+      Value<int>? visitNumber,
+      Value<DateTime>? visitDate,
+      Value<String?>? vetId,
+      Value<String?>? pregnancyCheck,
+      Value<String?>? rightOvary,
+      Value<String?>? leftOvary,
+      Value<String?>? uterineEdema,
+      Value<String?>? cervix,
+      Value<String?>? uterineTone,
+      Value<String?>? uterus,
+      Value<String?>? inseminationTimeAdvice,
+      Value<String?>? medicationsNotes,
+      Value<String?>? notes,
+      Value<DateTime?>? nextVisitDate,
+      Value<bool>? isSigned,
+      Value<DateTime?>? signedAt,
+      Value<String?>? signedBy,
+      Value<bool>? isPlaceholder,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String>? syncStatus,
+      Value<int>? rowid}) {
+    return ReproductiveVisitsTableCompanion(
+      id: id ?? this.id,
+      tenantId: tenantId ?? this.tenantId,
+      reproductiveCaseId: reproductiveCaseId ?? this.reproductiveCaseId,
+      visitNumber: visitNumber ?? this.visitNumber,
+      visitDate: visitDate ?? this.visitDate,
+      vetId: vetId ?? this.vetId,
+      pregnancyCheck: pregnancyCheck ?? this.pregnancyCheck,
+      rightOvary: rightOvary ?? this.rightOvary,
+      leftOvary: leftOvary ?? this.leftOvary,
+      uterineEdema: uterineEdema ?? this.uterineEdema,
+      cervix: cervix ?? this.cervix,
+      uterineTone: uterineTone ?? this.uterineTone,
+      uterus: uterus ?? this.uterus,
+      inseminationTimeAdvice:
+          inseminationTimeAdvice ?? this.inseminationTimeAdvice,
+      medicationsNotes: medicationsNotes ?? this.medicationsNotes,
+      notes: notes ?? this.notes,
+      nextVisitDate: nextVisitDate ?? this.nextVisitDate,
+      isSigned: isSigned ?? this.isSigned,
+      signedAt: signedAt ?? this.signedAt,
+      signedBy: signedBy ?? this.signedBy,
+      isPlaceholder: isPlaceholder ?? this.isPlaceholder,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (reproductiveCaseId.present) {
+      map['reproductive_case_id'] = Variable<String>(reproductiveCaseId.value);
+    }
+    if (visitNumber.present) {
+      map['visit_number'] = Variable<int>(visitNumber.value);
+    }
+    if (visitDate.present) {
+      map['visit_date'] = Variable<DateTime>(visitDate.value);
+    }
+    if (vetId.present) {
+      map['vet_id'] = Variable<String>(vetId.value);
+    }
+    if (pregnancyCheck.present) {
+      map['pregnancy_check'] = Variable<String>(pregnancyCheck.value);
+    }
+    if (rightOvary.present) {
+      map['right_ovary'] = Variable<String>(rightOvary.value);
+    }
+    if (leftOvary.present) {
+      map['left_ovary'] = Variable<String>(leftOvary.value);
+    }
+    if (uterineEdema.present) {
+      map['uterine_edema'] = Variable<String>(uterineEdema.value);
+    }
+    if (cervix.present) {
+      map['cervix'] = Variable<String>(cervix.value);
+    }
+    if (uterineTone.present) {
+      map['uterine_tone'] = Variable<String>(uterineTone.value);
+    }
+    if (uterus.present) {
+      map['uterus'] = Variable<String>(uterus.value);
+    }
+    if (inseminationTimeAdvice.present) {
+      map['insemination_time_advice'] =
+          Variable<String>(inseminationTimeAdvice.value);
+    }
+    if (medicationsNotes.present) {
+      map['medications_notes'] = Variable<String>(medicationsNotes.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (nextVisitDate.present) {
+      map['next_visit_date'] = Variable<DateTime>(nextVisitDate.value);
+    }
+    if (isSigned.present) {
+      map['is_signed'] = Variable<bool>(isSigned.value);
+    }
+    if (signedAt.present) {
+      map['signed_at'] = Variable<DateTime>(signedAt.value);
+    }
+    if (signedBy.present) {
+      map['signed_by'] = Variable<String>(signedBy.value);
+    }
+    if (isPlaceholder.present) {
+      map['is_placeholder'] = Variable<bool>(isPlaceholder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReproductiveVisitsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('reproductiveCaseId: $reproductiveCaseId, ')
+          ..write('visitNumber: $visitNumber, ')
+          ..write('visitDate: $visitDate, ')
+          ..write('vetId: $vetId, ')
+          ..write('pregnancyCheck: $pregnancyCheck, ')
+          ..write('rightOvary: $rightOvary, ')
+          ..write('leftOvary: $leftOvary, ')
+          ..write('uterineEdema: $uterineEdema, ')
+          ..write('cervix: $cervix, ')
+          ..write('uterineTone: $uterineTone, ')
+          ..write('uterus: $uterus, ')
+          ..write('inseminationTimeAdvice: $inseminationTimeAdvice, ')
+          ..write('medicationsNotes: $medicationsNotes, ')
+          ..write('notes: $notes, ')
+          ..write('nextVisitDate: $nextVisitDate, ')
+          ..write('isSigned: $isSigned, ')
+          ..write('signedAt: $signedAt, ')
+          ..write('signedBy: $signedBy, ')
+          ..write('isPlaceholder: $isPlaceholder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReproductiveDosesTableTable extends ReproductiveDosesTable
+    with TableInfo<$ReproductiveDosesTableTable, ReproductiveDoseData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReproductiveDosesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _reproductiveCaseIdMeta =
+      const VerificationMeta('reproductiveCaseId');
+  @override
+  late final GeneratedColumn<String> reproductiveCaseId =
+      GeneratedColumn<String>('reproductive_case_id', aliasedName, false,
+          type: DriftSqlType.string,
+          requiredDuringInsert: true,
+          defaultConstraints: GeneratedColumn.constraintIsAlways(
+              'REFERENCES reproductive_cases (id)'));
+  static const VerificationMeta _reproductiveVisitIdMeta =
+      const VerificationMeta('reproductiveVisitId');
+  @override
+  late final GeneratedColumn<String> reproductiveVisitId =
+      GeneratedColumn<String>('reproductive_visit_id', aliasedName, false,
+          type: DriftSqlType.string,
+          requiredDuringInsert: true,
+          defaultConstraints: GeneratedColumn.constraintIsAlways(
+              'REFERENCES reproductive_visits (id)'));
+  static const VerificationMeta _patientIdMeta =
+      const VerificationMeta('patientId');
+  @override
+  late final GeneratedColumn<String> patientId = GeneratedColumn<String>(
+      'patient_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _productIdMeta =
+      const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+      'product_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _medicineNameMeta =
+      const VerificationMeta('medicineName');
+  @override
+  late final GeneratedColumn<String> medicineName = GeneratedColumn<String>(
+      'medicine_name', aliasedName, false,
+      additionalChecks:
+          GeneratedColumn.checkTextLength(minTextLength: 1, maxTextLength: 255),
+      type: DriftSqlType.string,
+      requiredDuringInsert: true);
+  static const VerificationMeta _doseQuantityMeta =
+      const VerificationMeta('doseQuantity');
+  @override
+  late final GeneratedColumn<String> doseQuantity = GeneratedColumn<String>(
+      'dose_quantity', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+      'unit', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _routeMeta = const VerificationMeta('route');
+  @override
+  late final GeneratedColumn<String> route = GeneratedColumn<String>(
+      'route', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _clinicalNotesMeta =
+      const VerificationMeta('clinicalNotes');
+  @override
+  late final GeneratedColumn<String> clinicalNotes = GeneratedColumn<String>(
+      'clinical_notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _veterinarianIdMeta =
+      const VerificationMeta('veterinarianId');
+  @override
+  late final GeneratedColumn<String> veterinarianId = GeneratedColumn<String>(
+      'veterinarian_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _veterinarianNameMeta =
+      const VerificationMeta('veterinarianName');
+  @override
+  late final GeneratedColumn<String> veterinarianName = GeneratedColumn<String>(
+      'veterinarian_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _administeredAtMeta =
+      const VerificationMeta('administeredAt');
+  @override
+  late final GeneratedColumn<DateTime> administeredAt =
+      GeneratedColumn<DateTime>('administered_at', aliasedName, false,
+          type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        tenantId,
+        reproductiveCaseId,
+        reproductiveVisitId,
+        patientId,
+        productId,
+        medicineName,
+        doseQuantity,
+        unit,
+        route,
+        clinicalNotes,
+        veterinarianId,
+        veterinarianName,
+        administeredAt,
+        createdAt,
+        syncStatus
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reproductive_doses';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ReproductiveDoseData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('reproductive_case_id')) {
+      context.handle(
+          _reproductiveCaseIdMeta,
+          reproductiveCaseId.isAcceptableOrUnknown(
+              data['reproductive_case_id']!, _reproductiveCaseIdMeta));
+    } else if (isInserting) {
+      context.missing(_reproductiveCaseIdMeta);
+    }
+    if (data.containsKey('reproductive_visit_id')) {
+      context.handle(
+          _reproductiveVisitIdMeta,
+          reproductiveVisitId.isAcceptableOrUnknown(
+              data['reproductive_visit_id']!, _reproductiveVisitIdMeta));
+    } else if (isInserting) {
+      context.missing(_reproductiveVisitIdMeta);
+    }
+    if (data.containsKey('patient_id')) {
+      context.handle(_patientIdMeta,
+          patientId.isAcceptableOrUnknown(data['patient_id']!, _patientIdMeta));
+    } else if (isInserting) {
+      context.missing(_patientIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(_productIdMeta,
+          productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta));
+    }
+    if (data.containsKey('medicine_name')) {
+      context.handle(
+          _medicineNameMeta,
+          medicineName.isAcceptableOrUnknown(
+              data['medicine_name']!, _medicineNameMeta));
+    } else if (isInserting) {
+      context.missing(_medicineNameMeta);
+    }
+    if (data.containsKey('dose_quantity')) {
+      context.handle(
+          _doseQuantityMeta,
+          doseQuantity.isAcceptableOrUnknown(
+              data['dose_quantity']!, _doseQuantityMeta));
+    } else if (isInserting) {
+      context.missing(_doseQuantityMeta);
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+          _unitMeta, unit.isAcceptableOrUnknown(data['unit']!, _unitMeta));
+    } else if (isInserting) {
+      context.missing(_unitMeta);
+    }
+    if (data.containsKey('route')) {
+      context.handle(
+          _routeMeta, route.isAcceptableOrUnknown(data['route']!, _routeMeta));
+    }
+    if (data.containsKey('clinical_notes')) {
+      context.handle(
+          _clinicalNotesMeta,
+          clinicalNotes.isAcceptableOrUnknown(
+              data['clinical_notes']!, _clinicalNotesMeta));
+    }
+    if (data.containsKey('veterinarian_id')) {
+      context.handle(
+          _veterinarianIdMeta,
+          veterinarianId.isAcceptableOrUnknown(
+              data['veterinarian_id']!, _veterinarianIdMeta));
+    }
+    if (data.containsKey('veterinarian_name')) {
+      context.handle(
+          _veterinarianNameMeta,
+          veterinarianName.isAcceptableOrUnknown(
+              data['veterinarian_name']!, _veterinarianNameMeta));
+    }
+    if (data.containsKey('administered_at')) {
+      context.handle(
+          _administeredAtMeta,
+          administeredAt.isAcceptableOrUnknown(
+              data['administered_at']!, _administeredAtMeta));
+    } else if (isInserting) {
+      context.missing(_administeredAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReproductiveDoseData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReproductiveDoseData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      reproductiveCaseId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}reproductive_case_id'])!,
+      reproductiveVisitId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}reproductive_visit_id'])!,
+      patientId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}patient_id'])!,
+      productId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}product_id']),
+      medicineName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}medicine_name'])!,
+      doseQuantity: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}dose_quantity'])!,
+      unit: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}unit'])!,
+      route: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}route']),
+      clinicalNotes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}clinical_notes']),
+      veterinarianId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}veterinarian_id']),
+      veterinarianName: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}veterinarian_name']),
+      administeredAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}administered_at'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+    );
+  }
+
+  @override
+  $ReproductiveDosesTableTable createAlias(String alias) {
+    return $ReproductiveDosesTableTable(attachedDatabase, alias);
+  }
+}
+
+class ReproductiveDoseData extends DataClass
+    implements Insertable<ReproductiveDoseData> {
+  final String id;
+  final String tenantId;
+  final String reproductiveCaseId;
+  final String reproductiveVisitId;
+  final String patientId;
+  final String? productId;
+  final String medicineName;
+  final String doseQuantity;
+  final String unit;
+  final String? route;
+  final String? clinicalNotes;
+  final String? veterinarianId;
+  final String? veterinarianName;
+  final DateTime administeredAt;
+  final DateTime createdAt;
+  final String syncStatus;
+  const ReproductiveDoseData(
+      {required this.id,
+      required this.tenantId,
+      required this.reproductiveCaseId,
+      required this.reproductiveVisitId,
+      required this.patientId,
+      this.productId,
+      required this.medicineName,
+      required this.doseQuantity,
+      required this.unit,
+      this.route,
+      this.clinicalNotes,
+      this.veterinarianId,
+      this.veterinarianName,
+      required this.administeredAt,
+      required this.createdAt,
+      required this.syncStatus});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['reproductive_case_id'] = Variable<String>(reproductiveCaseId);
+    map['reproductive_visit_id'] = Variable<String>(reproductiveVisitId);
+    map['patient_id'] = Variable<String>(patientId);
+    if (!nullToAbsent || productId != null) {
+      map['product_id'] = Variable<String>(productId);
+    }
+    map['medicine_name'] = Variable<String>(medicineName);
+    map['dose_quantity'] = Variable<String>(doseQuantity);
+    map['unit'] = Variable<String>(unit);
+    if (!nullToAbsent || route != null) {
+      map['route'] = Variable<String>(route);
+    }
+    if (!nullToAbsent || clinicalNotes != null) {
+      map['clinical_notes'] = Variable<String>(clinicalNotes);
+    }
+    if (!nullToAbsent || veterinarianId != null) {
+      map['veterinarian_id'] = Variable<String>(veterinarianId);
+    }
+    if (!nullToAbsent || veterinarianName != null) {
+      map['veterinarian_name'] = Variable<String>(veterinarianName);
+    }
+    map['administered_at'] = Variable<DateTime>(administeredAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  ReproductiveDosesTableCompanion toCompanion(bool nullToAbsent) {
+    return ReproductiveDosesTableCompanion(
+      id: Value(id),
+      tenantId: Value(tenantId),
+      reproductiveCaseId: Value(reproductiveCaseId),
+      reproductiveVisitId: Value(reproductiveVisitId),
+      patientId: Value(patientId),
+      productId: productId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productId),
+      medicineName: Value(medicineName),
+      doseQuantity: Value(doseQuantity),
+      unit: Value(unit),
+      route:
+          route == null && nullToAbsent ? const Value.absent() : Value(route),
+      clinicalNotes: clinicalNotes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clinicalNotes),
+      veterinarianId: veterinarianId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(veterinarianId),
+      veterinarianName: veterinarianName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(veterinarianName),
+      administeredAt: Value(administeredAt),
+      createdAt: Value(createdAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory ReproductiveDoseData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReproductiveDoseData(
+      id: serializer.fromJson<String>(json['id']),
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      reproductiveCaseId:
+          serializer.fromJson<String>(json['reproductiveCaseId']),
+      reproductiveVisitId:
+          serializer.fromJson<String>(json['reproductiveVisitId']),
+      patientId: serializer.fromJson<String>(json['patientId']),
+      productId: serializer.fromJson<String?>(json['productId']),
+      medicineName: serializer.fromJson<String>(json['medicineName']),
+      doseQuantity: serializer.fromJson<String>(json['doseQuantity']),
+      unit: serializer.fromJson<String>(json['unit']),
+      route: serializer.fromJson<String?>(json['route']),
+      clinicalNotes: serializer.fromJson<String?>(json['clinicalNotes']),
+      veterinarianId: serializer.fromJson<String?>(json['veterinarianId']),
+      veterinarianName: serializer.fromJson<String?>(json['veterinarianName']),
+      administeredAt: serializer.fromJson<DateTime>(json['administeredAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tenantId': serializer.toJson<String>(tenantId),
+      'reproductiveCaseId': serializer.toJson<String>(reproductiveCaseId),
+      'reproductiveVisitId': serializer.toJson<String>(reproductiveVisitId),
+      'patientId': serializer.toJson<String>(patientId),
+      'productId': serializer.toJson<String?>(productId),
+      'medicineName': serializer.toJson<String>(medicineName),
+      'doseQuantity': serializer.toJson<String>(doseQuantity),
+      'unit': serializer.toJson<String>(unit),
+      'route': serializer.toJson<String?>(route),
+      'clinicalNotes': serializer.toJson<String?>(clinicalNotes),
+      'veterinarianId': serializer.toJson<String?>(veterinarianId),
+      'veterinarianName': serializer.toJson<String?>(veterinarianName),
+      'administeredAt': serializer.toJson<DateTime>(administeredAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  ReproductiveDoseData copyWith(
+          {String? id,
+          String? tenantId,
+          String? reproductiveCaseId,
+          String? reproductiveVisitId,
+          String? patientId,
+          Value<String?> productId = const Value.absent(),
+          String? medicineName,
+          String? doseQuantity,
+          String? unit,
+          Value<String?> route = const Value.absent(),
+          Value<String?> clinicalNotes = const Value.absent(),
+          Value<String?> veterinarianId = const Value.absent(),
+          Value<String?> veterinarianName = const Value.absent(),
+          DateTime? administeredAt,
+          DateTime? createdAt,
+          String? syncStatus}) =>
+      ReproductiveDoseData(
+        id: id ?? this.id,
+        tenantId: tenantId ?? this.tenantId,
+        reproductiveCaseId: reproductiveCaseId ?? this.reproductiveCaseId,
+        reproductiveVisitId: reproductiveVisitId ?? this.reproductiveVisitId,
+        patientId: patientId ?? this.patientId,
+        productId: productId.present ? productId.value : this.productId,
+        medicineName: medicineName ?? this.medicineName,
+        doseQuantity: doseQuantity ?? this.doseQuantity,
+        unit: unit ?? this.unit,
+        route: route.present ? route.value : this.route,
+        clinicalNotes:
+            clinicalNotes.present ? clinicalNotes.value : this.clinicalNotes,
+        veterinarianId:
+            veterinarianId.present ? veterinarianId.value : this.veterinarianId,
+        veterinarianName: veterinarianName.present
+            ? veterinarianName.value
+            : this.veterinarianName,
+        administeredAt: administeredAt ?? this.administeredAt,
+        createdAt: createdAt ?? this.createdAt,
+        syncStatus: syncStatus ?? this.syncStatus,
+      );
+  ReproductiveDoseData copyWithCompanion(ReproductiveDosesTableCompanion data) {
+    return ReproductiveDoseData(
+      id: data.id.present ? data.id.value : this.id,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      reproductiveCaseId: data.reproductiveCaseId.present
+          ? data.reproductiveCaseId.value
+          : this.reproductiveCaseId,
+      reproductiveVisitId: data.reproductiveVisitId.present
+          ? data.reproductiveVisitId.value
+          : this.reproductiveVisitId,
+      patientId: data.patientId.present ? data.patientId.value : this.patientId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      medicineName: data.medicineName.present
+          ? data.medicineName.value
+          : this.medicineName,
+      doseQuantity: data.doseQuantity.present
+          ? data.doseQuantity.value
+          : this.doseQuantity,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      route: data.route.present ? data.route.value : this.route,
+      clinicalNotes: data.clinicalNotes.present
+          ? data.clinicalNotes.value
+          : this.clinicalNotes,
+      veterinarianId: data.veterinarianId.present
+          ? data.veterinarianId.value
+          : this.veterinarianId,
+      veterinarianName: data.veterinarianName.present
+          ? data.veterinarianName.value
+          : this.veterinarianName,
+      administeredAt: data.administeredAt.present
+          ? data.administeredAt.value
+          : this.administeredAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReproductiveDoseData(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('reproductiveCaseId: $reproductiveCaseId, ')
+          ..write('reproductiveVisitId: $reproductiveVisitId, ')
+          ..write('patientId: $patientId, ')
+          ..write('productId: $productId, ')
+          ..write('medicineName: $medicineName, ')
+          ..write('doseQuantity: $doseQuantity, ')
+          ..write('unit: $unit, ')
+          ..write('route: $route, ')
+          ..write('clinicalNotes: $clinicalNotes, ')
+          ..write('veterinarianId: $veterinarianId, ')
+          ..write('veterinarianName: $veterinarianName, ')
+          ..write('administeredAt: $administeredAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      tenantId,
+      reproductiveCaseId,
+      reproductiveVisitId,
+      patientId,
+      productId,
+      medicineName,
+      doseQuantity,
+      unit,
+      route,
+      clinicalNotes,
+      veterinarianId,
+      veterinarianName,
+      administeredAt,
+      createdAt,
+      syncStatus);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReproductiveDoseData &&
+          other.id == this.id &&
+          other.tenantId == this.tenantId &&
+          other.reproductiveCaseId == this.reproductiveCaseId &&
+          other.reproductiveVisitId == this.reproductiveVisitId &&
+          other.patientId == this.patientId &&
+          other.productId == this.productId &&
+          other.medicineName == this.medicineName &&
+          other.doseQuantity == this.doseQuantity &&
+          other.unit == this.unit &&
+          other.route == this.route &&
+          other.clinicalNotes == this.clinicalNotes &&
+          other.veterinarianId == this.veterinarianId &&
+          other.veterinarianName == this.veterinarianName &&
+          other.administeredAt == this.administeredAt &&
+          other.createdAt == this.createdAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class ReproductiveDosesTableCompanion
+    extends UpdateCompanion<ReproductiveDoseData> {
+  final Value<String> id;
+  final Value<String> tenantId;
+  final Value<String> reproductiveCaseId;
+  final Value<String> reproductiveVisitId;
+  final Value<String> patientId;
+  final Value<String?> productId;
+  final Value<String> medicineName;
+  final Value<String> doseQuantity;
+  final Value<String> unit;
+  final Value<String?> route;
+  final Value<String?> clinicalNotes;
+  final Value<String?> veterinarianId;
+  final Value<String?> veterinarianName;
+  final Value<DateTime> administeredAt;
+  final Value<DateTime> createdAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const ReproductiveDosesTableCompanion({
+    this.id = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.reproductiveCaseId = const Value.absent(),
+    this.reproductiveVisitId = const Value.absent(),
+    this.patientId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.medicineName = const Value.absent(),
+    this.doseQuantity = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.route = const Value.absent(),
+    this.clinicalNotes = const Value.absent(),
+    this.veterinarianId = const Value.absent(),
+    this.veterinarianName = const Value.absent(),
+    this.administeredAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReproductiveDosesTableCompanion.insert({
+    required String id,
+    required String tenantId,
+    required String reproductiveCaseId,
+    required String reproductiveVisitId,
+    required String patientId,
+    this.productId = const Value.absent(),
+    required String medicineName,
+    required String doseQuantity,
+    required String unit,
+    this.route = const Value.absent(),
+    this.clinicalNotes = const Value.absent(),
+    this.veterinarianId = const Value.absent(),
+    this.veterinarianName = const Value.absent(),
+    required DateTime administeredAt,
+    required DateTime createdAt,
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        tenantId = Value(tenantId),
+        reproductiveCaseId = Value(reproductiveCaseId),
+        reproductiveVisitId = Value(reproductiveVisitId),
+        patientId = Value(patientId),
+        medicineName = Value(medicineName),
+        doseQuantity = Value(doseQuantity),
+        unit = Value(unit),
+        administeredAt = Value(administeredAt),
+        createdAt = Value(createdAt);
+  static Insertable<ReproductiveDoseData> custom({
+    Expression<String>? id,
+    Expression<String>? tenantId,
+    Expression<String>? reproductiveCaseId,
+    Expression<String>? reproductiveVisitId,
+    Expression<String>? patientId,
+    Expression<String>? productId,
+    Expression<String>? medicineName,
+    Expression<String>? doseQuantity,
+    Expression<String>? unit,
+    Expression<String>? route,
+    Expression<String>? clinicalNotes,
+    Expression<String>? veterinarianId,
+    Expression<String>? veterinarianName,
+    Expression<DateTime>? administeredAt,
+    Expression<DateTime>? createdAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (reproductiveCaseId != null)
+        'reproductive_case_id': reproductiveCaseId,
+      if (reproductiveVisitId != null)
+        'reproductive_visit_id': reproductiveVisitId,
+      if (patientId != null) 'patient_id': patientId,
+      if (productId != null) 'product_id': productId,
+      if (medicineName != null) 'medicine_name': medicineName,
+      if (doseQuantity != null) 'dose_quantity': doseQuantity,
+      if (unit != null) 'unit': unit,
+      if (route != null) 'route': route,
+      if (clinicalNotes != null) 'clinical_notes': clinicalNotes,
+      if (veterinarianId != null) 'veterinarian_id': veterinarianId,
+      if (veterinarianName != null) 'veterinarian_name': veterinarianName,
+      if (administeredAt != null) 'administered_at': administeredAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReproductiveDosesTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? tenantId,
+      Value<String>? reproductiveCaseId,
+      Value<String>? reproductiveVisitId,
+      Value<String>? patientId,
+      Value<String?>? productId,
+      Value<String>? medicineName,
+      Value<String>? doseQuantity,
+      Value<String>? unit,
+      Value<String?>? route,
+      Value<String?>? clinicalNotes,
+      Value<String?>? veterinarianId,
+      Value<String?>? veterinarianName,
+      Value<DateTime>? administeredAt,
+      Value<DateTime>? createdAt,
+      Value<String>? syncStatus,
+      Value<int>? rowid}) {
+    return ReproductiveDosesTableCompanion(
+      id: id ?? this.id,
+      tenantId: tenantId ?? this.tenantId,
+      reproductiveCaseId: reproductiveCaseId ?? this.reproductiveCaseId,
+      reproductiveVisitId: reproductiveVisitId ?? this.reproductiveVisitId,
+      patientId: patientId ?? this.patientId,
+      productId: productId ?? this.productId,
+      medicineName: medicineName ?? this.medicineName,
+      doseQuantity: doseQuantity ?? this.doseQuantity,
+      unit: unit ?? this.unit,
+      route: route ?? this.route,
+      clinicalNotes: clinicalNotes ?? this.clinicalNotes,
+      veterinarianId: veterinarianId ?? this.veterinarianId,
+      veterinarianName: veterinarianName ?? this.veterinarianName,
+      administeredAt: administeredAt ?? this.administeredAt,
+      createdAt: createdAt ?? this.createdAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (reproductiveCaseId.present) {
+      map['reproductive_case_id'] = Variable<String>(reproductiveCaseId.value);
+    }
+    if (reproductiveVisitId.present) {
+      map['reproductive_visit_id'] =
+          Variable<String>(reproductiveVisitId.value);
+    }
+    if (patientId.present) {
+      map['patient_id'] = Variable<String>(patientId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (medicineName.present) {
+      map['medicine_name'] = Variable<String>(medicineName.value);
+    }
+    if (doseQuantity.present) {
+      map['dose_quantity'] = Variable<String>(doseQuantity.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (route.present) {
+      map['route'] = Variable<String>(route.value);
+    }
+    if (clinicalNotes.present) {
+      map['clinical_notes'] = Variable<String>(clinicalNotes.value);
+    }
+    if (veterinarianId.present) {
+      map['veterinarian_id'] = Variable<String>(veterinarianId.value);
+    }
+    if (veterinarianName.present) {
+      map['veterinarian_name'] = Variable<String>(veterinarianName.value);
+    }
+    if (administeredAt.present) {
+      map['administered_at'] = Variable<DateTime>(administeredAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReproductiveDosesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('reproductiveCaseId: $reproductiveCaseId, ')
+          ..write('reproductiveVisitId: $reproductiveVisitId, ')
+          ..write('patientId: $patientId, ')
+          ..write('productId: $productId, ')
+          ..write('medicineName: $medicineName, ')
+          ..write('doseQuantity: $doseQuantity, ')
+          ..write('unit: $unit, ')
+          ..write('route: $route, ')
+          ..write('clinicalNotes: $clinicalNotes, ')
+          ..write('veterinarianId: $veterinarianId, ')
+          ..write('veterinarianName: $veterinarianName, ')
+          ..write('administeredAt: $administeredAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -13069,6 +16159,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $SyncQuarantineTableTable(this);
   late final $NotificationsTableTable notificationsTable =
       $NotificationsTableTable(this);
+  late final $ReproductiveCasesTableTable reproductiveCasesTable =
+      $ReproductiveCasesTableTable(this);
+  late final $ReproductiveVisitsTableTable reproductiveVisitsTable =
+      $ReproductiveVisitsTableTable(this);
+  late final $ReproductiveDosesTableTable reproductiveDosesTable =
+      $ReproductiveDosesTableTable(this);
   late final ClientPatientDao clientPatientDao =
       ClientPatientDao(this as AppDatabase);
   late final ClinicalCaseDao clinicalCaseDao =
@@ -13077,6 +16173,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SpeciesDao speciesDao = SpeciesDao(this as AppDatabase);
   late final NotificationDao notificationDao =
       NotificationDao(this as AppDatabase);
+  late final ReproductiveDao reproductiveDao =
+      ReproductiveDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -13097,7 +16195,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         inventoryMovementLedgerTable,
         speciesTable,
         syncQuarantineTable,
-        notificationsTable
+        notificationsTable,
+        reproductiveCasesTable,
+        reproductiveVisitsTable,
+        reproductiveDosesTable
       ];
 }
 
@@ -13648,6 +16749,25 @@ final class $$PatientsTableTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$ReproductiveCasesTableTable,
+      List<ReproductiveCaseData>> _reproductiveCasesTableRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.reproductiveCasesTable,
+          aliasName: $_aliasNameGenerator(
+              db.patientsTable.id, db.reproductiveCasesTable.patientId));
+
+  $$ReproductiveCasesTableTableProcessedTableManager
+      get reproductiveCasesTableRefs {
+    final manager = $$ReproductiveCasesTableTableTableManager(
+            $_db, $_db.reproductiveCasesTable)
+        .filter((f) => f.patientId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_reproductiveCasesTableRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$PatientsTableTableFilterComposer
@@ -13837,6 +16957,29 @@ class $$PatientsTableTableFilterComposer
                 $$InventoryMovementLedgerTableTableFilterComposer(
                   $db: $db,
                   $table: $db.inventoryMovementLedgerTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+
+  Expression<bool> reproductiveCasesTableRefs(
+      Expression<bool> Function($$ReproductiveCasesTableTableFilterComposer f)
+          f) {
+    final $$ReproductiveCasesTableTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.reproductiveCasesTable,
+            getReferencedColumn: (t) => t.patientId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveCasesTableTableFilterComposer(
+                  $db: $db,
+                  $table: $db.reproductiveCasesTable,
                   $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                   joinBuilder: joinBuilder,
                   $removeJoinBuilderFromRootComposer:
@@ -14144,6 +17287,29 @@ class $$PatientsTableTableAnnotationComposer
                 ));
     return f(composer);
   }
+
+  Expression<T> reproductiveCasesTableRefs<T extends Object>(
+      Expression<T> Function($$ReproductiveCasesTableTableAnnotationComposer a)
+          f) {
+    final $$ReproductiveCasesTableTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.reproductiveCasesTable,
+            getReferencedColumn: (t) => t.patientId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveCasesTableTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.reproductiveCasesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
 }
 
 class $$PatientsTableTableTableManager extends RootTableManager<
@@ -14162,7 +17328,8 @@ class $$PatientsTableTableTableManager extends RootTableManager<
         bool clinicalCasesTableRefs,
         bool diagnosesTableRefs,
         bool mediaUploadQueueTableRefs,
-        bool inventoryMovementLedgerTableRefs})> {
+        bool inventoryMovementLedgerTableRefs,
+        bool reproductiveCasesTableRefs})> {
   $$PatientsTableTableTableManager(_$AppDatabase db, $PatientsTableTable table)
       : super(TableManagerState(
           db: db,
@@ -14296,7 +17463,8 @@ class $$PatientsTableTableTableManager extends RootTableManager<
               clinicalCasesTableRefs = false,
               diagnosesTableRefs = false,
               mediaUploadQueueTableRefs = false,
-              inventoryMovementLedgerTableRefs = false}) {
+              inventoryMovementLedgerTableRefs = false,
+              reproductiveCasesTableRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
@@ -14304,7 +17472,8 @@ class $$PatientsTableTableTableManager extends RootTableManager<
                 if (diagnosesTableRefs) db.diagnosesTable,
                 if (mediaUploadQueueTableRefs) db.mediaUploadQueueTable,
                 if (inventoryMovementLedgerTableRefs)
-                  db.inventoryMovementLedgerTable
+                  db.inventoryMovementLedgerTable,
+                if (reproductiveCasesTableRefs) db.reproductiveCasesTable
               ],
               addJoins: <
                   T extends TableManagerState<
@@ -14385,6 +17554,19 @@ class $$PatientsTableTableTableManager extends RootTableManager<
                         referencedItemsForCurrentItem:
                             (item, referencedItems) => referencedItems
                                 .where((e) => e.patientId == item.id),
+                        typedResults: items),
+                  if (reproductiveCasesTableRefs)
+                    await $_getPrefetchedData<PatientData, $PatientsTableTable,
+                            ReproductiveCaseData>(
+                        currentTable: table,
+                        referencedTable: $$PatientsTableTableReferences
+                            ._reproductiveCasesTableRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$PatientsTableTableReferences(db, table, p0)
+                                .reproductiveCasesTableRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.patientId == item.id),
                         typedResults: items)
                 ];
               },
@@ -14409,7 +17591,8 @@ typedef $$PatientsTableTableProcessedTableManager = ProcessedTableManager<
         bool clinicalCasesTableRefs,
         bool diagnosesTableRefs,
         bool mediaUploadQueueTableRefs,
-        bool inventoryMovementLedgerTableRefs})>;
+        bool inventoryMovementLedgerTableRefs,
+        bool reproductiveCasesTableRefs})>;
 typedef $$ClinicalCasesTableTableCreateCompanionBuilder
     = ClinicalCasesTableCompanion Function({
   required String id,
@@ -17815,6 +20998,7 @@ typedef $$MediaUploadQueueTableTableCreateCompanionBuilder
   required String tenantId,
   Value<String?> caseId,
   Value<String?> visitId,
+  Value<String?> reproductiveVisitId,
   Value<String?> patientId,
   required String localFilePath,
   Value<String?> remoteUrl,
@@ -17836,6 +21020,7 @@ typedef $$MediaUploadQueueTableTableUpdateCompanionBuilder
   Value<String> tenantId,
   Value<String?> caseId,
   Value<String?> visitId,
+  Value<String?> reproductiveVisitId,
   Value<String?> patientId,
   Value<String> localFilePath,
   Value<String?> remoteUrl,
@@ -17918,6 +21103,10 @@ class $$MediaUploadQueueTableTableFilterComposer
 
   ColumnFilters<String> get tenantId => $composableBuilder(
       column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reproductiveVisitId => $composableBuilder(
+      column: $table.reproductiveVisitId,
+      builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get localFilePath => $composableBuilder(
       column: $table.localFilePath, builder: (column) => ColumnFilters(column));
@@ -18031,6 +21220,10 @@ class $$MediaUploadQueueTableTableOrderingComposer
 
   ColumnOrderings<String> get tenantId => $composableBuilder(
       column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reproductiveVisitId => $composableBuilder(
+      column: $table.reproductiveVisitId,
+      builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get localFilePath => $composableBuilder(
       column: $table.localFilePath,
@@ -18147,6 +21340,9 @@ class $$MediaUploadQueueTableTableAnnotationComposer
 
   GeneratedColumn<String> get tenantId =>
       $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<String> get reproductiveVisitId => $composableBuilder(
+      column: $table.reproductiveVisitId, builder: (column) => column);
 
   GeneratedColumn<String> get localFilePath => $composableBuilder(
       column: $table.localFilePath, builder: (column) => column);
@@ -18277,6 +21473,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             Value<String> tenantId = const Value.absent(),
             Value<String?> caseId = const Value.absent(),
             Value<String?> visitId = const Value.absent(),
+            Value<String?> reproductiveVisitId = const Value.absent(),
             Value<String?> patientId = const Value.absent(),
             Value<String> localFilePath = const Value.absent(),
             Value<String?> remoteUrl = const Value.absent(),
@@ -18297,6 +21494,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             tenantId: tenantId,
             caseId: caseId,
             visitId: visitId,
+            reproductiveVisitId: reproductiveVisitId,
             patientId: patientId,
             localFilePath: localFilePath,
             remoteUrl: remoteUrl,
@@ -18317,6 +21515,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             required String tenantId,
             Value<String?> caseId = const Value.absent(),
             Value<String?> visitId = const Value.absent(),
+            Value<String?> reproductiveVisitId = const Value.absent(),
             Value<String?> patientId = const Value.absent(),
             required String localFilePath,
             Value<String?> remoteUrl = const Value.absent(),
@@ -18337,6 +21536,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             tenantId: tenantId,
             caseId: caseId,
             visitId: visitId,
+            reproductiveVisitId: reproductiveVisitId,
             patientId: patientId,
             localFilePath: localFilePath,
             remoteUrl: remoteUrl,
@@ -22244,6 +25444,1967 @@ typedef $$NotificationsTableTableProcessedTableManager = ProcessedTableManager<
     ),
     NotificationData,
     PrefetchHooks Function()>;
+typedef $$ReproductiveCasesTableTableCreateCompanionBuilder
+    = ReproductiveCasesTableCompanion Function({
+  required String id,
+  required String tenantId,
+  required String caseNumber,
+  required String patientId,
+  Value<String?> attendingVetId,
+  Value<String?> title,
+  Value<String> cycleType,
+  Value<String> status,
+  Value<String?> breedingMethod,
+  Value<String?> sirePatientId,
+  Value<String?> sireName,
+  Value<DateTime?> inseminationDate,
+  Value<DateTime?> expectedDeliveryDate,
+  Value<String?> latestPregnancyStatus,
+  Value<DateTime?> nextVisitDate,
+  Value<String?> notes,
+  Value<bool> isPlaceholder,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> syncStatus,
+  Value<DateTime?> lastSyncedAt,
+  Value<int> rowid,
+});
+typedef $$ReproductiveCasesTableTableUpdateCompanionBuilder
+    = ReproductiveCasesTableCompanion Function({
+  Value<String> id,
+  Value<String> tenantId,
+  Value<String> caseNumber,
+  Value<String> patientId,
+  Value<String?> attendingVetId,
+  Value<String?> title,
+  Value<String> cycleType,
+  Value<String> status,
+  Value<String?> breedingMethod,
+  Value<String?> sirePatientId,
+  Value<String?> sireName,
+  Value<DateTime?> inseminationDate,
+  Value<DateTime?> expectedDeliveryDate,
+  Value<String?> latestPregnancyStatus,
+  Value<DateTime?> nextVisitDate,
+  Value<String?> notes,
+  Value<bool> isPlaceholder,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> syncStatus,
+  Value<DateTime?> lastSyncedAt,
+  Value<int> rowid,
+});
+
+final class $$ReproductiveCasesTableTableReferences extends BaseReferences<
+    _$AppDatabase, $ReproductiveCasesTableTable, ReproductiveCaseData> {
+  $$ReproductiveCasesTableTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $PatientsTableTable _patientIdTable(_$AppDatabase db) =>
+      db.patientsTable.createAlias($_aliasNameGenerator(
+          db.reproductiveCasesTable.patientId, db.patientsTable.id));
+
+  $$PatientsTableTableProcessedTableManager get patientId {
+    final $_column = $_itemColumn<String>('patient_id')!;
+
+    final manager = $$PatientsTableTableTableManager($_db, $_db.patientsTable)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_patientIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static MultiTypedResultKey<$ReproductiveVisitsTableTable,
+      List<ReproductiveVisitData>> _reproductiveVisitsTableRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.reproductiveVisitsTable,
+          aliasName: $_aliasNameGenerator(db.reproductiveCasesTable.id,
+              db.reproductiveVisitsTable.reproductiveCaseId));
+
+  $$ReproductiveVisitsTableTableProcessedTableManager
+      get reproductiveVisitsTableRefs {
+    final manager = $$ReproductiveVisitsTableTableTableManager(
+            $_db, $_db.reproductiveVisitsTable)
+        .filter((f) =>
+            f.reproductiveCaseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_reproductiveVisitsTableRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$ReproductiveDosesTableTable,
+      List<ReproductiveDoseData>> _reproductiveDosesTableRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.reproductiveDosesTable,
+          aliasName: $_aliasNameGenerator(db.reproductiveCasesTable.id,
+              db.reproductiveDosesTable.reproductiveCaseId));
+
+  $$ReproductiveDosesTableTableProcessedTableManager
+      get reproductiveDosesTableRefs {
+    final manager = $$ReproductiveDosesTableTableTableManager(
+            $_db, $_db.reproductiveDosesTable)
+        .filter((f) =>
+            f.reproductiveCaseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_reproductiveDosesTableRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$ReproductiveCasesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $ReproductiveCasesTableTable> {
+  $$ReproductiveCasesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get caseNumber => $composableBuilder(
+      column: $table.caseNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get attendingVetId => $composableBuilder(
+      column: $table.attendingVetId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cycleType => $composableBuilder(
+      column: $table.cycleType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get breedingMethod => $composableBuilder(
+      column: $table.breedingMethod,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sirePatientId => $composableBuilder(
+      column: $table.sirePatientId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sireName => $composableBuilder(
+      column: $table.sireName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get inseminationDate => $composableBuilder(
+      column: $table.inseminationDate,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get expectedDeliveryDate => $composableBuilder(
+      column: $table.expectedDeliveryDate,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get latestPregnancyStatus => $composableBuilder(
+      column: $table.latestPregnancyStatus,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get nextVisitDate => $composableBuilder(
+      column: $table.nextVisitDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isPlaceholder => $composableBuilder(
+      column: $table.isPlaceholder, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+      column: $table.lastSyncedAt, builder: (column) => ColumnFilters(column));
+
+  $$PatientsTableTableFilterComposer get patientId {
+    final $$PatientsTableTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.patientId,
+        referencedTable: $db.patientsTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PatientsTableTableFilterComposer(
+              $db: $db,
+              $table: $db.patientsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  Expression<bool> reproductiveVisitsTableRefs(
+      Expression<bool> Function($$ReproductiveVisitsTableTableFilterComposer f)
+          f) {
+    final $$ReproductiveVisitsTableTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.reproductiveVisitsTable,
+            getReferencedColumn: (t) => t.reproductiveCaseId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveVisitsTableTableFilterComposer(
+                  $db: $db,
+                  $table: $db.reproductiveVisitsTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+
+  Expression<bool> reproductiveDosesTableRefs(
+      Expression<bool> Function($$ReproductiveDosesTableTableFilterComposer f)
+          f) {
+    final $$ReproductiveDosesTableTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.reproductiveDosesTable,
+            getReferencedColumn: (t) => t.reproductiveCaseId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveDosesTableTableFilterComposer(
+                  $db: $db,
+                  $table: $db.reproductiveDosesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$ReproductiveCasesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReproductiveCasesTableTable> {
+  $$ReproductiveCasesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get caseNumber => $composableBuilder(
+      column: $table.caseNumber, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get attendingVetId => $composableBuilder(
+      column: $table.attendingVetId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get cycleType => $composableBuilder(
+      column: $table.cycleType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get breedingMethod => $composableBuilder(
+      column: $table.breedingMethod,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sirePatientId => $composableBuilder(
+      column: $table.sirePatientId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sireName => $composableBuilder(
+      column: $table.sireName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get inseminationDate => $composableBuilder(
+      column: $table.inseminationDate,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get expectedDeliveryDate => $composableBuilder(
+      column: $table.expectedDeliveryDate,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get latestPregnancyStatus => $composableBuilder(
+      column: $table.latestPregnancyStatus,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get nextVisitDate => $composableBuilder(
+      column: $table.nextVisitDate,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isPlaceholder => $composableBuilder(
+      column: $table.isPlaceholder,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+      column: $table.lastSyncedAt,
+      builder: (column) => ColumnOrderings(column));
+
+  $$PatientsTableTableOrderingComposer get patientId {
+    final $$PatientsTableTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.patientId,
+        referencedTable: $db.patientsTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PatientsTableTableOrderingComposer(
+              $db: $db,
+              $table: $db.patientsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ReproductiveCasesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReproductiveCasesTableTable> {
+  $$ReproductiveCasesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<String> get caseNumber => $composableBuilder(
+      column: $table.caseNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get attendingVetId => $composableBuilder(
+      column: $table.attendingVetId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get cycleType =>
+      $composableBuilder(column: $table.cycleType, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get breedingMethod => $composableBuilder(
+      column: $table.breedingMethod, builder: (column) => column);
+
+  GeneratedColumn<String> get sirePatientId => $composableBuilder(
+      column: $table.sirePatientId, builder: (column) => column);
+
+  GeneratedColumn<String> get sireName =>
+      $composableBuilder(column: $table.sireName, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get inseminationDate => $composableBuilder(
+      column: $table.inseminationDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expectedDeliveryDate => $composableBuilder(
+      column: $table.expectedDeliveryDate, builder: (column) => column);
+
+  GeneratedColumn<String> get latestPregnancyStatus => $composableBuilder(
+      column: $table.latestPregnancyStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextVisitDate => $composableBuilder(
+      column: $table.nextVisitDate, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPlaceholder => $composableBuilder(
+      column: $table.isPlaceholder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+      column: $table.lastSyncedAt, builder: (column) => column);
+
+  $$PatientsTableTableAnnotationComposer get patientId {
+    final $$PatientsTableTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.patientId,
+        referencedTable: $db.patientsTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PatientsTableTableAnnotationComposer(
+              $db: $db,
+              $table: $db.patientsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  Expression<T> reproductiveVisitsTableRefs<T extends Object>(
+      Expression<T> Function($$ReproductiveVisitsTableTableAnnotationComposer a)
+          f) {
+    final $$ReproductiveVisitsTableTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.reproductiveVisitsTable,
+            getReferencedColumn: (t) => t.reproductiveCaseId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveVisitsTableTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.reproductiveVisitsTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+
+  Expression<T> reproductiveDosesTableRefs<T extends Object>(
+      Expression<T> Function($$ReproductiveDosesTableTableAnnotationComposer a)
+          f) {
+    final $$ReproductiveDosesTableTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.reproductiveDosesTable,
+            getReferencedColumn: (t) => t.reproductiveCaseId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveDosesTableTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.reproductiveDosesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$ReproductiveCasesTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ReproductiveCasesTableTable,
+    ReproductiveCaseData,
+    $$ReproductiveCasesTableTableFilterComposer,
+    $$ReproductiveCasesTableTableOrderingComposer,
+    $$ReproductiveCasesTableTableAnnotationComposer,
+    $$ReproductiveCasesTableTableCreateCompanionBuilder,
+    $$ReproductiveCasesTableTableUpdateCompanionBuilder,
+    (ReproductiveCaseData, $$ReproductiveCasesTableTableReferences),
+    ReproductiveCaseData,
+    PrefetchHooks Function(
+        {bool patientId,
+        bool reproductiveVisitsTableRefs,
+        bool reproductiveDosesTableRefs})> {
+  $$ReproductiveCasesTableTableTableManager(
+      _$AppDatabase db, $ReproductiveCasesTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReproductiveCasesTableTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReproductiveCasesTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReproductiveCasesTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> tenantId = const Value.absent(),
+            Value<String> caseNumber = const Value.absent(),
+            Value<String> patientId = const Value.absent(),
+            Value<String?> attendingVetId = const Value.absent(),
+            Value<String?> title = const Value.absent(),
+            Value<String> cycleType = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String?> breedingMethod = const Value.absent(),
+            Value<String?> sirePatientId = const Value.absent(),
+            Value<String?> sireName = const Value.absent(),
+            Value<DateTime?> inseminationDate = const Value.absent(),
+            Value<DateTime?> expectedDeliveryDate = const Value.absent(),
+            Value<String?> latestPregnancyStatus = const Value.absent(),
+            Value<DateTime?> nextVisitDate = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<bool> isPlaceholder = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> lastSyncedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ReproductiveCasesTableCompanion(
+            id: id,
+            tenantId: tenantId,
+            caseNumber: caseNumber,
+            patientId: patientId,
+            attendingVetId: attendingVetId,
+            title: title,
+            cycleType: cycleType,
+            status: status,
+            breedingMethod: breedingMethod,
+            sirePatientId: sirePatientId,
+            sireName: sireName,
+            inseminationDate: inseminationDate,
+            expectedDeliveryDate: expectedDeliveryDate,
+            latestPregnancyStatus: latestPregnancyStatus,
+            nextVisitDate: nextVisitDate,
+            notes: notes,
+            isPlaceholder: isPlaceholder,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            syncStatus: syncStatus,
+            lastSyncedAt: lastSyncedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String tenantId,
+            required String caseNumber,
+            required String patientId,
+            Value<String?> attendingVetId = const Value.absent(),
+            Value<String?> title = const Value.absent(),
+            Value<String> cycleType = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String?> breedingMethod = const Value.absent(),
+            Value<String?> sirePatientId = const Value.absent(),
+            Value<String?> sireName = const Value.absent(),
+            Value<DateTime?> inseminationDate = const Value.absent(),
+            Value<DateTime?> expectedDeliveryDate = const Value.absent(),
+            Value<String?> latestPregnancyStatus = const Value.absent(),
+            Value<DateTime?> nextVisitDate = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<bool> isPlaceholder = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> lastSyncedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ReproductiveCasesTableCompanion.insert(
+            id: id,
+            tenantId: tenantId,
+            caseNumber: caseNumber,
+            patientId: patientId,
+            attendingVetId: attendingVetId,
+            title: title,
+            cycleType: cycleType,
+            status: status,
+            breedingMethod: breedingMethod,
+            sirePatientId: sirePatientId,
+            sireName: sireName,
+            inseminationDate: inseminationDate,
+            expectedDeliveryDate: expectedDeliveryDate,
+            latestPregnancyStatus: latestPregnancyStatus,
+            nextVisitDate: nextVisitDate,
+            notes: notes,
+            isPlaceholder: isPlaceholder,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            syncStatus: syncStatus,
+            lastSyncedAt: lastSyncedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ReproductiveCasesTableTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {patientId = false,
+              reproductiveVisitsTableRefs = false,
+              reproductiveDosesTableRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (reproductiveVisitsTableRefs) db.reproductiveVisitsTable,
+                if (reproductiveDosesTableRefs) db.reproductiveDosesTable
+              ],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (patientId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.patientId,
+                    referencedTable: $$ReproductiveCasesTableTableReferences
+                        ._patientIdTable(db),
+                    referencedColumn: $$ReproductiveCasesTableTableReferences
+                        ._patientIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (reproductiveVisitsTableRefs)
+                    await $_getPrefetchedData<
+                            ReproductiveCaseData,
+                            $ReproductiveCasesTableTable,
+                            ReproductiveVisitData>(
+                        currentTable: table,
+                        referencedTable: $$ReproductiveCasesTableTableReferences
+                            ._reproductiveVisitsTableRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ReproductiveCasesTableTableReferences(
+                                    db, table, p0)
+                                .reproductiveVisitsTableRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.reproductiveCaseId == item.id),
+                        typedResults: items),
+                  if (reproductiveDosesTableRefs)
+                    await $_getPrefetchedData<ReproductiveCaseData,
+                            $ReproductiveCasesTableTable, ReproductiveDoseData>(
+                        currentTable: table,
+                        referencedTable: $$ReproductiveCasesTableTableReferences
+                            ._reproductiveDosesTableRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ReproductiveCasesTableTableReferences(
+                                    db, table, p0)
+                                .reproductiveDosesTableRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.reproductiveCaseId == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ReproductiveCasesTableTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $ReproductiveCasesTableTable,
+        ReproductiveCaseData,
+        $$ReproductiveCasesTableTableFilterComposer,
+        $$ReproductiveCasesTableTableOrderingComposer,
+        $$ReproductiveCasesTableTableAnnotationComposer,
+        $$ReproductiveCasesTableTableCreateCompanionBuilder,
+        $$ReproductiveCasesTableTableUpdateCompanionBuilder,
+        (ReproductiveCaseData, $$ReproductiveCasesTableTableReferences),
+        ReproductiveCaseData,
+        PrefetchHooks Function(
+            {bool patientId,
+            bool reproductiveVisitsTableRefs,
+            bool reproductiveDosesTableRefs})>;
+typedef $$ReproductiveVisitsTableTableCreateCompanionBuilder
+    = ReproductiveVisitsTableCompanion Function({
+  required String id,
+  required String tenantId,
+  required String reproductiveCaseId,
+  Value<int> visitNumber,
+  required DateTime visitDate,
+  Value<String?> vetId,
+  Value<String?> pregnancyCheck,
+  Value<String?> rightOvary,
+  Value<String?> leftOvary,
+  Value<String?> uterineEdema,
+  Value<String?> cervix,
+  Value<String?> uterineTone,
+  Value<String?> uterus,
+  Value<String?> inseminationTimeAdvice,
+  Value<String?> medicationsNotes,
+  Value<String?> notes,
+  Value<DateTime?> nextVisitDate,
+  Value<bool> isSigned,
+  Value<DateTime?> signedAt,
+  Value<String?> signedBy,
+  Value<bool> isPlaceholder,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> syncStatus,
+  Value<int> rowid,
+});
+typedef $$ReproductiveVisitsTableTableUpdateCompanionBuilder
+    = ReproductiveVisitsTableCompanion Function({
+  Value<String> id,
+  Value<String> tenantId,
+  Value<String> reproductiveCaseId,
+  Value<int> visitNumber,
+  Value<DateTime> visitDate,
+  Value<String?> vetId,
+  Value<String?> pregnancyCheck,
+  Value<String?> rightOvary,
+  Value<String?> leftOvary,
+  Value<String?> uterineEdema,
+  Value<String?> cervix,
+  Value<String?> uterineTone,
+  Value<String?> uterus,
+  Value<String?> inseminationTimeAdvice,
+  Value<String?> medicationsNotes,
+  Value<String?> notes,
+  Value<DateTime?> nextVisitDate,
+  Value<bool> isSigned,
+  Value<DateTime?> signedAt,
+  Value<String?> signedBy,
+  Value<bool> isPlaceholder,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> syncStatus,
+  Value<int> rowid,
+});
+
+final class $$ReproductiveVisitsTableTableReferences extends BaseReferences<
+    _$AppDatabase, $ReproductiveVisitsTableTable, ReproductiveVisitData> {
+  $$ReproductiveVisitsTableTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $ReproductiveCasesTableTable _reproductiveCaseIdTable(
+          _$AppDatabase db) =>
+      db.reproductiveCasesTable.createAlias($_aliasNameGenerator(
+          db.reproductiveVisitsTable.reproductiveCaseId,
+          db.reproductiveCasesTable.id));
+
+  $$ReproductiveCasesTableTableProcessedTableManager get reproductiveCaseId {
+    final $_column = $_itemColumn<String>('reproductive_case_id')!;
+
+    final manager = $$ReproductiveCasesTableTableTableManager(
+            $_db, $_db.reproductiveCasesTable)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_reproductiveCaseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static MultiTypedResultKey<$ReproductiveDosesTableTable,
+      List<ReproductiveDoseData>> _reproductiveDosesTableRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.reproductiveDosesTable,
+          aliasName: $_aliasNameGenerator(db.reproductiveVisitsTable.id,
+              db.reproductiveDosesTable.reproductiveVisitId));
+
+  $$ReproductiveDosesTableTableProcessedTableManager
+      get reproductiveDosesTableRefs {
+    final manager = $$ReproductiveDosesTableTableTableManager(
+            $_db, $_db.reproductiveDosesTable)
+        .filter((f) =>
+            f.reproductiveVisitId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_reproductiveDosesTableRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$ReproductiveVisitsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $ReproductiveVisitsTableTable> {
+  $$ReproductiveVisitsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get visitNumber => $composableBuilder(
+      column: $table.visitNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get visitDate => $composableBuilder(
+      column: $table.visitDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get vetId => $composableBuilder(
+      column: $table.vetId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get pregnancyCheck => $composableBuilder(
+      column: $table.pregnancyCheck,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get rightOvary => $composableBuilder(
+      column: $table.rightOvary, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get leftOvary => $composableBuilder(
+      column: $table.leftOvary, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get uterineEdema => $composableBuilder(
+      column: $table.uterineEdema, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cervix => $composableBuilder(
+      column: $table.cervix, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get uterineTone => $composableBuilder(
+      column: $table.uterineTone, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get uterus => $composableBuilder(
+      column: $table.uterus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get inseminationTimeAdvice => $composableBuilder(
+      column: $table.inseminationTimeAdvice,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get medicationsNotes => $composableBuilder(
+      column: $table.medicationsNotes,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get nextVisitDate => $composableBuilder(
+      column: $table.nextVisitDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isSigned => $composableBuilder(
+      column: $table.isSigned, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get signedAt => $composableBuilder(
+      column: $table.signedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get signedBy => $composableBuilder(
+      column: $table.signedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isPlaceholder => $composableBuilder(
+      column: $table.isPlaceholder, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  $$ReproductiveCasesTableTableFilterComposer get reproductiveCaseId {
+    final $$ReproductiveCasesTableTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.reproductiveCaseId,
+            referencedTable: $db.reproductiveCasesTable,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveCasesTableTableFilterComposer(
+                  $db: $db,
+                  $table: $db.reproductiveCasesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+
+  Expression<bool> reproductiveDosesTableRefs(
+      Expression<bool> Function($$ReproductiveDosesTableTableFilterComposer f)
+          f) {
+    final $$ReproductiveDosesTableTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.reproductiveDosesTable,
+            getReferencedColumn: (t) => t.reproductiveVisitId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveDosesTableTableFilterComposer(
+                  $db: $db,
+                  $table: $db.reproductiveDosesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$ReproductiveVisitsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReproductiveVisitsTableTable> {
+  $$ReproductiveVisitsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get visitNumber => $composableBuilder(
+      column: $table.visitNumber, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get visitDate => $composableBuilder(
+      column: $table.visitDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get vetId => $composableBuilder(
+      column: $table.vetId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get pregnancyCheck => $composableBuilder(
+      column: $table.pregnancyCheck,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rightOvary => $composableBuilder(
+      column: $table.rightOvary, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get leftOvary => $composableBuilder(
+      column: $table.leftOvary, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get uterineEdema => $composableBuilder(
+      column: $table.uterineEdema,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get cervix => $composableBuilder(
+      column: $table.cervix, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get uterineTone => $composableBuilder(
+      column: $table.uterineTone, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get uterus => $composableBuilder(
+      column: $table.uterus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get inseminationTimeAdvice => $composableBuilder(
+      column: $table.inseminationTimeAdvice,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get medicationsNotes => $composableBuilder(
+      column: $table.medicationsNotes,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get nextVisitDate => $composableBuilder(
+      column: $table.nextVisitDate,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isSigned => $composableBuilder(
+      column: $table.isSigned, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get signedAt => $composableBuilder(
+      column: $table.signedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get signedBy => $composableBuilder(
+      column: $table.signedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isPlaceholder => $composableBuilder(
+      column: $table.isPlaceholder,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  $$ReproductiveCasesTableTableOrderingComposer get reproductiveCaseId {
+    final $$ReproductiveCasesTableTableOrderingComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.reproductiveCaseId,
+            referencedTable: $db.reproductiveCasesTable,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveCasesTableTableOrderingComposer(
+                  $db: $db,
+                  $table: $db.reproductiveCasesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$ReproductiveVisitsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReproductiveVisitsTableTable> {
+  $$ReproductiveVisitsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<int> get visitNumber => $composableBuilder(
+      column: $table.visitNumber, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get visitDate =>
+      $composableBuilder(column: $table.visitDate, builder: (column) => column);
+
+  GeneratedColumn<String> get vetId =>
+      $composableBuilder(column: $table.vetId, builder: (column) => column);
+
+  GeneratedColumn<String> get pregnancyCheck => $composableBuilder(
+      column: $table.pregnancyCheck, builder: (column) => column);
+
+  GeneratedColumn<String> get rightOvary => $composableBuilder(
+      column: $table.rightOvary, builder: (column) => column);
+
+  GeneratedColumn<String> get leftOvary =>
+      $composableBuilder(column: $table.leftOvary, builder: (column) => column);
+
+  GeneratedColumn<String> get uterineEdema => $composableBuilder(
+      column: $table.uterineEdema, builder: (column) => column);
+
+  GeneratedColumn<String> get cervix =>
+      $composableBuilder(column: $table.cervix, builder: (column) => column);
+
+  GeneratedColumn<String> get uterineTone => $composableBuilder(
+      column: $table.uterineTone, builder: (column) => column);
+
+  GeneratedColumn<String> get uterus =>
+      $composableBuilder(column: $table.uterus, builder: (column) => column);
+
+  GeneratedColumn<String> get inseminationTimeAdvice => $composableBuilder(
+      column: $table.inseminationTimeAdvice, builder: (column) => column);
+
+  GeneratedColumn<String> get medicationsNotes => $composableBuilder(
+      column: $table.medicationsNotes, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextVisitDate => $composableBuilder(
+      column: $table.nextVisitDate, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSigned =>
+      $composableBuilder(column: $table.isSigned, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get signedAt =>
+      $composableBuilder(column: $table.signedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get signedBy =>
+      $composableBuilder(column: $table.signedBy, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPlaceholder => $composableBuilder(
+      column: $table.isPlaceholder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  $$ReproductiveCasesTableTableAnnotationComposer get reproductiveCaseId {
+    final $$ReproductiveCasesTableTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.reproductiveCaseId,
+            referencedTable: $db.reproductiveCasesTable,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveCasesTableTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.reproductiveCasesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+
+  Expression<T> reproductiveDosesTableRefs<T extends Object>(
+      Expression<T> Function($$ReproductiveDosesTableTableAnnotationComposer a)
+          f) {
+    final $$ReproductiveDosesTableTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.reproductiveDosesTable,
+            getReferencedColumn: (t) => t.reproductiveVisitId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveDosesTableTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.reproductiveDosesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$ReproductiveVisitsTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ReproductiveVisitsTableTable,
+    ReproductiveVisitData,
+    $$ReproductiveVisitsTableTableFilterComposer,
+    $$ReproductiveVisitsTableTableOrderingComposer,
+    $$ReproductiveVisitsTableTableAnnotationComposer,
+    $$ReproductiveVisitsTableTableCreateCompanionBuilder,
+    $$ReproductiveVisitsTableTableUpdateCompanionBuilder,
+    (ReproductiveVisitData, $$ReproductiveVisitsTableTableReferences),
+    ReproductiveVisitData,
+    PrefetchHooks Function(
+        {bool reproductiveCaseId, bool reproductiveDosesTableRefs})> {
+  $$ReproductiveVisitsTableTableTableManager(
+      _$AppDatabase db, $ReproductiveVisitsTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReproductiveVisitsTableTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReproductiveVisitsTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReproductiveVisitsTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> tenantId = const Value.absent(),
+            Value<String> reproductiveCaseId = const Value.absent(),
+            Value<int> visitNumber = const Value.absent(),
+            Value<DateTime> visitDate = const Value.absent(),
+            Value<String?> vetId = const Value.absent(),
+            Value<String?> pregnancyCheck = const Value.absent(),
+            Value<String?> rightOvary = const Value.absent(),
+            Value<String?> leftOvary = const Value.absent(),
+            Value<String?> uterineEdema = const Value.absent(),
+            Value<String?> cervix = const Value.absent(),
+            Value<String?> uterineTone = const Value.absent(),
+            Value<String?> uterus = const Value.absent(),
+            Value<String?> inseminationTimeAdvice = const Value.absent(),
+            Value<String?> medicationsNotes = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<DateTime?> nextVisitDate = const Value.absent(),
+            Value<bool> isSigned = const Value.absent(),
+            Value<DateTime?> signedAt = const Value.absent(),
+            Value<String?> signedBy = const Value.absent(),
+            Value<bool> isPlaceholder = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ReproductiveVisitsTableCompanion(
+            id: id,
+            tenantId: tenantId,
+            reproductiveCaseId: reproductiveCaseId,
+            visitNumber: visitNumber,
+            visitDate: visitDate,
+            vetId: vetId,
+            pregnancyCheck: pregnancyCheck,
+            rightOvary: rightOvary,
+            leftOvary: leftOvary,
+            uterineEdema: uterineEdema,
+            cervix: cervix,
+            uterineTone: uterineTone,
+            uterus: uterus,
+            inseminationTimeAdvice: inseminationTimeAdvice,
+            medicationsNotes: medicationsNotes,
+            notes: notes,
+            nextVisitDate: nextVisitDate,
+            isSigned: isSigned,
+            signedAt: signedAt,
+            signedBy: signedBy,
+            isPlaceholder: isPlaceholder,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            syncStatus: syncStatus,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String tenantId,
+            required String reproductiveCaseId,
+            Value<int> visitNumber = const Value.absent(),
+            required DateTime visitDate,
+            Value<String?> vetId = const Value.absent(),
+            Value<String?> pregnancyCheck = const Value.absent(),
+            Value<String?> rightOvary = const Value.absent(),
+            Value<String?> leftOvary = const Value.absent(),
+            Value<String?> uterineEdema = const Value.absent(),
+            Value<String?> cervix = const Value.absent(),
+            Value<String?> uterineTone = const Value.absent(),
+            Value<String?> uterus = const Value.absent(),
+            Value<String?> inseminationTimeAdvice = const Value.absent(),
+            Value<String?> medicationsNotes = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<DateTime?> nextVisitDate = const Value.absent(),
+            Value<bool> isSigned = const Value.absent(),
+            Value<DateTime?> signedAt = const Value.absent(),
+            Value<String?> signedBy = const Value.absent(),
+            Value<bool> isPlaceholder = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ReproductiveVisitsTableCompanion.insert(
+            id: id,
+            tenantId: tenantId,
+            reproductiveCaseId: reproductiveCaseId,
+            visitNumber: visitNumber,
+            visitDate: visitDate,
+            vetId: vetId,
+            pregnancyCheck: pregnancyCheck,
+            rightOvary: rightOvary,
+            leftOvary: leftOvary,
+            uterineEdema: uterineEdema,
+            cervix: cervix,
+            uterineTone: uterineTone,
+            uterus: uterus,
+            inseminationTimeAdvice: inseminationTimeAdvice,
+            medicationsNotes: medicationsNotes,
+            notes: notes,
+            nextVisitDate: nextVisitDate,
+            isSigned: isSigned,
+            signedAt: signedAt,
+            signedBy: signedBy,
+            isPlaceholder: isPlaceholder,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            syncStatus: syncStatus,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ReproductiveVisitsTableTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {reproductiveCaseId = false,
+              reproductiveDosesTableRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (reproductiveDosesTableRefs) db.reproductiveDosesTable
+              ],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (reproductiveCaseId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.reproductiveCaseId,
+                    referencedTable: $$ReproductiveVisitsTableTableReferences
+                        ._reproductiveCaseIdTable(db),
+                    referencedColumn: $$ReproductiveVisitsTableTableReferences
+                        ._reproductiveCaseIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (reproductiveDosesTableRefs)
+                    await $_getPrefetchedData<
+                            ReproductiveVisitData,
+                            $ReproductiveVisitsTableTable,
+                            ReproductiveDoseData>(
+                        currentTable: table,
+                        referencedTable:
+                            $$ReproductiveVisitsTableTableReferences
+                                ._reproductiveDosesTableRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ReproductiveVisitsTableTableReferences(
+                                    db, table, p0)
+                                .reproductiveDosesTableRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.reproductiveVisitId == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ReproductiveVisitsTableTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $ReproductiveVisitsTableTable,
+        ReproductiveVisitData,
+        $$ReproductiveVisitsTableTableFilterComposer,
+        $$ReproductiveVisitsTableTableOrderingComposer,
+        $$ReproductiveVisitsTableTableAnnotationComposer,
+        $$ReproductiveVisitsTableTableCreateCompanionBuilder,
+        $$ReproductiveVisitsTableTableUpdateCompanionBuilder,
+        (ReproductiveVisitData, $$ReproductiveVisitsTableTableReferences),
+        ReproductiveVisitData,
+        PrefetchHooks Function(
+            {bool reproductiveCaseId, bool reproductiveDosesTableRefs})>;
+typedef $$ReproductiveDosesTableTableCreateCompanionBuilder
+    = ReproductiveDosesTableCompanion Function({
+  required String id,
+  required String tenantId,
+  required String reproductiveCaseId,
+  required String reproductiveVisitId,
+  required String patientId,
+  Value<String?> productId,
+  required String medicineName,
+  required String doseQuantity,
+  required String unit,
+  Value<String?> route,
+  Value<String?> clinicalNotes,
+  Value<String?> veterinarianId,
+  Value<String?> veterinarianName,
+  required DateTime administeredAt,
+  required DateTime createdAt,
+  Value<String> syncStatus,
+  Value<int> rowid,
+});
+typedef $$ReproductiveDosesTableTableUpdateCompanionBuilder
+    = ReproductiveDosesTableCompanion Function({
+  Value<String> id,
+  Value<String> tenantId,
+  Value<String> reproductiveCaseId,
+  Value<String> reproductiveVisitId,
+  Value<String> patientId,
+  Value<String?> productId,
+  Value<String> medicineName,
+  Value<String> doseQuantity,
+  Value<String> unit,
+  Value<String?> route,
+  Value<String?> clinicalNotes,
+  Value<String?> veterinarianId,
+  Value<String?> veterinarianName,
+  Value<DateTime> administeredAt,
+  Value<DateTime> createdAt,
+  Value<String> syncStatus,
+  Value<int> rowid,
+});
+
+final class $$ReproductiveDosesTableTableReferences extends BaseReferences<
+    _$AppDatabase, $ReproductiveDosesTableTable, ReproductiveDoseData> {
+  $$ReproductiveDosesTableTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $ReproductiveCasesTableTable _reproductiveCaseIdTable(
+          _$AppDatabase db) =>
+      db.reproductiveCasesTable.createAlias($_aliasNameGenerator(
+          db.reproductiveDosesTable.reproductiveCaseId,
+          db.reproductiveCasesTable.id));
+
+  $$ReproductiveCasesTableTableProcessedTableManager get reproductiveCaseId {
+    final $_column = $_itemColumn<String>('reproductive_case_id')!;
+
+    final manager = $$ReproductiveCasesTableTableTableManager(
+            $_db, $_db.reproductiveCasesTable)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_reproductiveCaseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $ReproductiveVisitsTableTable _reproductiveVisitIdTable(
+          _$AppDatabase db) =>
+      db.reproductiveVisitsTable.createAlias($_aliasNameGenerator(
+          db.reproductiveDosesTable.reproductiveVisitId,
+          db.reproductiveVisitsTable.id));
+
+  $$ReproductiveVisitsTableTableProcessedTableManager get reproductiveVisitId {
+    final $_column = $_itemColumn<String>('reproductive_visit_id')!;
+
+    final manager = $$ReproductiveVisitsTableTableTableManager(
+            $_db, $_db.reproductiveVisitsTable)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_reproductiveVisitIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ReproductiveDosesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $ReproductiveDosesTableTable> {
+  $$ReproductiveDosesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get patientId => $composableBuilder(
+      column: $table.patientId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productId => $composableBuilder(
+      column: $table.productId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get medicineName => $composableBuilder(
+      column: $table.medicineName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get doseQuantity => $composableBuilder(
+      column: $table.doseQuantity, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unit => $composableBuilder(
+      column: $table.unit, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get route => $composableBuilder(
+      column: $table.route, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get clinicalNotes => $composableBuilder(
+      column: $table.clinicalNotes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get veterinarianId => $composableBuilder(
+      column: $table.veterinarianId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get veterinarianName => $composableBuilder(
+      column: $table.veterinarianName,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get administeredAt => $composableBuilder(
+      column: $table.administeredAt,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  $$ReproductiveCasesTableTableFilterComposer get reproductiveCaseId {
+    final $$ReproductiveCasesTableTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.reproductiveCaseId,
+            referencedTable: $db.reproductiveCasesTable,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveCasesTableTableFilterComposer(
+                  $db: $db,
+                  $table: $db.reproductiveCasesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+
+  $$ReproductiveVisitsTableTableFilterComposer get reproductiveVisitId {
+    final $$ReproductiveVisitsTableTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.reproductiveVisitId,
+            referencedTable: $db.reproductiveVisitsTable,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveVisitsTableTableFilterComposer(
+                  $db: $db,
+                  $table: $db.reproductiveVisitsTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$ReproductiveDosesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReproductiveDosesTableTable> {
+  $$ReproductiveDosesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get patientId => $composableBuilder(
+      column: $table.patientId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+      column: $table.productId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get medicineName => $composableBuilder(
+      column: $table.medicineName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get doseQuantity => $composableBuilder(
+      column: $table.doseQuantity,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+      column: $table.unit, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get route => $composableBuilder(
+      column: $table.route, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get clinicalNotes => $composableBuilder(
+      column: $table.clinicalNotes,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get veterinarianId => $composableBuilder(
+      column: $table.veterinarianId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get veterinarianName => $composableBuilder(
+      column: $table.veterinarianName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get administeredAt => $composableBuilder(
+      column: $table.administeredAt,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  $$ReproductiveCasesTableTableOrderingComposer get reproductiveCaseId {
+    final $$ReproductiveCasesTableTableOrderingComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.reproductiveCaseId,
+            referencedTable: $db.reproductiveCasesTable,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveCasesTableTableOrderingComposer(
+                  $db: $db,
+                  $table: $db.reproductiveCasesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+
+  $$ReproductiveVisitsTableTableOrderingComposer get reproductiveVisitId {
+    final $$ReproductiveVisitsTableTableOrderingComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.reproductiveVisitId,
+            referencedTable: $db.reproductiveVisitsTable,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveVisitsTableTableOrderingComposer(
+                  $db: $db,
+                  $table: $db.reproductiveVisitsTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$ReproductiveDosesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReproductiveDosesTableTable> {
+  $$ReproductiveDosesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<String> get patientId =>
+      $composableBuilder(column: $table.patientId, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get medicineName => $composableBuilder(
+      column: $table.medicineName, builder: (column) => column);
+
+  GeneratedColumn<String> get doseQuantity => $composableBuilder(
+      column: $table.doseQuantity, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get route =>
+      $composableBuilder(column: $table.route, builder: (column) => column);
+
+  GeneratedColumn<String> get clinicalNotes => $composableBuilder(
+      column: $table.clinicalNotes, builder: (column) => column);
+
+  GeneratedColumn<String> get veterinarianId => $composableBuilder(
+      column: $table.veterinarianId, builder: (column) => column);
+
+  GeneratedColumn<String> get veterinarianName => $composableBuilder(
+      column: $table.veterinarianName, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get administeredAt => $composableBuilder(
+      column: $table.administeredAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  $$ReproductiveCasesTableTableAnnotationComposer get reproductiveCaseId {
+    final $$ReproductiveCasesTableTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.reproductiveCaseId,
+            referencedTable: $db.reproductiveCasesTable,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveCasesTableTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.reproductiveCasesTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+
+  $$ReproductiveVisitsTableTableAnnotationComposer get reproductiveVisitId {
+    final $$ReproductiveVisitsTableTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.reproductiveVisitId,
+            referencedTable: $db.reproductiveVisitsTable,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ReproductiveVisitsTableTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.reproductiveVisitsTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$ReproductiveDosesTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ReproductiveDosesTableTable,
+    ReproductiveDoseData,
+    $$ReproductiveDosesTableTableFilterComposer,
+    $$ReproductiveDosesTableTableOrderingComposer,
+    $$ReproductiveDosesTableTableAnnotationComposer,
+    $$ReproductiveDosesTableTableCreateCompanionBuilder,
+    $$ReproductiveDosesTableTableUpdateCompanionBuilder,
+    (ReproductiveDoseData, $$ReproductiveDosesTableTableReferences),
+    ReproductiveDoseData,
+    PrefetchHooks Function(
+        {bool reproductiveCaseId, bool reproductiveVisitId})> {
+  $$ReproductiveDosesTableTableTableManager(
+      _$AppDatabase db, $ReproductiveDosesTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReproductiveDosesTableTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReproductiveDosesTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReproductiveDosesTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> tenantId = const Value.absent(),
+            Value<String> reproductiveCaseId = const Value.absent(),
+            Value<String> reproductiveVisitId = const Value.absent(),
+            Value<String> patientId = const Value.absent(),
+            Value<String?> productId = const Value.absent(),
+            Value<String> medicineName = const Value.absent(),
+            Value<String> doseQuantity = const Value.absent(),
+            Value<String> unit = const Value.absent(),
+            Value<String?> route = const Value.absent(),
+            Value<String?> clinicalNotes = const Value.absent(),
+            Value<String?> veterinarianId = const Value.absent(),
+            Value<String?> veterinarianName = const Value.absent(),
+            Value<DateTime> administeredAt = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ReproductiveDosesTableCompanion(
+            id: id,
+            tenantId: tenantId,
+            reproductiveCaseId: reproductiveCaseId,
+            reproductiveVisitId: reproductiveVisitId,
+            patientId: patientId,
+            productId: productId,
+            medicineName: medicineName,
+            doseQuantity: doseQuantity,
+            unit: unit,
+            route: route,
+            clinicalNotes: clinicalNotes,
+            veterinarianId: veterinarianId,
+            veterinarianName: veterinarianName,
+            administeredAt: administeredAt,
+            createdAt: createdAt,
+            syncStatus: syncStatus,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String tenantId,
+            required String reproductiveCaseId,
+            required String reproductiveVisitId,
+            required String patientId,
+            Value<String?> productId = const Value.absent(),
+            required String medicineName,
+            required String doseQuantity,
+            required String unit,
+            Value<String?> route = const Value.absent(),
+            Value<String?> clinicalNotes = const Value.absent(),
+            Value<String?> veterinarianId = const Value.absent(),
+            Value<String?> veterinarianName = const Value.absent(),
+            required DateTime administeredAt,
+            required DateTime createdAt,
+            Value<String> syncStatus = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ReproductiveDosesTableCompanion.insert(
+            id: id,
+            tenantId: tenantId,
+            reproductiveCaseId: reproductiveCaseId,
+            reproductiveVisitId: reproductiveVisitId,
+            patientId: patientId,
+            productId: productId,
+            medicineName: medicineName,
+            doseQuantity: doseQuantity,
+            unit: unit,
+            route: route,
+            clinicalNotes: clinicalNotes,
+            veterinarianId: veterinarianId,
+            veterinarianName: veterinarianName,
+            administeredAt: administeredAt,
+            createdAt: createdAt,
+            syncStatus: syncStatus,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ReproductiveDosesTableTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {reproductiveCaseId = false, reproductiveVisitId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (reproductiveCaseId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.reproductiveCaseId,
+                    referencedTable: $$ReproductiveDosesTableTableReferences
+                        ._reproductiveCaseIdTable(db),
+                    referencedColumn: $$ReproductiveDosesTableTableReferences
+                        ._reproductiveCaseIdTable(db)
+                        .id,
+                  ) as T;
+                }
+                if (reproductiveVisitId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.reproductiveVisitId,
+                    referencedTable: $$ReproductiveDosesTableTableReferences
+                        ._reproductiveVisitIdTable(db),
+                    referencedColumn: $$ReproductiveDosesTableTableReferences
+                        ._reproductiveVisitIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ReproductiveDosesTableTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $ReproductiveDosesTableTable,
+        ReproductiveDoseData,
+        $$ReproductiveDosesTableTableFilterComposer,
+        $$ReproductiveDosesTableTableOrderingComposer,
+        $$ReproductiveDosesTableTableAnnotationComposer,
+        $$ReproductiveDosesTableTableCreateCompanionBuilder,
+        $$ReproductiveDosesTableTableUpdateCompanionBuilder,
+        (ReproductiveDoseData, $$ReproductiveDosesTableTableReferences),
+        ReproductiveDoseData,
+        PrefetchHooks Function(
+            {bool reproductiveCaseId, bool reproductiveVisitId})>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -22287,4 +27448,13 @@ class $AppDatabaseManager {
       $$SyncQuarantineTableTableTableManager(_db, _db.syncQuarantineTable);
   $$NotificationsTableTableTableManager get notificationsTable =>
       $$NotificationsTableTableTableManager(_db, _db.notificationsTable);
+  $$ReproductiveCasesTableTableTableManager get reproductiveCasesTable =>
+      $$ReproductiveCasesTableTableTableManager(
+          _db, _db.reproductiveCasesTable);
+  $$ReproductiveVisitsTableTableTableManager get reproductiveVisitsTable =>
+      $$ReproductiveVisitsTableTableTableManager(
+          _db, _db.reproductiveVisitsTable);
+  $$ReproductiveDosesTableTableTableManager get reproductiveDosesTable =>
+      $$ReproductiveDosesTableTableTableManager(
+          _db, _db.reproductiveDosesTable);
 }

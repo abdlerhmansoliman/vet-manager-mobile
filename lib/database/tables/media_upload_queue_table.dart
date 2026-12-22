@@ -21,6 +21,9 @@ class MediaUploadQueueTable extends Table {
   /// Optional association to specific visit
   TextColumn get visitId => text().nullable().references(VisitsTable, #id)();
 
+  /// Optional association to specific reproductive visit
+  TextColumn get reproductiveVisitId => text().nullable()();
+
   /// Optional association directly to patient record
   TextColumn get patientId => text().nullable().references(PatientsTable, #id)();
 

@@ -1338,4 +1338,220 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get examAnorexic => 'Anorexic / Off Feed';
+
+  @override
+  String get reproductive => 'Reproductive';
+
+  @override
+  String get reproductiveCases => 'Reproductive Cases';
+
+  @override
+  String get newReproductiveCase => 'New Reproductive Case';
+
+  @override
+  String get editReproductiveCase => 'Edit Reproductive Case';
+
+  @override
+  String get reproductiveVisit => 'Reproductive Visit';
+
+  @override
+  String get firstVisitMain => '1st Visit (Main)';
+
+  @override
+  String get addVisit => 'Add Visit';
+
+  @override
+  String get reproCycleType => 'Cycle Type';
+
+  @override
+  String get reproCycleBreedingTracking => 'Breeding & Follicle Tracking';
+
+  @override
+  String get reproCyclePregnancyCheck => 'Pregnancy Check';
+
+  @override
+  String get reproCyclePostpartumInfertility => 'Postpartum / Infertility';
+
+  @override
+  String get reproCycleEmbryoTransfer => 'Embryo Transfer';
+
+  @override
+  String get reproStatus => 'Status';
+
+  @override
+  String get reproStatusMonitoring => 'Monitoring';
+
+  @override
+  String get reproStatusInseminated => 'Inseminated';
+
+  @override
+  String get reproStatusPregnant => 'Pregnant';
+
+  @override
+  String get reproNonPregnant => 'Non-Pregnant';
+
+  @override
+  String get reproStatusEmpty => 'Empty / Open';
+
+  @override
+  String get reproStatusDelivered => 'Delivered';
+
+  @override
+  String get reproStatusClosed => 'Closed';
+
+  @override
+  String get reproStatusCancelled => 'Cancelled';
+
+  @override
+  String get reproBreedingMethod => 'Breeding Method';
+
+  @override
+  String get reproMethodNatural => 'Natural';
+
+  @override
+  String get reproMethodFreshAi => 'Fresh AI';
+
+  @override
+  String get reproMethodCooledAi => 'Cooled AI';
+
+  @override
+  String get reproMethodFrozenAi => 'Frozen AI';
+
+  @override
+  String get reproSireLabel => 'Sire / Stallion';
+
+  @override
+  String get reproInseminationDate => 'Insemination Date';
+
+  @override
+  String get reproExpectedDeliveryDate => 'Expected Delivery Date';
+
+  @override
+  String get reproRightOvary => 'R. Ovary';
+
+  @override
+  String get reproLeftOvary => 'L. Ovary';
+
+  @override
+  String get reproUterineEdema => 'Uterine Edema';
+
+  @override
+  String get reproHyperEdema => 'Hyper-edema';
+
+  @override
+  String get reproCervix => 'Cervix';
+
+  @override
+  String get reproCervixClosed => 'Closed';
+
+  @override
+  String get reproCervixSemiClosed => 'Semi-Closed';
+
+  @override
+  String get reproCervixOpen => 'Open';
+
+  @override
+  String get reproCervixSemiOpen => 'Semi-open';
+
+  @override
+  String get reproCervixRigid => 'Rigid';
+
+  @override
+  String get reproCervixRelaxed => 'Relaxed';
+
+  @override
+  String get reproUterineTone => 'Uterine Tone';
+
+  @override
+  String get reproToneFair => 'Fair';
+
+  @override
+  String get reproToneGood => 'Good';
+
+  @override
+  String get reproTonePoor => 'Poor';
+
+  @override
+  String get reproUterus => 'Uterus';
+
+  @override
+  String get reproInseminationAdvice => 'Insemination Time Advice';
+
+  @override
+  String get reproAdviceAsap => 'As soon as possible';
+
+  @override
+  String get reproAdviceTonight => 'Tonight';
+
+  @override
+  String get reproAdviceTomorrowMorning => 'Tomorrow morning';
+
+  @override
+  String get reproAdviceTomorrowEvening => 'Tomorrow evening';
+
+  @override
+  String get reproAdviceDayAfterMorning => 'The day after tomorrow (morning)';
+
+  @override
+  String get reproAdviceDayAfterEvening => 'The day after tomorrow (evening)';
+
+  @override
+  String get reproAdvice3DaysLater => '3 days later';
+
+  @override
+  String get reproAdvice4DaysLater => '4 days later';
+
+  @override
+  String get reproUltrasoundImages => 'Ultrasound Images';
+
+  @override
+  String get reproNextVisit => 'Next Visit';
+
+  @override
+  String get reproDueToday => 'Due Today';
+
+  @override
+  String get reproOverdueRechecks => 'Overdue Rechecks';
+
+  @override
+  String get reproActiveMonitoring => 'Active Monitoring';
+
+  @override
+  String get reproConfirmedPregnant => 'Confirmed Pregnant';
+
+  @override
+  String get reproCycleProgression => 'Cycle Progression';
+
+  @override
+  String get reproMedicationNotes => 'Medication Notes';
+
+  @override
+  String get reproSignAndLock => 'Sign & Lock';
+
+  @override
+  String get reproSignedAndLocked => 'Signed & Locked';
+
+  @override
+  String get reproExportPdf => 'Export PDF';
+
+  @override
+  String get reproNoCasesYet => 'No reproductive cases recorded yet.';
+
+  @override
+  String get reproNoVisitsYet => 'No visits recorded yet.';
+
+  @override
+  String get reproSelectFemalePatient => 'Select female patient';
+
+  @override
+  String get reproAutoEddHint => 'Leave blank to auto-calculate by species';
+
+  @override
+  String get reproSaveVisit => 'Save Visit';
+
+  @override
+  String get reproUploadUltrasound => 'Upload Ultrasound';
+
+  @override
+  String get reproAdministerDose => 'Administer Dose';
 }

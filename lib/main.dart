@@ -7,6 +7,7 @@ import 'database/app_database.dart';
 import 'features/clients_patients/data/repositories/patient_repository_impl.dart';
 import 'features/clinical_cases/data/repositories/case_repository_impl.dart';
 import 'features/media/data/repositories/media_repository_impl.dart';
+import 'features/reproductive/domain/repositories/reproductive_repository.dart';
 import 'features/notifications/data/repositories/notification_repository_impl.dart';
 import 'features/notifications/data/services/reverb_notification_service.dart';
 import 'features/notifications/data/services/unsigned_visit_reminder_service.dart';
@@ -91,12 +92,20 @@ void main() async {
     db: db,
     storageService: storageService,
   );
+  final reproductiveRepo = ReproductiveRepositoryImpl(
+    db: db,
+    dao: db.reproductiveDao,
+    storageService: storageService,
+    apiClient: apiClient,
+    syncManager: syncManager,
+  );
 
   runApp(VetManagerApp(
     patientRepository: patientRepo,
     caseRepository: caseRepo,
     staffRepository: staffRepo,
     mediaRepository: mediaRepo,
+    reproductiveRepository: reproductiveRepo,
     notificationRepository: notificationRepo,
     clinicSettingsRepository: clinicSettingsRepo,
     notificationCubit: notificationCubit,

@@ -1325,4 +1325,221 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get examAnorexic => 'ممتنع عن الأكل';
+
+  @override
+  String get reproductive => 'التناسليات';
+
+  @override
+  String get reproductiveCases => 'حالات التناسليات';
+
+  @override
+  String get newReproductiveCase => 'حالة تناسليات جديدة';
+
+  @override
+  String get editReproductiveCase => 'تعديل حالة التناسليات';
+
+  @override
+  String get reproductiveVisit => 'زيارة تناسليات';
+
+  @override
+  String get firstVisitMain => 'الزيارة الأولى (الرئيسية)';
+
+  @override
+  String get addVisit => 'إضافة زيارة';
+
+  @override
+  String get reproCycleType => 'نوع الدورة';
+
+  @override
+  String get reproCycleBreedingTracking => 'متابعة التبويض والتلقيح';
+
+  @override
+  String get reproCyclePregnancyCheck => 'فحص الحمل / العشار';
+
+  @override
+  String get reproCyclePostpartumInfertility =>
+      'ما بعد الولادة / مشاكل الخصوبة';
+
+  @override
+  String get reproCycleEmbryoTransfer => 'نقل الأجنة';
+
+  @override
+  String get reproStatus => 'الحالة';
+
+  @override
+  String get reproStatusMonitoring => 'تحت المتابعة';
+
+  @override
+  String get reproStatusInseminated => 'تم التلقيح';
+
+  @override
+  String get reproStatusPregnant => 'حامل / عشار';
+
+  @override
+  String get reproNonPregnant => 'غير حامل / فاضية';
+
+  @override
+  String get reproStatusEmpty => 'فاضية';
+
+  @override
+  String get reproStatusDelivered => 'تمت الولادة';
+
+  @override
+  String get reproStatusClosed => 'مغلقة';
+
+  @override
+  String get reproStatusCancelled => 'ملغاة';
+
+  @override
+  String get reproBreedingMethod => 'طريقة التلقيح';
+
+  @override
+  String get reproMethodNatural => 'طبيعي';
+
+  @override
+  String get reproMethodFreshAi => 'تلقيح صناعي طازج';
+
+  @override
+  String get reproMethodCooledAi => 'تلقيح صناعي مبرد';
+
+  @override
+  String get reproMethodFrozenAi => 'تلقيح صناعي مجمد';
+
+  @override
+  String get reproSireLabel => 'الفحل / الذكر';
+
+  @override
+  String get reproInseminationDate => 'تاريخ التلقيح';
+
+  @override
+  String get reproExpectedDeliveryDate => 'تاريخ الولادة المتوقع';
+
+  @override
+  String get reproRightOvary => 'المبيض الأيمن';
+
+  @override
+  String get reproLeftOvary => 'المبيض الأيسر';
+
+  @override
+  String get reproUterineEdema => 'وذمة الرحم';
+
+  @override
+  String get reproHyperEdema => 'وذمة مفرطة';
+
+  @override
+  String get reproCervix => 'عنق الرحم';
+
+  @override
+  String get reproCervixClosed => 'مغلق';
+
+  @override
+  String get reproCervixSemiClosed => 'شبه مغلق';
+
+  @override
+  String get reproCervixOpen => 'مفتوح';
+
+  @override
+  String get reproCervixSemiOpen => 'شبه مفتوح';
+
+  @override
+  String get reproCervixRigid => 'متيبس / صلب';
+
+  @override
+  String get reproCervixRelaxed => 'مرتخٍ';
+
+  @override
+  String get reproUterineTone => 'قوام / توتر الرحم';
+
+  @override
+  String get reproToneFair => 'متوسط';
+
+  @override
+  String get reproToneGood => 'جيد';
+
+  @override
+  String get reproTonePoor => 'ضعيف';
+
+  @override
+  String get reproUterus => 'الرحم';
+
+  @override
+  String get reproInseminationAdvice => 'نصيحة موعد التلقيح';
+
+  @override
+  String get reproAdviceAsap => 'في أقرب وقت ممكن';
+
+  @override
+  String get reproAdviceTonight => 'الليلة';
+
+  @override
+  String get reproAdviceTomorrowMorning => 'غداً صباحاً';
+
+  @override
+  String get reproAdviceTomorrowEvening => 'غداً مساءً';
+
+  @override
+  String get reproAdviceDayAfterMorning => 'بعد غد (صباحاً)';
+
+  @override
+  String get reproAdviceDayAfterEvening => 'بعد غد (مساءً)';
+
+  @override
+  String get reproAdvice3DaysLater => 'بعد 3 أيام';
+
+  @override
+  String get reproAdvice4DaysLater => 'بعد 4 أيام';
+
+  @override
+  String get reproUltrasoundImages => 'صور السونار';
+
+  @override
+  String get reproNextVisit => 'الزيارة القادمة';
+
+  @override
+  String get reproDueToday => 'مستحق اليوم';
+
+  @override
+  String get reproOverdueRechecks => 'متابعات متأخرة';
+
+  @override
+  String get reproActiveMonitoring => 'تحت المتابعة النشطة';
+
+  @override
+  String get reproConfirmedPregnant => 'حالات عشار مؤكدة';
+
+  @override
+  String get reproCycleProgression => 'تطور الدورة';
+
+  @override
+  String get reproMedicationNotes => 'ملاحظات الأدوية';
+
+  @override
+  String get reproSignAndLock => 'توقيع وقفل';
+
+  @override
+  String get reproSignedAndLocked => 'موقع ومقفل';
+
+  @override
+  String get reproExportPdf => 'تصدير PDF';
+
+  @override
+  String get reproNoCasesYet => 'لا توجد حالات تناسليات مسجلة بعد.';
+
+  @override
+  String get reproNoVisitsYet => 'لم يتم تسجيل زيارات بعد.';
+
+  @override
+  String get reproSelectFemalePatient => 'اختر أنثى';
+
+  @override
+  String get reproAutoEddHint => 'اتركه فارغاً للحساب التلقائي حسب النوع';
+
+  @override
+  String get reproSaveVisit => 'حفظ الزيارة';
+
+  @override
+  String get reproUploadUltrasound => 'رفع صورة سونار';
+
+  @override
+  String get reproAdministerDose => 'صرف جرعة';
 }

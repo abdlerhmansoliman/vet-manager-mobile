@@ -12,6 +12,7 @@ import '../features/auth/presentation/bloc/auth_state.dart';
 import '../features/clients_patients/domain/repositories/patient_repository.dart';
 import '../features/clinical_cases/domain/repositories/case_repository.dart';
 import '../features/media/domain/repositories/media_repository.dart';
+import '../features/reproductive/domain/repositories/reproductive_repository.dart';
 import '../features/notifications/data/services/unsigned_visit_reminder_service.dart';
 import '../features/notifications/domain/entities/notification_entity.dart';
 import '../features/notifications/domain/repositories/notification_repository.dart';
@@ -35,6 +36,7 @@ class VetManagerApp extends StatefulWidget {
   final ICaseRepository? caseRepository;
   final IStaffRepository? staffRepository;
   final IMediaRepository? mediaRepository;
+  final IReproductiveRepository? reproductiveRepository;
   final INotificationRepository? notificationRepository;
   final IClinicSettingsRepository? clinicSettingsRepository;
   final NotificationCubit? notificationCubit;
@@ -50,6 +52,7 @@ class VetManagerApp extends StatefulWidget {
     this.caseRepository,
     this.staffRepository,
     this.mediaRepository,
+    this.reproductiveRepository,
     this.notificationRepository,
     this.clinicSettingsRepository,
     this.notificationCubit,
@@ -87,6 +90,7 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
       caseRepository: widget.caseRepository,
       staffRepository: widget.staffRepository,
       mediaRepository: widget.mediaRepository,
+      reproductiveRepository: widget.reproductiveRepository,
       clinicSettingsRepository: widget.clinicSettingsRepository,
       syncManager: widget.syncManager,
     );
@@ -170,6 +174,8 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
         RepositoryProvider<IStaffRepository>.value(value: widget.staffRepository!),
       if (widget.mediaRepository != null)
         RepositoryProvider<IMediaRepository>.value(value: widget.mediaRepository!),
+      if (widget.reproductiveRepository != null)
+        RepositoryProvider<IReproductiveRepository>.value(value: widget.reproductiveRepository!),
       if (widget.notificationRepository != null)
         RepositoryProvider<INotificationRepository>.value(
           value: widget.notificationRepository!,

@@ -20,6 +20,8 @@ import '../../features/staff_profile/presentation/screens/doctor_profile_screen.
 import '../../features/staff_profile/presentation/screens/staff_management_screen.dart';
 import '../../features/media/domain/entities/diagnostic_image_entity.dart';
 import '../../features/media/domain/repositories/media_repository.dart';
+import '../../features/reproductive/domain/repositories/reproductive_repository.dart';
+import '../../features/reproductive/presentation/screens/reproductive_case_detail_screen.dart';
 import '../../features/media/presentation/screens/photo_viewer_screen.dart';
 import '../../features/settings/data/clinic_settings_repository.dart';
 import '../../features/settings/presentation/screens/delete_account_screen.dart';
@@ -33,6 +35,8 @@ abstract class AppRoutes {
   static const String showcase = '/showcase';
   static const String patients = '/patients';
   static const String cases = '/cases';
+  static const String reproductive = '/reproductive';
+  static const String reproductiveCaseDetail = '/reproductive/:id';
   static const String caseDetail = '/cases/:id';
   static const String caseSummary = '/cases/:id/summary';
   static String caseSummaryPath(String caseId) => '/cases/$caseId/summary';
@@ -54,6 +58,7 @@ class AppRouter {
   final ICaseRepository? _caseRepository;
   final IStaffRepository? _staffRepository;
   final IMediaRepository? _mediaRepository;
+  final IReproductiveRepository? _reproductiveRepository;
   final IClinicSettingsRepository? _clinicSettingsRepository;
   final SyncManager? _syncManager;
 
@@ -64,6 +69,7 @@ class AppRouter {
     ICaseRepository? caseRepository,
     IStaffRepository? staffRepository,
     IMediaRepository? mediaRepository,
+    IReproductiveRepository? reproductiveRepository,
     IClinicSettingsRepository? clinicSettingsRepository,
     SyncManager? syncManager,
   })  : _authBloc = authBloc,
@@ -72,6 +78,7 @@ class AppRouter {
         _caseRepository = caseRepository,
         _staffRepository = staffRepository,
         _mediaRepository = mediaRepository,
+        _reproductiveRepository = reproductiveRepository,
         _clinicSettingsRepository = clinicSettingsRepository,
         _syncManager = syncManager;
 
@@ -142,6 +149,7 @@ class AppRouter {
             caseRepository: _caseRepository,
             patientRepository: _patientRepository,
             mediaRepository: _mediaRepository,
+            reproductiveRepository: _reproductiveRepository,
             syncManager: _syncManager,
           );
         },
@@ -154,7 +162,31 @@ class AppRouter {
             caseRepository: _caseRepository,
             patientRepository: _patientRepository,
             mediaRepository: _mediaRepository,
+            reproductiveRepository: _reproductiveRepository,
             syncManager: _syncManager,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.reproductive,
+        builder: (context, state) {
+          return ClinicHomeScreen(
+            initialIndex: 2,
+            caseRepository: _caseRepository,
+            patientRepository: _patientRepository,
+            mediaRepository: _mediaRepository,
+            reproductiveRepository: _reproductiveRepository,
+            syncManager: _syncManager,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.reproductiveCaseDetail,
+        builder: (context, state) {
+          final caseId = state.pathParameters['id'] ?? '';
+          return ReproductiveCaseDetailScreen(
+            caseId: caseId,
+            repository: _reproductiveRepository!,
           );
         },
       ),

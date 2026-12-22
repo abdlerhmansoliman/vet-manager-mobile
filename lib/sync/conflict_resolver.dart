@@ -305,6 +305,18 @@ class ConflictResolver {
           await (db.update(db.clinicalProgressNotesTable)..where((n) => n.id.equals(ack.entityId))).write(
             const ClinicalProgressNotesTableCompanion(syncStatus: Value('failed')),
           );
+        } else if (ack.entityType == 'reproductive_case' || ack.entityType == 'reproductive_cases') {
+          await (db.update(db.reproductiveCasesTable)..where((c) => c.id.equals(ack.entityId))).write(
+            const ReproductiveCasesTableCompanion(syncStatus: Value('failed')),
+          );
+        } else if (ack.entityType == 'reproductive_visit' || ack.entityType == 'reproductive_visits') {
+          await (db.update(db.reproductiveVisitsTable)..where((v) => v.id.equals(ack.entityId))).write(
+            const ReproductiveVisitsTableCompanion(syncStatus: Value('failed')),
+          );
+        } else if (ack.entityType == 'dose_administration' || ack.entityType == 'dose') {
+          await (db.update(db.reproductiveDosesTable)..where((d) => d.id.equals(ack.entityId))).write(
+            const ReproductiveDosesTableCompanion(syncStatus: Value('failed')),
+          );
         }
         break;
 
@@ -369,8 +381,27 @@ class ConflictResolver {
 
       case 'inventory_movement_ledger':
       case 'dose':
+      case 'dose_administration':
+      case 'dose_administrations':
         await (db.update(db.inventoryMovementLedgerTable)..where((l) => l.id.equals(entityId))).write(
           InventoryMovementLedgerTableCompanion(syncStatus: const Value('synced'), lastSyncedAt: Value(now)),
+        );
+        await (db.update(db.reproductiveDosesTable)..where((d) => d.id.equals(entityId))).write(
+          const ReproductiveDosesTableCompanion(syncStatus: Value('synced')),
+        );
+        break;
+
+      case 'reproductive_case':
+      case 'reproductive_cases':
+        await (db.update(db.reproductiveCasesTable)..where((c) => c.id.equals(entityId))).write(
+          ReproductiveCasesTableCompanion(syncStatus: const Value('synced'), lastSyncedAt: Value(now)),
+        );
+        break;
+
+      case 'reproductive_visit':
+      case 'reproductive_visits':
+        await (db.update(db.reproductiveVisitsTable)..where((v) => v.id.equals(entityId))).write(
+          const ReproductiveVisitsTableCompanion(syncStatus: Value('synced')),
         );
         break;
     }
@@ -910,6 +941,176 @@ class ConflictResolver {
 
       final processedDirectIds = <String>{};
 
+      // 8b. Reproductive Cases
+      if (deltas['reproductive_cases'] is List) {
+        for (final rawItem in deltas['reproductive_cases'] as List) {
+          if (rawItem is! Map) continue;
+          final item = Map<String, dynamic>.from(rawItem);
+          final caseId = item['id']?.toString() ?? '';
+          final patientId = item['patient_id']?.toString() ?? '';
+          if (caseId.isEmpty || patientId.isEmpty) continue;
+
+          final patientExists = await (db.select(db.patientsTable)..where((p) => p.id.equals(patientId))).getSingleOrNull();
+          if (patientExists == null) {
+            const fallbackClientId = '00000000-0000-0000-0000-000000000000';
+            await db.into(db.clientsTable).insert(
+              ClientsTableCompanion(
+                id: const Value(fallbackClientId),
+                tenantId: Value(tenantId),
+                name: const Value('Unknown Client'),
+                phonePrimary: const Value('000-000-0000'),
+                clientType: const Value('individual'),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                syncStatus: const Value('synced'),
+                lastSyncedAt: Value(now),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+            await db.into(db.patientsTable).insert(
+              PatientsTableCompanion(
+                id: Value(patientId),
+                tenantId: Value(tenantId),
+                clientId: const Value(fallbackClientId),
+                nameOrTag: const Value('Unknown Patient'),
+                species: const Value('equine'),
+                gender: const Value('intact_female'),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                syncStatus: const Value('synced'),
+                lastSyncedAt: Value(now),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+          }
+
+          await db.into(db.reproductiveCasesTable).insertOnConflictUpdate(
+            ReproductiveCasesTableCompanion(
+              id: Value(caseId),
+              tenantId: Value(tenantId),
+              caseNumber: Value(item['case_number']?.toString() ?? 'REP-UNKNOWN'),
+              patientId: Value(patientId),
+              attendingVetId: Value(item['attending_vet_id']?.toString()),
+              title: Value(item['title']?.toString()),
+              cycleType: Value(item['cycle_type']?.toString() ?? 'breeding_tracking'),
+              status: Value(item['status']?.toString() ?? 'monitoring'),
+              breedingMethod: Value(item['breeding_method']?.toString()),
+              sirePatientId: Value(item['sire_patient_id']?.toString()),
+              sireName: Value(item['sire_name']?.toString()),
+              inseminationDate: Value(DateTime.tryParse(item['insemination_date']?.toString() ?? '')),
+              expectedDeliveryDate: Value(DateTime.tryParse(item['expected_delivery_date']?.toString() ?? '')),
+              latestPregnancyStatus: Value(item['latest_pregnancy_status']?.toString()),
+              nextVisitDate: Value(DateTime.tryParse(item['next_visit_date']?.toString() ?? '')),
+              notes: Value(item['notes']?.toString()),
+              isPlaceholder: Value(item['is_placeholder'] == 1 || item['is_placeholder'] == true),
+              createdAt: Value(DateTime.tryParse(item['created_at']?.toString() ?? '') ?? now),
+              updatedAt: Value(DateTime.tryParse(item['updated_at']?.toString() ?? '') ?? now),
+              deletedAt: Value(DateTime.tryParse(item['deleted_at']?.toString() ?? '')),
+              syncStatus: const Value('synced'),
+              lastSyncedAt: Value(now),
+            ),
+          );
+        }
+      }
+
+      // 8c. Reproductive Visits
+      if (deltas['reproductive_visits'] is List) {
+        for (final rawItem in deltas['reproductive_visits'] as List) {
+          if (rawItem is! Map) continue;
+          final item = Map<String, dynamic>.from(rawItem);
+          final visitId = item['id']?.toString() ?? '';
+          final reproCaseId = item['reproductive_case_id']?.toString() ?? '';
+          if (visitId.isEmpty || reproCaseId.isEmpty) continue;
+
+          final caseExists = await (db.select(db.reproductiveCasesTable)..where((c) => c.id.equals(reproCaseId))).getSingleOrNull();
+          if (caseExists == null) {
+            const fallbackClientId = '00000000-0000-0000-0000-000000000000';
+            const fallbackPatientId = '00000000-0000-0000-0000-000000000001';
+            await db.into(db.clientsTable).insert(
+              ClientsTableCompanion(
+                id: const Value(fallbackClientId),
+                tenantId: Value(tenantId),
+                name: const Value('Unknown Client'),
+                phonePrimary: const Value('000-000-0000'),
+                clientType: const Value('individual'),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                syncStatus: const Value('synced'),
+                lastSyncedAt: Value(now),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+            await db.into(db.patientsTable).insert(
+              PatientsTableCompanion(
+                id: const Value(fallbackPatientId),
+                tenantId: Value(tenantId),
+                clientId: const Value(fallbackClientId),
+                nameOrTag: const Value('Unknown Patient'),
+                species: const Value('equine'),
+                gender: const Value('intact_female'),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                syncStatus: const Value('synced'),
+                lastSyncedAt: Value(now),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+            await db.into(db.reproductiveCasesTable).insert(
+              ReproductiveCasesTableCompanion(
+                id: Value(reproCaseId),
+                tenantId: Value(tenantId),
+                caseNumber: const Value('REP-PLACEHOLDER'),
+                patientId: const Value(fallbackPatientId),
+                isPlaceholder: const Value(true),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                syncStatus: const Value('synced'),
+                lastSyncedAt: Value(now),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+          }
+
+          final rawCervix = item['cervix'];
+          final cervixJson = rawCervix is List ? jsonEncode(rawCervix) : rawCervix?.toString();
+          final rawAdvice = item['insemination_time_advice'];
+          final adviceJson = rawAdvice is List ? jsonEncode(rawAdvice) : rawAdvice?.toString();
+
+          final visitNumRaw = item['visit_number'];
+          final visitNum = visitNumRaw is int ? visitNumRaw : (int.tryParse(visitNumRaw?.toString() ?? '1') ?? 1);
+
+          await db.into(db.reproductiveVisitsTable).insertOnConflictUpdate(
+            ReproductiveVisitsTableCompanion(
+              id: Value(visitId),
+              tenantId: Value(tenantId),
+              reproductiveCaseId: Value(reproCaseId),
+              visitNumber: Value(visitNum),
+              visitDate: Value(DateTime.tryParse(item['visit_date']?.toString() ?? '') ?? now),
+              vetId: Value(item['vet_id']?.toString()),
+              pregnancyCheck: Value(item['pregnancy_check']?.toString()),
+              rightOvary: Value(item['right_ovary']?.toString()),
+              leftOvary: Value(item['left_ovary']?.toString()),
+              uterineEdema: Value(item['uterine_edema']?.toString()),
+              cervix: Value(cervixJson),
+              uterineTone: Value(item['uterine_tone']?.toString()),
+              uterus: Value(item['uterus']?.toString()),
+              inseminationTimeAdvice: Value(adviceJson),
+              medicationsNotes: Value(item['medications_notes']?.toString()),
+              notes: Value(item['notes']?.toString()),
+              nextVisitDate: Value(DateTime.tryParse(item['next_visit_date']?.toString() ?? '')),
+              isSigned: Value(item['is_signed'] == 1 || item['is_signed'] == true),
+              signedAt: Value(DateTime.tryParse(item['signed_at']?.toString() ?? '')),
+              signedBy: Value(item['signed_by']?.toString()),
+              isPlaceholder: Value(item['is_placeholder'] == 1 || item['is_placeholder'] == true),
+              createdAt: Value(DateTime.tryParse(item['created_at']?.toString() ?? '') ?? now),
+              updatedAt: Value(DateTime.tryParse(item['updated_at']?.toString() ?? '') ?? now),
+              deletedAt: Value(DateTime.tryParse(item['deleted_at']?.toString() ?? '')),
+              syncStatus: const Value('synced'),
+            ),
+          );
+        }
+      }
+
       // 9. Dose Administrations (Inbound deltas)
       if (deltas['dose_administrations'] is List) {
         for (final rawItem in deltas['dose_administrations'] as List) {
@@ -1057,6 +1258,13 @@ class ConflictResolver {
     DateTime now,
   ) async {
     final doseId = _firstNonBlank(item, ['id']);
+    final reproductiveVisitId = _firstNonBlank(item, ['reproductive_visit_id']);
+    final reproductiveCaseId = _firstNonBlank(item, ['reproductive_case_id']);
+
+    if (doseId != null && reproductiveVisitId != null) {
+      return _ingestReproductiveDose(tenantId, doseId, reproductiveCaseId, reproductiveVisitId, item, now);
+    }
+
     final caseId = _firstNonBlank(item, ['case_id']);
     final visitId = _firstNonBlank(item, ['visit_id']);
     if (doseId == null || caseId == null || visitId == null) {
@@ -1214,6 +1422,66 @@ class ConflictResolver {
         clinicalNotes: Value(notes ?? existing?.clinicalNotes),
         veterinarianId: Value(vetId),
         veterinarianName: Value(finalVetName),
+        administeredAt: Value(administeredAt),
+        createdAt: Value(createdAt),
+        syncStatus: const Value('synced'),
+      ),
+    );
+
+    return const IngestOutcome.success();
+  }
+
+  Future<IngestOutcome> _ingestReproductiveDose(
+    String tenantId,
+    String doseId,
+    String? reproductiveCaseId,
+    String reproductiveVisitId,
+    Map<String, dynamic> item,
+    DateTime now,
+  ) async {
+    final visitRow = await (db.select(db.reproductiveVisitsTable)
+          ..where((v) => v.id.equals(reproductiveVisitId) & v.tenantId.equals(tenantId)))
+        .getSingleOrNull();
+    if (visitRow == null) {
+      return const IngestOutcome.retryable('reproductive_visit_not_found');
+    }
+
+    final effectiveCaseId = reproductiveCaseId ?? visitRow.reproductiveCaseId;
+    final caseRow = await (db.select(db.reproductiveCasesTable)
+          ..where((c) => c.id.equals(effectiveCaseId) & c.tenantId.equals(tenantId)))
+        .getSingleOrNull();
+    if (caseRow == null) {
+      return const IngestOutcome.retryable('reproductive_case_not_found');
+    }
+
+    final patientId = _firstNonBlank(item, ['patient_id']) ?? caseRow.patientId;
+    final medicineName = _firstNonBlank(item, ['medicine_name', 'product_name']) ?? 'Medication';
+    final rawQty = _firstNonBlank(item, ['dose_quantity', 'dose_amount', 'dose_amount_base_units']);
+    final doseQty = rawQty != null ? normalizeDoseQty(rawQty) : null;
+    if (doseQty == null) {
+      return const IngestOutcome.terminal('invalid_quantity');
+    }
+    final unit = _firstNonBlank(item, ['unit', 'base_unit']) ?? 'ml';
+    final route = _firstNonBlank(item, ['route', 'route_administered']);
+    final notes = _firstNonBlank(item, ['clinical_notes', 'notes']);
+    final vetId = _firstNonBlank(item, ['administered_by_user_id', 'veterinarian_id']);
+    final administeredAt = parseUtc(item['administered_at'] ?? item['created_at']) ?? now;
+    final createdAt = parseUtc(item['created_at']) ?? administeredAt;
+
+    await db.into(db.reproductiveDosesTable).insertOnConflictUpdate(
+      ReproductiveDosesTableCompanion(
+        id: Value(doseId),
+        tenantId: Value(tenantId),
+        reproductiveCaseId: Value(effectiveCaseId),
+        reproductiveVisitId: Value(reproductiveVisitId),
+        patientId: Value(patientId),
+        productId: Value(_firstNonBlank(item, ['product_id'])),
+        medicineName: Value(medicineName),
+        doseQuantity: Value(doseQty),
+        unit: Value(unit),
+        route: Value(route),
+        clinicalNotes: Value(notes),
+        veterinarianId: Value(vetId),
         administeredAt: Value(administeredAt),
         createdAt: Value(createdAt),
         syncStatus: const Value('synced'),

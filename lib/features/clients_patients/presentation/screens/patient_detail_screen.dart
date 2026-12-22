@@ -13,6 +13,11 @@ import '../../../media/domain/repositories/media_repository.dart';
 import '../../../notifications/presentation/cubit/notification_cubit.dart';
 import '../../domain/entities/patient_entity.dart';
 import '../../domain/repositories/patient_repository.dart';
+import '../../../reproductive/domain/repositories/reproductive_repository.dart';
+import '../../../reproductive/presentation/reproductive_options.dart';
+import '../../../reproductive/presentation/screens/create_reproductive_case_screen.dart';
+import '../../../reproductive/presentation/screens/reproductive_case_detail_screen.dart';
+import '../../../../database/daos/reproductive_dao.dart';
 import 'create_patient_screen.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 
@@ -29,6 +34,7 @@ class PatientDetailScreen extends StatefulWidget {
   final IPatientRepository? repository;
   final ICaseRepository? caseRepository;
   final IMediaRepository? mediaRepository;
+  final IReproductiveRepository? reproductiveRepository;
 
   const PatientDetailScreen({
     super.key,
@@ -36,6 +42,7 @@ class PatientDetailScreen extends StatefulWidget {
     this.repository,
     this.caseRepository,
     this.mediaRepository,
+    this.reproductiveRepository,
   });
 
   @override
@@ -53,7 +60,19 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
       return null;
     }
   }
-  int _selectedTabIndex = 0; // 0: Demographics & Owner, 1: Clinical Cases
+  IReproductiveRepository? _resolveReproductiveRepo() {
+    if (widget.reproductiveRepository != null) return widget.reproductiveRepository;
+    try {
+      return RepositoryProvider.of<IReproductiveRepository>(context);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool get _isFemalePatient =>
+      _patient.gender == 'intact_female' || _patient.gender == 'spayed_female';
+
+  int _selectedTabIndex = 0; // 0: Demographics & Owner, 1: Clinical Cases, 2: Reproductive
 
   @override
   void initState() {
@@ -530,8 +549,10 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
               _buildOwnerCard(),
               const SizedBox(height: 16),
               _buildMedicalHistoryCard(),
-            ] else ...[
+            ] else if (_selectedTabIndex == 1) ...[
               _buildClinicalCasesSection(),
+            ] else ...[
+              _buildReproductiveCasesSection(),
             ],
           ],
         ),
@@ -594,8 +615,138 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
               ),
             ),
           ),
+          if (_isFemalePatient)
+            Expanded(
+              child: InkWell(
+                onTap: () => setState(() => _selectedTabIndex = 2),
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: _selectedTabIndex == 2 ? AppColors.primaryEmerald : Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    context.l10n.reproductive,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: _selectedTabIndex == 2 ? Colors.white : AppColors.textMuted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
+    );
+  }
+
+  Widget _buildReproductiveCasesSection() {
+    final l10n = context.l10n;
+    final repo = _resolveReproductiveRepo();
+    if (repo == null) {
+      return Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceWhite,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.borderWarm),
+        ),
+        child: Center(child: Text(l10n.reproNoCasesYet)),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: ElevatedButton.icon(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => CreateReproductiveCaseScreen(
+                  repository: repo,
+                  preselectedPatientId: _patient.id,
+                ),
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryEmerald,
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text(l10n.newReproductiveCase),
+          ),
+        ),
+        const SizedBox(height: 12),
+        StreamBuilder<List<ReproductiveCaseBundle>>(
+          stream: repo.watchCases(patientId: _patient.id),
+          builder: (context, snapshot) {
+            final items = snapshot.data ?? [];
+            if (items.isEmpty) {
+              return Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceWhite,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.borderWarm),
+                ),
+                child: Center(child: Text(l10n.reproNoCasesYet)),
+              );
+            }
+            return Column(
+              children: items.map((bundle) {
+                final rc = bundle.reproductiveCase;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ReproductiveCaseDetailScreen(
+                          caseId: rc.id,
+                          repository: repo,
+                        ),
+                      ),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceWhite,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.borderWarm),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(rc.caseNumber, style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.w800, color: AppColors.primaryEmerald)),
+                                const SizedBox(height: 4),
+                                Text(
+                                  ReproductiveOptions.labelFor(l10n, ReproductiveOptions.cycleTypes, rc.cycleType),
+                                  style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            ReproductiveOptions.labelFor(l10n, ReproductiveOptions.caseStatuses, rc.status),
+                            style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+      ],
     );
   }
 
