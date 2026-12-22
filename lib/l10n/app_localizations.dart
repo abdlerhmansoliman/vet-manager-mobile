@@ -2659,6 +2659,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Anorexic / Off Feed'**
   String get examAnorexic;
+
+  /// No description provided for @reproductive.
+  ///
+  /// In en, this message translates to:
+  /// **'Reproductive'**
+  String get reproductive;
+
+  /// No description provided for @reproductiveCases.
+  ///
+  /// In en, this message translates to:
+  /// **'Reproductive Cases'**
+  String get reproductiveCases;
+
+  /// No description provided for @newReproductiveCase.
+  ///
+  /// In en, this message translates to:
+  /// **'New Reproductive Case'**
+  String get newReproductiveCase;
+
+  /// No description provided for @editReproductiveCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Reproductive Case'**
+  String get editReproductiveCase;
+
+  /// No description provided for @reproductiveVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Reproductive Visit'**
+  String get reproductiveVisit;
+
+  /// No description provided for @firstVisitMain.
+  ///
+  /// In en, this message translates to:
+  /// **'1st Visit (Main)'**
+  String get firstVisitMain;
+
+  /// No description provided for @addVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Visit'**
+  String get addVisit;
+
+  /// No description provided for @reproCycleType.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle Type'**
+  String get reproCycleType;
+
+  /// No description provided for @reproCycleBreedingTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Breeding & Follicle Tracking'**
+  String get reproCycleBreedingTracking;
+
+  /// No description provided for @reproCyclePregnancyCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnancy Check'**
+  String get reproCyclePregnancyCheck;
+
+  /// No description provided for @reproCyclePostpartumInfertility.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpartum / Infertility'**
+  String get reproCyclePostpartumInfertility;
+
+  /// No description provided for @reproCycleEmbryoTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Embryo Transfer'**
+  String get reproCycleEmbryoTransfer;
+
+  /// No description provided for @reproStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get reproStatus;
+
+  /// No description provided for @reproStatusMonitoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitoring'**
+  String get reproStatusMonitoring;
+
+  /// No description provided for @reproStatusInseminated.
+  ///
+  /// In en, this message translates to:
+  /// **'Inseminated'**
+  String get reproStatusInseminated;
+
+  /// No description provided for @reproStatusPregnant.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnant'**
+  String get reproStatusPregnant;
+
+  /// No description provided for @reproNonPregnant.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-Pregnant'**
+  String get reproNonPregnant;
+
+  /// No description provided for @reproStatusEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty / Open'**
+  String get reproStatusEmpty;
+
+  /// No description provided for @reproStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get reproStatusDelivered;
+
+  /// No description provided for @reproStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get reproStatusClosed;
+
+  /// No description provided for @reproStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get reproStatusCancelled;
+
+  /// No description provided for @reproBreedingMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Breeding Method'**
+  String get reproBreedingMethod;
+
+  /// No description provided for @reproMethodNatural.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural'**
+  String get reproMethodNatural;
+
+  /// No description provided for @reproMethodFreshAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh AI'**
+  String get reproMethodFreshAi;
+
+  /// No description provided for @reproMethodCooledAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooled AI'**
+  String get reproMethodCooledAi;
+
+  /// No description provided for @reproMethodFrozenAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Frozen AI'**
+  String get reproMethodFrozenAi;
+
+  /// No description provided for @reproSireLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sire / Stallion'**
+  String get reproSireLabel;
+
+  /// No description provided for @reproInseminationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Insemination Date'**
+  String get reproInseminationDate;
+
+  /// No description provided for @reproExpectedDeliveryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Delivery Date'**
+  String get reproExpectedDeliveryDate;
+
+  /// No description provided for @reproRightOvary.
+  ///
+  /// In en, this message translates to:
+  /// **'R. Ovary'**
+  String get reproRightOvary;
+
+  /// No description provided for @reproLeftOvary.
+  ///
+  /// In en, this message translates to:
+  /// **'L. Ovary'**
+  String get reproLeftOvary;
+
+  /// No description provided for @reproUterineEdema.
+  ///
+  /// In en, this message translates to:
+  /// **'Uterine Edema'**
+  String get reproUterineEdema;
+
+  /// No description provided for @reproHyperEdema.
+  ///
+  /// In en, this message translates to:
+  /// **'Hyper-edema'**
+  String get reproHyperEdema;
+
+  /// No description provided for @reproCervix.
+  ///
+  /// In en, this message translates to:
+  /// **'Cervix'**
+  String get reproCervix;
+
+  /// No description provided for @reproCervixClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get reproCervixClosed;
+
+  /// No description provided for @reproCervixSemiClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Semi-Closed'**
+  String get reproCervixSemiClosed;
+
+  /// No description provided for @reproCervixOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get reproCervixOpen;
+
+  /// No description provided for @reproCervixSemiOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Semi-open'**
+  String get reproCervixSemiOpen;
+
+  /// No description provided for @reproCervixRigid.
+  ///
+  /// In en, this message translates to:
+  /// **'Rigid'**
+  String get reproCervixRigid;
+
+  /// No description provided for @reproCervixRelaxed.
+  ///
+  /// In en, this message translates to:
+  /// **'Relaxed'**
+  String get reproCervixRelaxed;
+
+  /// No description provided for @reproUterineTone.
+  ///
+  /// In en, this message translates to:
+  /// **'Uterine Tone'**
+  String get reproUterineTone;
+
+  /// No description provided for @reproToneFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get reproToneFair;
+
+  /// No description provided for @reproToneGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get reproToneGood;
+
+  /// No description provided for @reproTonePoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get reproTonePoor;
+
+  /// No description provided for @reproUterus.
+  ///
+  /// In en, this message translates to:
+  /// **'Uterus'**
+  String get reproUterus;
+
+  /// No description provided for @reproInseminationAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Insemination Time Advice'**
+  String get reproInseminationAdvice;
+
+  /// No description provided for @reproAdviceAsap.
+  ///
+  /// In en, this message translates to:
+  /// **'As soon as possible'**
+  String get reproAdviceAsap;
+
+  /// No description provided for @reproAdviceTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get reproAdviceTonight;
+
+  /// No description provided for @reproAdviceTomorrowMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow morning'**
+  String get reproAdviceTomorrowMorning;
+
+  /// No description provided for @reproAdviceTomorrowEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow evening'**
+  String get reproAdviceTomorrowEvening;
+
+  /// No description provided for @reproAdviceDayAfterMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'The day after tomorrow (morning)'**
+  String get reproAdviceDayAfterMorning;
+
+  /// No description provided for @reproAdviceDayAfterEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'The day after tomorrow (evening)'**
+  String get reproAdviceDayAfterEvening;
+
+  /// No description provided for @reproAdvice3DaysLater.
+  ///
+  /// In en, this message translates to:
+  /// **'3 days later'**
+  String get reproAdvice3DaysLater;
+
+  /// No description provided for @reproAdvice4DaysLater.
+  ///
+  /// In en, this message translates to:
+  /// **'4 days later'**
+  String get reproAdvice4DaysLater;
+
+  /// No description provided for @reproUltrasoundImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Ultrasound Images'**
+  String get reproUltrasoundImages;
+
+  /// No description provided for @reproNextVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Visit'**
+  String get reproNextVisit;
+
+  /// No description provided for @reproDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due Today'**
+  String get reproDueToday;
+
+  /// No description provided for @reproOverdueRechecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Rechecks'**
+  String get reproOverdueRechecks;
+
+  /// No description provided for @reproActiveMonitoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Monitoring'**
+  String get reproActiveMonitoring;
+
+  /// No description provided for @reproConfirmedPregnant.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed Pregnant'**
+  String get reproConfirmedPregnant;
+
+  /// No description provided for @reproCycleProgression.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle Progression'**
+  String get reproCycleProgression;
+
+  /// No description provided for @reproMedicationNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication Notes'**
+  String get reproMedicationNotes;
+
+  /// No description provided for @reproSignAndLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign & Lock'**
+  String get reproSignAndLock;
+
+  /// No description provided for @reproSignedAndLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed & Locked'**
+  String get reproSignedAndLocked;
+
+  /// No description provided for @reproExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get reproExportPdf;
+
+  /// No description provided for @reproNoCasesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reproductive cases recorded yet.'**
+  String get reproNoCasesYet;
+
+  /// No description provided for @reproNoVisitsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits recorded yet.'**
+  String get reproNoVisitsYet;
+
+  /// No description provided for @reproSelectFemalePatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Select female patient'**
+  String get reproSelectFemalePatient;
+
+  /// No description provided for @reproAutoEddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to auto-calculate by species'**
+  String get reproAutoEddHint;
+
+  /// No description provided for @reproSaveVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Visit'**
+  String get reproSaveVisit;
+
+  /// No description provided for @reproUploadUltrasound.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Ultrasound'**
+  String get reproUploadUltrasound;
+
+  /// No description provided for @reproAdministerDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Administer Dose'**
+  String get reproAdministerDose;
 }
 
 class _AppLocalizationsDelegate

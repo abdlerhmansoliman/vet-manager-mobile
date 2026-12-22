@@ -22,11 +22,15 @@ import 'tables/inventory_movement_ledger_table.dart';
 import 'tables/species_table.dart';
 import 'tables/sync_quarantine_table.dart';
 import 'tables/notifications_table.dart';
+import 'tables/reproductive_cases_table.dart';
+import 'tables/reproductive_visits_table.dart';
+import 'tables/reproductive_doses_table.dart';
 import 'daos/client_patient_dao.dart';
 import 'daos/clinical_case_dao.dart';
 import 'daos/inventory_dao.dart';
 import 'daos/species_dao.dart';
 import 'daos/notification_dao.dart';
+import 'daos/reproductive_dao.dart';
 
 part 'app_database.g.dart';
 
@@ -55,6 +59,9 @@ part 'app_database.g.dart';
     SpeciesTable,
     SyncQuarantineTable,
     NotificationsTable,
+    ReproductiveCasesTable,
+    ReproductiveVisitsTable,
+    ReproductiveDosesTable,
   ],
   daos: [
     ClientPatientDao,
@@ -62,6 +69,7 @@ part 'app_database.g.dart';
     InventoryDao,
     SpeciesDao,
     NotificationDao,
+    ReproductiveDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -70,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration {
@@ -117,6 +125,16 @@ class AppDatabase extends _$AppDatabase {
             }
           }
         }
+        if (from < 7) {
+          await m.createTable(reproductiveCasesTable);
+          await m.createTable(reproductiveVisitsTable);
+          await m.createTable(reproductiveDosesTable);
+          try {
+            await customStatement('ALTER TABLE media_upload_queue ADD COLUMN reproductive_visit_id TEXT;');
+          } catch (_) {
+            // Column already exists
+          }
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
@@ -155,6 +173,7 @@ class AppDatabase extends _$AppDatabase {
           'ALTER TABLE clinical_progress_notes ADD COLUMN appetite TEXT;',
           'ALTER TABLE clinical_progress_notes ADD COLUMN exam_findings TEXT;',
           "ALTER TABLE media_upload_queue ADD COLUMN category TEXT NOT NULL DEFAULT 'clinical';",
+          'ALTER TABLE media_upload_queue ADD COLUMN reproductive_visit_id TEXT;',
         ]) {
           try {
             await customStatement(stmt);
