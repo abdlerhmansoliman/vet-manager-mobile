@@ -44,6 +44,10 @@ void main() {
         )).thenAnswer((_) => Stream.value([]));
     when(() => mockPatientRepo.watchSpecies())
         .thenAnswer((_) => Stream.value(<SpeciesEntity>[]));
+    when(() => mockPatientRepo.watchClients(
+          query: any(named: 'query'),
+          clientTypeFilter: any(named: 'clientTypeFilter'),
+        )).thenAnswer((_) => Stream.value(<ClientSummaryEntity>[]));
   });
 
   const sampleClient = ClientSummaryEntity(

@@ -14,6 +14,16 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
+  const sampleClient = ClientSummaryEntity(
+    id: 'client-1',
+    tenantId: 'tenant-1',
+    clientType: 'individual',
+    name: 'Sarah Connor',
+    phonePrimary: '+1-555-2026',
+    phoneSecondary: '+1-555-2027',
+    physicalAddress: '123 Cyberdyne Blvd',
+  );
+
   late MockPatientRepository mockRepository;
 
   setUp(() {
@@ -27,17 +37,15 @@ void main() {
         SpeciesEntity(id: 'sp-5', name: 'Other', code: 'other', isSystemDefault: true),
       ]),
     );
+    when(() => mockRepository.watchClients(
+          query: any(named: 'query'),
+          clientTypeFilter: any(named: 'clientTypeFilter'),
+        )).thenAnswer(
+      (_) => Stream.value(const [
+        sampleClient,
+      ]),
+    );
   });
-
-  const sampleClient = ClientSummaryEntity(
-    id: 'client-1',
-    tenantId: 'tenant-1',
-    clientType: 'individual',
-    name: 'Sarah Connor',
-    phonePrimary: '+1-555-2026',
-    phoneSecondary: '+1-555-2027',
-    physicalAddress: '123 Cyberdyne Blvd',
-  );
 
   final samplePatient = PatientEntity(
     id: 'pat-1',
@@ -97,7 +105,7 @@ void main() {
     expect(find.text('32.5'), findsOneWidget);
     expect(find.text('981098123456789'), findsOneWidget);
     expect(find.text('Sarah Connor'), findsOneWidget);
-    expect(find.text('+1-555-2026'), findsOneWidget);
+    expect(find.textContaining('+1-555-2026'), findsOneWidget);
   });
 
   testWidgets('CreatePatientScreen in edit mode calls updatePatient on submit', (tester) async {
@@ -107,6 +115,7 @@ void main() {
 
     when(() => mockRepository.updatePatient(
           patientId: any(named: 'patientId'),
+          clientId: any(named: 'clientId'),
           nameOrTag: any(named: 'nameOrTag'),
           species: any(named: 'species'),
           breed: any(named: 'breed'),
@@ -119,9 +128,6 @@ void main() {
           allergies: any(named: 'allergies'),
           history: any(named: 'history'),
           notes: any(named: 'notes'),
-          clientName: any(named: 'clientName'),
-          clientPhonePrimary: any(named: 'clientPhonePrimary'),
-          clientAddress: any(named: 'clientAddress'),
         )).thenAnswer((_) async => samplePatient);
 
     await tester.pumpWidget(
@@ -143,6 +149,7 @@ void main() {
 
     verify(() => mockRepository.updatePatient(
           patientId: 'pat-1',
+          clientId: 'client-1',
           nameOrTag: 'Wolfie',
           species: 'Canine',
           breed: 'German Shepherd',
@@ -155,9 +162,6 @@ void main() {
           allergies: ['Penicillin', 'Chicken'],
           history: 'Prior dental cleaning in 2024.',
           notes: 'Friendly dog',
-          clientName: 'Sarah Connor',
-          clientPhonePrimary: '+1-555-2026',
-          clientAddress: '123 Cyberdyne Blvd',
         )).called(1);
   });
 

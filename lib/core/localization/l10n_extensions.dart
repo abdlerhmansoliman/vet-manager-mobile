@@ -136,6 +136,19 @@ extension AppLocalizationsX on BuildContext {
         return visitType;
     }
   }
+
+  /// Formats client classification to localized string.
+  String formatClientType(String clientType) {
+    switch (clientType.trim().toLowerCase()) {
+      case 'farm_manager':
+        return l10n.farmManager;
+      case 'livestock_enterprise':
+        return l10n.livestockEnterprise;
+      case 'individual':
+      default:
+        return l10n.individualOwner;
+    }
+  }
 }
 
 

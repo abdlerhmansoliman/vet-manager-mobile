@@ -19,6 +19,17 @@ class PatientWithClient {
   });
 }
 
+/// Aggregated Client record with their active non-deleted patient count.
+class ClientWithPatientCount {
+  final ClientData client;
+  final int patientCount;
+
+  const ClientWithPatientCount({
+    required this.client,
+    required this.patientCount,
+  });
+}
+
 /// Data Access Object for Patients and Clients/Owners directory.
 ///
 /// Features:
@@ -138,6 +149,209 @@ class ClientPatientDao extends DatabaseAccessor<AppDatabase> with _$ClientPatien
                   c.phoneSecondary.lower().like(sanitized)))
           ..orderBy([(c) => OrderingTerm(expression: c.name, mode: OrderingMode.asc)]))
         .get();
+  }
+
+  /// Reactive stream of active clients with their active patient counts.
+  Stream<List<ClientWithPatientCount>> watchClients({
+    required String tenantId,
+    String? query,
+    String? clientTypeFilter,
+  }) {
+    final countExp = patientsTable.id.count(
+      filter: patientsTable.deletedAt.isNull(),
+    );
+
+    final joinedQuery = select(clientsTable).join([
+      leftOuterJoin(
+        patientsTable,
+        patientsTable.clientId.equalsExp(clientsTable.id),
+      ),
+    ]);
+
+    joinedQuery.addColumns([countExp]);
+    joinedQuery.where(
+      clientsTable.tenantId.equals(tenantId) & clientsTable.deletedAt.isNull(),
+    );
+
+    if (clientTypeFilter != null &&
+        clientTypeFilter.trim().isNotEmpty &&
+        clientTypeFilter.trim().toLowerCase() != 'all') {
+      joinedQuery.where(
+        clientsTable.clientType.equals(clientTypeFilter.trim()),
+      );
+    }
+
+    if (query != null && query.trim().isNotEmpty) {
+      final sanitized = '%${query.trim().toLowerCase()}%';
+      joinedQuery.where(
+        clientsTable.name.lower().like(sanitized) |
+            clientsTable.phonePrimary.lower().like(sanitized) |
+            clientsTable.phoneSecondary.lower().like(sanitized) |
+            clientsTable.contactPerson.lower().like(sanitized),
+      );
+    }
+
+    joinedQuery.groupBy([clientsTable.id]);
+    joinedQuery.orderBy([
+      OrderingTerm(expression: clientsTable.name, mode: OrderingMode.asc),
+    ]);
+
+    return joinedQuery.watch().map((rows) {
+      return rows.map((row) {
+        return ClientWithPatientCount(
+          client: row.readTable(clientsTable),
+          patientCount: row.read(countExp) ?? 0,
+        );
+      }).toList();
+    });
+  }
+
+  /// One-time lookup of a single active client by ID.
+  Future<ClientData?> getClientById({
+    required String tenantId,
+    required String clientId,
+  }) {
+    return (select(clientsTable)
+          ..where((c) =>
+              c.tenantId.equals(tenantId) &
+              c.id.equals(clientId) &
+              c.deletedAt.isNull()))
+        .getSingleOrNull();
+  }
+
+  /// Reactive stream of active patients belonging to a specific client.
+  Stream<List<PatientWithClient>> watchPatientsByClient({
+    required String tenantId,
+    required String clientId,
+  }) {
+    final joinedQuery = select(patientsTable).join([
+      innerJoin(
+        clientsTable,
+        clientsTable.id.equalsExp(patientsTable.clientId),
+      ),
+    ]);
+
+    joinedQuery.where(
+      patientsTable.tenantId.equals(tenantId) &
+          patientsTable.clientId.equals(clientId) &
+          patientsTable.deletedAt.isNull() &
+          clientsTable.deletedAt.isNull(),
+    );
+
+    joinedQuery.orderBy([
+      OrderingTerm(expression: patientsTable.updatedAt, mode: OrderingMode.desc),
+    ]);
+
+    return joinedQuery.watch().map((rows) {
+      return rows.map((row) {
+        return PatientWithClient(
+          patient: row.readTable(patientsTable),
+          client: row.readTable(clientsTable),
+        );
+      }).toList();
+    });
+  }
+
+  /// Atomically inserts a new client and enqueues an offline sync create mutation.
+  Future<ClientData> createClient({
+    required String tenantId,
+    required ClientsTableCompanion companion,
+    bool enqueueSync = true,
+  }) {
+    return transaction(() async {
+      final now = DateTime.now().toUtc();
+      final savedClient = await into(clientsTable).insertReturning(companion);
+
+      if (enqueueSync) {
+        final payload = {
+          'id': savedClient.id,
+          'tenant_id': savedClient.tenantId,
+          'client_type': savedClient.clientType,
+          'name': savedClient.name,
+          'contact_person': savedClient.contactPerson,
+          'phone_primary': savedClient.phonePrimary,
+          'phone_secondary': savedClient.phoneSecondary,
+          'physical_address': savedClient.physicalAddress,
+          'notes': savedClient.notes,
+          'created_at': savedClient.createdAt.toUtc().toIso8601String(),
+          'updated_at': savedClient.updatedAt.toUtc().toIso8601String(),
+        };
+
+        await into(syncQueueTable).insert(
+          SyncQueueTableCompanion.insert(
+            id: _uuid.v7(),
+            tenantId: tenantId,
+            entityType: 'client',
+            entityId: savedClient.id,
+            action: 'create',
+            payload: jsonEncode(payload),
+            clientTimestamp: now,
+            idempotencyKey: _uuid.v7(),
+            createdAt: now,
+          ),
+        );
+      }
+
+      return savedClient;
+    });
+  }
+
+  /// Atomically updates an existing client and enqueues an offline sync update mutation.
+  Future<ClientData?> updateClient({
+    required String tenantId,
+    required ClientsTableCompanion companion,
+    bool enqueueSync = true,
+  }) {
+    return transaction(() async {
+      final now = DateTime.now().toUtc();
+      final clientId = companion.id.value;
+
+      final rowsAffected = await (update(clientsTable)
+            ..where((c) =>
+                c.tenantId.equals(tenantId) &
+                c.id.equals(clientId) &
+                c.deletedAt.isNull()))
+          .write(companion.copyWith(
+        updatedAt: Value(now),
+        syncStatus: const Value('pending_update'),
+      ));
+
+      if (rowsAffected == 0) return null;
+
+      final savedClient = await getClientById(tenantId: tenantId, clientId: clientId);
+      if (savedClient == null) return null;
+
+      if (enqueueSync) {
+        final payload = {
+          'id': savedClient.id,
+          'tenant_id': savedClient.tenantId,
+          'client_type': savedClient.clientType,
+          'name': savedClient.name,
+          'contact_person': savedClient.contactPerson,
+          'phone_primary': savedClient.phonePrimary,
+          'phone_secondary': savedClient.phoneSecondary,
+          'physical_address': savedClient.physicalAddress,
+          'notes': savedClient.notes,
+          'updated_at': savedClient.updatedAt.toUtc().toIso8601String(),
+        };
+
+        await into(syncQueueTable).insert(
+          SyncQueueTableCompanion.insert(
+            id: _uuid.v7(),
+            tenantId: tenantId,
+            entityType: 'client',
+            entityId: savedClient.id,
+            action: 'update',
+            payload: jsonEncode(payload),
+            clientTimestamp: now,
+            idempotencyKey: _uuid.v7(),
+            createdAt: now,
+          ),
+        );
+      }
+
+      return savedClient;
+    });
   }
 
   /// Atomically inserts or associates a client, creates a new patient,

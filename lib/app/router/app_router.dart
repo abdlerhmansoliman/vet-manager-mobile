@@ -34,6 +34,7 @@ abstract class AppRoutes {
   static const String biometricUnlock = '/biometric-unlock';
   static const String showcase = '/showcase';
   static const String patients = '/patients';
+  static const String clients = '/clients';
   static const String cases = '/cases';
   static const String reproductive = '/reproductive';
   static const String reproductiveCaseDetail = '/reproductive/:id';
@@ -146,6 +147,19 @@ class AppRouter {
         builder: (context, state) {
           return ClinicHomeScreen(
             initialIndex: 1,
+            caseRepository: _caseRepository,
+            patientRepository: _patientRepository,
+            mediaRepository: _mediaRepository,
+            reproductiveRepository: _reproductiveRepository,
+            syncManager: _syncManager,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.clients,
+        builder: (context, state) {
+          return ClinicHomeScreen(
+            initialIndex: 3,
             caseRepository: _caseRepository,
             patientRepository: _patientRepository,
             mediaRepository: _mediaRepository,

@@ -7,17 +7,20 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../domain/entities/patient_entity.dart';
 import '../../domain/entities/species_entity.dart';
 import '../../domain/repositories/patient_repository.dart';
+import 'client_form_screen.dart';
 
 /// Form screen allowing clinicians to register a new animal patient or edit an existing profile.
 class CreatePatientScreen extends StatefulWidget {
   final IPatientRepository repository;
   final PatientEntity? initialPatient;
+  final ClientSummaryEntity? preselectedClient;
   final VoidCallback? onSync;
 
   const CreatePatientScreen({
     super.key,
     required this.repository,
     this.initialPatient,
+    this.preselectedClient,
     this.onSync,
   });
 
@@ -41,15 +44,19 @@ class _CreatePatientScreenState extends State<CreatePatientScreen> {
   final _historyController = TextEditingController();
   final _notesController = TextEditingController();
 
-  // Client controllers
-  final _ownerNameController = TextEditingController();
-  final _ownerPhoneController = TextEditingController();
-  final _ownerAddressController = TextEditingController();
+  ClientSummaryEntity? _selectedClient;
 
   String _selectedSpecies = 'Canine';
   String _selectedGender = 'neutered_male';
   bool _isApproximateAge = false;
   bool _isSubmitting = false;
+  late final Stream<List<ClientSummaryEntity>> _clientsStream = () {
+    try {
+      return widget.repository.watchClients().asBroadcastStream();
+    } catch (_) {
+      return const Stream<List<ClientSummaryEntity>>.empty();
+    }
+  }();
   late final Stream<List<SpeciesEntity>> _speciesStream = () {
     try {
       return widget.repository.watchSpecies().asBroadcastStream();
@@ -105,10 +112,9 @@ class _CreatePatientScreenState extends State<CreatePatientScreen> {
         _selectedGender = g;
       }
       _isApproximateAge = p.isApproximateAge;
-
-      _ownerNameController.text = p.client.name;
-      _ownerPhoneController.text = p.client.phonePrimary;
-      _ownerAddressController.text = p.client.physicalAddress ?? '';
+      _selectedClient = p.client;
+    } else if (widget.preselectedClient != null) {
+      _selectedClient = widget.preselectedClient;
     }
   }
 
@@ -123,9 +129,6 @@ class _CreatePatientScreenState extends State<CreatePatientScreen> {
     _allergiesController.dispose();
     _historyController.dispose();
     _notesController.dispose();
-    _ownerNameController.dispose();
-    _ownerPhoneController.dispose();
-    _ownerAddressController.dispose();
     super.dispose();
   }
 
@@ -156,6 +159,7 @@ class _CreatePatientScreenState extends State<CreatePatientScreen> {
       if (widget.initialPatient != null) {
         final updated = await widget.repository.updatePatient(
           patientId: widget.initialPatient!.id,
+          clientId: _selectedClient?.id,
           nameOrTag: _nameController.text.trim(),
           species: _selectedSpecies,
           breed: _breedController.text.trim().isNotEmpty
@@ -177,15 +181,6 @@ class _CreatePatientScreenState extends State<CreatePatientScreen> {
               : null,
           notes: _notesController.text.trim().isNotEmpty
               ? _notesController.text.trim()
-              : null,
-          clientName: _ownerNameController.text.trim().isNotEmpty
-              ? _ownerNameController.text.trim()
-              : null,
-          clientPhonePrimary: _ownerPhoneController.text.trim().isNotEmpty
-              ? _ownerPhoneController.text.trim()
-              : null,
-          clientAddress: _ownerAddressController.text.trim().isNotEmpty
-              ? _ownerAddressController.text.trim()
               : null,
         );
 
@@ -220,11 +215,10 @@ class _CreatePatientScreenState extends State<CreatePatientScreen> {
           notes: _notesController.text.trim().isNotEmpty
               ? _notesController.text.trim()
               : null,
-          clientName: _ownerNameController.text.trim(),
-          clientPhonePrimary: _ownerPhoneController.text.trim(),
-          clientAddress: _ownerAddressController.text.trim().isNotEmpty
-              ? _ownerAddressController.text.trim()
-              : null,
+          existingClientId: _selectedClient?.id,
+          clientName: _selectedClient?.name,
+          clientPhonePrimary: _selectedClient?.phonePrimary,
+          clientAddress: _selectedClient?.physicalAddress,
         );
 
         widget.onSync?.call();
@@ -520,60 +514,110 @@ class _CreatePatientScreenState extends State<CreatePatientScreen> {
             ),
             const SizedBox(height: 12),
             _buildCard([
-              TextFormField(
-                controller: _ownerNameController,
-                decoration: InputDecoration(
-                  labelText: context.l10n.clientFullName,
-                  hintText: context.l10n.clientNameHint,
-                ),
-                validator: (val) {
-                  final trimmed = val?.trim() ?? '';
-                  if (trimmed.isEmpty) {
-                    return context.l10n.pleaseEnterClientName;
-                  }
-                  if (trimmed.length > 191) {
-                    return context.l10n.clientNameTooLong;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _ownerPhoneController,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  labelText:
-                      '${context.l10n.primaryPhone} *',
-                  hintText: context.l10n.primaryPhoneHint,
-                ),
-                validator: (val) {
-                  final trimmed = val?.trim() ?? '';
-                  if (trimmed.isEmpty) {
-                    return context.l10n.pleaseEnterPhone;
-                  }
-                  if (trimmed.length < 3) {
-                    return 'Phone number must be at least 3 digits / characters';
-                  }
-                  if (trimmed.length > 32) {
-                    return 'Phone number cannot exceed 32 characters';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _ownerAddressController,
-                decoration: InputDecoration(
-                  labelText:
-                      context.l10n.clientAddress,
-                  hintText: context.l10n.clientAddressHint,
-                ),
-                validator: (val) {
-                  final trimmed = val?.trim() ?? '';
-                  if (trimmed.length > 255) {
-                    return 'Address cannot exceed 255 characters';
-                  }
-                  return null;
+              StreamBuilder<List<ClientSummaryEntity>>(
+                stream: _clientsStream,
+                builder: (context, snapshot) {
+                  final clients = snapshot.data ?? [];
+                  return FormField<ClientSummaryEntity>(
+                    key: ValueKey(_selectedClient?.id ?? 'no-client'),
+                    initialValue: _selectedClient,
+                    validator: (val) =>
+                        (_selectedClient ?? val) == null ? context.l10n.pleaseSelectClient : null,
+                    builder: (fieldState) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => _openClientPicker(clients, fieldState),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.backgroundCream,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: fieldState.hasError
+                                            ? AppColors.secondaryCoral
+                                            : AppColors.borderWarm,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: _selectedClient != null
+                                              ? Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      _selectedClient!.name,
+                                                      style: AppTextStyles.bodyMedium.copyWith(
+                                                        fontWeight: FontWeight.w700,
+                                                        color: AppColors.textCharcoal,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 2),
+                                                    Text(
+                                                      '${_selectedClient!.phonePrimary} • ${context.formatClientType(_selectedClient!.clientType)}',
+                                                      style: AppTextStyles.bodySmall.copyWith(
+                                                        color: AppColors.textMuted,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                              : Text(
+                                                  context.l10n.selectClientHint,
+                                                  style: AppTextStyles.bodyMedium.copyWith(
+                                                    color: AppColors.textMuted,
+                                                  ),
+                                                ),
+                                        ),
+                                        const Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                          color: AppColors.textMuted,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              SizedBox(
+                                height: 48,
+                                width: 48,
+                                child: FilledButton(
+                                  key: const Key('add_client_inline_button'),
+                                  onPressed: () => _openInlineAddClient(fieldState),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.primaryEmerald,
+                                    foregroundColor: Colors.white,
+                                    padding: EdgeInsets.zero,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child: const Icon(Icons.add_rounded, size: 22),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (fieldState.hasError) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              fieldState.errorText!,
+                              style: const TextStyle(
+                                color: AppColors.secondaryCoral,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
+                  );
                 },
               ),
             ]),
@@ -651,6 +695,54 @@ class _CreatePatientScreenState extends State<CreatePatientScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openInlineAddClient(FormFieldState<ClientSummaryEntity> fieldState) async {
+    final created = await Navigator.of(context).push<ClientSummaryEntity>(
+      MaterialPageRoute(
+        builder: (context) => ClientFormScreen(
+          repository: widget.repository,
+          onSync: widget.onSync,
+        ),
+      ),
+    );
+
+    if (created != null && mounted) {
+      setState(() {
+        _selectedClient = created;
+      });
+      fieldState.didChange(created);
+    }
+  }
+
+  Future<void> _openClientPicker(
+    List<ClientSummaryEntity> initialClients,
+    FormFieldState<ClientSummaryEntity> fieldState,
+  ) async {
+    final picked = await showModalBottomSheet<ClientSummaryEntity>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surfaceWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) => _ClientPickerSheet(
+        repository: widget.repository,
+        initialClients: initialClients,
+        selectedClientId: _selectedClient?.id,
+        onAddNew: () async {
+          Navigator.of(sheetCtx).pop();
+          await _openInlineAddClient(fieldState);
+        },
+      ),
+    );
+
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedClient = picked;
+      });
+      fieldState.didChange(picked);
+    }
   }
 
   Future<void> _showAddSpeciesDialog() async {
@@ -755,7 +847,7 @@ class _AddSpeciesDialogState extends State<_AddSpeciesDialog> {
             style: const TextStyle(color: AppColors.textMuted),
           ),
         ),
-        ElevatedButton(
+          ElevatedButton(
           onPressed: () {
             if (_formKey.currentState?.validate() == true) {
               Navigator.of(context).pop(_nameController.text.trim());
@@ -769,6 +861,158 @@ class _AddSpeciesDialogState extends State<_AddSpeciesDialog> {
           child: Text(context.l10n.save),
         ),
       ],
+    );
+  }
+}
+
+class _ClientPickerSheet extends StatefulWidget {
+  final IPatientRepository repository;
+  final List<ClientSummaryEntity> initialClients;
+  final String? selectedClientId;
+  final Future<void> Function() onAddNew;
+
+  const _ClientPickerSheet({
+    required this.repository,
+    required this.initialClients,
+    required this.selectedClientId,
+    required this.onAddNew,
+  });
+
+  @override
+  State<_ClientPickerSheet> createState() => _ClientPickerSheetState();
+}
+
+class _ClientPickerSheetState extends State<_ClientPickerSheet> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DraggableScrollableSheet(
+      initialChildSize: 0.72,
+      minChildSize: 0.45,
+      maxChildSize: 0.92,
+      expand: false,
+      builder: (context, scrollController) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.borderWarm,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      context.l10n.selectClient,
+                      style: AppTextStyles.titleMedium.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textCharcoal,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: widget.onAddNew,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(context.l10n.addNewClient),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primaryEmerald,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (val) => setState(() => _query = val),
+                  decoration: InputDecoration(
+                    hintText: context.l10n.searchClientsHint,
+                    prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted),
+                    filled: true,
+                    fillColor: AppColors.backgroundCream,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.borderWarm),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: StreamBuilder<List<ClientSummaryEntity>>(
+                  initialData: widget.initialClients,
+                  stream: widget.repository.watchClients(query: _query),
+                  builder: (context, snapshot) {
+                    final list = snapshot.data ?? widget.initialClients;
+                    if (list.isEmpty) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            _query.trim().isNotEmpty
+                                ? context.l10n.noClientsMatching(_query.trim())
+                                : context.l10n.noClientsYet,
+                            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      );
+                    }
+
+                    return ListView.separated(
+                      controller: scrollController,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      itemCount: list.length,
+                      separatorBuilder: (context, index) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final c = list[index];
+                        final isSelected = c.id == widget.selectedClientId;
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          title: Text(
+                            c.name,
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textCharcoal,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${c.phonePrimary} • ${context.formatClientType(c.clientType)}',
+                            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                          ),
+                          trailing: isSelected
+                              ? const Icon(Icons.check_circle_rounded, color: AppColors.primaryEmerald)
+                              : null,
+                          onTap: () => Navigator.of(context).pop(c),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

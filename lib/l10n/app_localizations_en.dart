@@ -1554,4 +1554,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reproAdministerDose => 'Administer Dose';
+
+  @override
+  String get clients => 'Clients';
+
+  @override
+  String get clientsDirectory => 'Clients & Owners';
+
+  @override
+  String get manageClientsSubtitle =>
+      'Pet owners, stables, and livestock accounts';
+
+  @override
+  String get newClient => 'New Client';
+
+  @override
+  String get addNewClient => 'Add New Client';
+
+  @override
+  String get editClient => 'Edit Client';
+
+  @override
+  String get clientDetails => 'Client Details';
+
+  @override
+  String get searchClientsHint =>
+      'Search by client name, phone, or contact person...';
+
+  @override
+  String get clientType => 'Client Classification';
+
+  @override
+  String get individualOwner => 'Individual Owner';
+
+  @override
+  String get farmManager => 'Farm Manager';
+
+  @override
+  String get livestockEnterprise => 'Livestock Enterprise';
+
+  @override
+  String get contactPerson => 'Contact Person';
+
+  @override
+  String get contactPersonHint => 'e.g. Stable Manager or Representative';
+
+  @override
+  String get secondaryPhone => 'Secondary Phone';
+
+  @override
+  String get secondaryPhoneHint => 'e.g. +971 55 987 6543';
+
+  @override
+  String get clientNotes => 'Account & Handling Notes';
+
+  @override
+  String get clientNotesHint =>
+      'Biosecurity notes, gate access, or billing preferences...';
+
+  @override
+  String get selectClient => 'Select Owner / Client';
+
+  @override
+  String get selectClientHint => 'Tap to select registered client...';
+
+  @override
+  String get pleaseSelectClient => 'Please select an owner / client';
+
+  @override
+  String get noClientsYet => 'No clients in this clinic yet';
+
+  @override
+  String noClientsMatching(String query) {
+    return 'No clients matching \"$query\"';
+  }
+
+  @override
+  String get noClientsEmptySubtitle =>
+      'Tap \"+ New Client\" below to register your first owner or farm account.';
+
+  @override
+  String get clientSavedSuccess => 'Client saved and queued for sync!';
+
+  @override
+  String get clientUpdatedSuccess => 'Client updated and queued for sync!';
+
+  @override
+  String get registeredPatients => 'Registered Patients';
+
+  @override
+  String get noPatientsForClient =>
+      'No animals registered under this client yet.';
+
+  @override
+  String get addPatientForClient => 'Add Animal';
+
+  @override
+  String patientsCountLabel(int count) {
+    return '$count patients';
+  }
+
+  @override
+  String get changeClient => 'Change';
+
+  @override
+  String get tapToSelectClient => 'Tap to choose client or + to add new';
+
+  @override
+  String get phoneMinLengthError =>
+      'Phone number must be at least 3 characters';
+
+  @override
+  String get phoneMaxLengthError => 'Phone number cannot exceed 32 characters';
+
+  @override
+  String get addressMaxLengthError => 'Address cannot exceed 255 characters';
 }

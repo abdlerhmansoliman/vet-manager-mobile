@@ -48,6 +48,41 @@ abstract class IPatientRepository {
   /// Searches existing active clients by name or phone.
   Future<List<ClientSummaryEntity>> searchClients(String query);
 
+  /// Watches the reactive list of active clients with optional search and type filter.
+  Stream<List<ClientSummaryEntity>> watchClients({
+    String? query,
+    String? clientTypeFilter,
+  });
+
+  /// Fetches a single client by its UUID.
+  Future<ClientSummaryEntity?> getClientById(String clientId);
+
+  /// Watches active patients belonging to a specific client.
+  Stream<List<PatientEntity>> watchPatientsForClient(String clientId);
+
+  /// Creates a new client offline and enqueues sync.
+  Future<ClientSummaryEntity> createClient({
+    required String clientType,
+    required String name,
+    String? contactPerson,
+    required String phonePrimary,
+    String? phoneSecondary,
+    String? physicalAddress,
+    String? notes,
+  });
+
+  /// Updates an existing client offline and enqueues sync.
+  Future<ClientSummaryEntity> updateClient({
+    required String clientId,
+    required String clientType,
+    required String name,
+    String? contactPerson,
+    required String phonePrimary,
+    String? phoneSecondary,
+    String? physicalAddress,
+    String? notes,
+  });
+
   /// Updates an existing patient's clinical and demographic details.
   Future<PatientEntity> updatePatient({
     required String patientId,
@@ -66,6 +101,7 @@ abstract class IPatientRepository {
     String? notes,
     List<String> allergies = const [],
     String? status,
+    String? clientId,
     // Optional client updates
     String? clientName,
     String? clientPhonePrimary,

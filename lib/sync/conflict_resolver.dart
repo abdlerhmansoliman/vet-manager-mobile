@@ -429,6 +429,7 @@ class ConflictResolver {
                     phonePrimary: Value(item['phone_primary']?.toString() ?? '000-000-0000'),
                     phoneSecondary: Value(item['phone_secondary']?.toString()),
                     clientType: Value(item['client_type']?.toString() ?? 'individual'),
+                    contactPerson: Value(item['contact_person']?.toString()),
                     physicalAddress: Value(item['physical_address']?.toString()),
                     notes: Value(item['notes']?.toString()),
                     createdAt: Value(DateTime.tryParse(item['created_at']?.toString() ?? '') ?? now),

@@ -11,6 +11,7 @@ class ClientSummaryEntity extends Equatable {
   final String? phoneSecondary;
   final String? physicalAddress;
   final String? notes;
+  final int patientsCount;
 
   const ClientSummaryEntity({
     required this.id,
@@ -22,6 +23,7 @@ class ClientSummaryEntity extends Equatable {
     this.phoneSecondary,
     this.physicalAddress,
     this.notes,
+    this.patientsCount = 0,
   });
 
   @override
@@ -35,6 +37,7 @@ class ClientSummaryEntity extends Equatable {
         phoneSecondary,
         physicalAddress,
         notes,
+        patientsCount,
       ];
 }
 

@@ -183,7 +183,121 @@ class PatientRepositoryImpl implements IPatientRepository {
   Future<List<ClientSummaryEntity>> searchClients(String query) async {
     final tenantId = await _storageService.getTenantId() ?? 'default';
     final clients = await _dao.searchClients(tenantId: tenantId, query: query);
-    return clients.map(_mapClientDataToSummary).toList();
+    return clients.map((c) => _mapClientDataToSummary(c)).toList();
+  }
+
+  @override
+  Stream<List<ClientSummaryEntity>> watchClients({
+    String? query,
+    String? clientTypeFilter,
+  }) async* {
+    final tenantId = await _storageService.getTenantId() ?? 'default';
+    yield* _dao
+        .watchClients(
+          tenantId: tenantId,
+          query: query,
+          clientTypeFilter: clientTypeFilter,
+        )
+        .map((rows) => rows
+            .map((r) => _mapClientDataToSummary(r.client, patientsCount: r.patientCount))
+            .toList());
+  }
+
+  @override
+  Future<ClientSummaryEntity?> getClientById(String clientId) async {
+    final tenantId = await _storageService.getTenantId() ?? 'default';
+    final client = await _dao.getClientById(tenantId: tenantId, clientId: clientId);
+    if (client == null) return null;
+    return _mapClientDataToSummary(client);
+  }
+
+  @override
+  Stream<List<PatientEntity>> watchPatientsForClient(String clientId) async* {
+    final tenantId = await _storageService.getTenantId() ?? 'default';
+    yield* _dao
+        .watchPatientsByClient(tenantId: tenantId, clientId: clientId)
+        .map((records) => records.map(_mapPatientWithClientToEntity).toList());
+  }
+
+  @override
+  Future<ClientSummaryEntity> createClient({
+    required String clientType,
+    required String name,
+    String? contactPerson,
+    required String phonePrimary,
+    String? phoneSecondary,
+    String? physicalAddress,
+    String? notes,
+  }) async {
+    final tenantId = await _storageService.getTenantId() ?? 'default';
+    final now = DateTime.now().toUtc();
+    final clientId = _uuid.v7();
+
+    final companion = ClientsTableCompanion(
+      id: Value(clientId),
+      tenantId: Value(tenantId),
+      clientType: Value(clientType),
+      name: Value(name.trim()),
+      contactPerson: Value(contactPerson?.trim().isNotEmpty == true ? contactPerson!.trim() : null),
+      phonePrimary: Value(_sanitizePhone(phonePrimary)),
+      phoneSecondary: Value(phoneSecondary?.trim().isNotEmpty == true ? phoneSecondary!.trim() : null),
+      physicalAddress: Value(physicalAddress?.trim().isNotEmpty == true ? physicalAddress!.trim() : null),
+      notes: Value(notes?.trim().isNotEmpty == true ? notes!.trim() : null),
+      createdAt: Value(now),
+      updatedAt: Value(now),
+      syncStatus: const Value('pending_create'),
+    );
+
+    final saved = await _dao.createClient(
+      tenantId: tenantId,
+      companion: companion,
+      enqueueSync: true,
+    );
+
+    unawaited(_syncManager?.syncNow());
+
+    return _mapClientDataToSummary(saved);
+  }
+
+  @override
+  Future<ClientSummaryEntity> updateClient({
+    required String clientId,
+    required String clientType,
+    required String name,
+    String? contactPerson,
+    required String phonePrimary,
+    String? phoneSecondary,
+    String? physicalAddress,
+    String? notes,
+  }) async {
+    final tenantId = await _storageService.getTenantId() ?? 'default';
+    final now = DateTime.now().toUtc();
+
+    final companion = ClientsTableCompanion(
+      id: Value(clientId),
+      clientType: Value(clientType),
+      name: Value(name.trim()),
+      contactPerson: Value(contactPerson?.trim().isNotEmpty == true ? contactPerson!.trim() : null),
+      phonePrimary: Value(_sanitizePhone(phonePrimary)),
+      phoneSecondary: Value(phoneSecondary?.trim().isNotEmpty == true ? phoneSecondary!.trim() : null),
+      physicalAddress: Value(physicalAddress?.trim().isNotEmpty == true ? physicalAddress!.trim() : null),
+      notes: Value(notes?.trim().isNotEmpty == true ? notes!.trim() : null),
+      updatedAt: Value(now),
+    );
+
+    final updated = await _dao.updateClient(
+      tenantId: tenantId,
+      companion: companion,
+      enqueueSync: true,
+    );
+
+    if (updated == null) {
+      throw Exception('Failed to update client');
+    }
+
+    unawaited(_syncManager?.syncNow());
+
+    return _mapClientDataToSummary(updated);
   }
 
   @override
@@ -204,6 +318,7 @@ class PatientRepositoryImpl implements IPatientRepository {
     String? notes,
     List<String> allergies = const [],
     String? status,
+    String? clientId,
     String? clientName,
     String? clientPhonePrimary,
     String? clientPhoneSecondary,
@@ -218,6 +333,7 @@ class PatientRepositoryImpl implements IPatientRepository {
     final now = DateTime.now().toUtc();
     final patientCompanion = PatientsTableCompanion(
       id: Value(patientId),
+      clientId: clientId != null && clientId.isNotEmpty ? Value(clientId) : const Value.absent(),
       nameOrTag: Value(nameOrTag.trim()),
       species: Value(species.trim()),
       breed: Value(breed?.trim()),
@@ -307,7 +423,7 @@ class PatientRepositoryImpl implements IPatientRepository {
     );
   }
 
-  ClientSummaryEntity _mapClientDataToSummary(ClientData client) {
+  ClientSummaryEntity _mapClientDataToSummary(ClientData client, {int patientsCount = 0}) {
     return ClientSummaryEntity(
       id: client.id,
       tenantId: client.tenantId,
@@ -318,6 +434,7 @@ class PatientRepositoryImpl implements IPatientRepository {
       phoneSecondary: client.phoneSecondary,
       physicalAddress: client.physicalAddress,
       notes: client.notes,
+      patientsCount: patientsCount,
     );
   }
 

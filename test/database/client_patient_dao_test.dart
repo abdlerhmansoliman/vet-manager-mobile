@@ -416,5 +416,72 @@ void main() {
       expect(syncItems.first.entityId, equals('pat-del'));
       expect(syncItems.first.action, equals('delete'));
     });
+
+    test('createClient, updateClient, watchClients, and watchPatientsByClient work with sync queue', () async {
+      final now = DateTime.now().toUtc();
+
+      await dao.createClient(
+        tenantId: tenantId,
+        companion: ClientsTableCompanion.insert(
+          id: 'cli-1',
+          tenantId: tenantId,
+          clientType: const Value('farm_manager'),
+          name: 'Al-Nour Stables',
+          contactPerson: const Value('Hassan'),
+          phonePrimary: '+20111222333',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+
+      await db.into(db.patientsTable).insert(
+            PatientsTableCompanion.insert(
+              id: 'pat-cli-1',
+              tenantId: tenantId,
+              clientId: 'cli-1',
+              nameOrTag: 'Storm',
+              species: 'Equine',
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      final allClients = await dao.watchClients(tenantId: tenantId).first;
+      expect(allClients.length, equals(1));
+      expect(allClients.first.client.name, equals('Al-Nour Stables'));
+      expect(allClients.first.patientCount, equals(1));
+
+      final filteredFarm = await dao
+          .watchClients(tenantId: tenantId, clientTypeFilter: 'farm_manager', query: 'Hassan')
+          .first;
+      expect(filteredFarm.length, equals(1));
+
+      final filteredIndividual = await dao
+          .watchClients(tenantId: tenantId, clientTypeFilter: 'individual')
+          .first;
+      expect(filteredIndividual, isEmpty);
+
+      final clientPatients = await dao
+          .watchPatientsByClient(tenantId: tenantId, clientId: 'cli-1')
+          .first;
+      expect(clientPatients.length, equals(1));
+      expect(clientPatients.first.patient.nameOrTag, equals('Storm'));
+
+      final updated = await dao.updateClient(
+        tenantId: tenantId,
+        companion: const ClientsTableCompanion(
+          id: Value('cli-1'),
+          name: Value('Al-Nour Equine Group'),
+          phonePrimary: Value('+20111999888'),
+        ),
+      );
+      expect(updated?.name, equals('Al-Nour Equine Group'));
+
+      final syncItems = await db.select(db.syncQueueTable).get();
+      expect(syncItems.map((e) => '${e.entityType}:${e.action}').toList(), [
+        'client:create',
+        'client:update',
+      ]);
+    });
   });
 }

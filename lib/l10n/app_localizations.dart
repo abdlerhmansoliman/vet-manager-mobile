@@ -3091,6 +3091,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Administer Dose'**
   String get reproAdministerDose;
+
+  /// No description provided for @clients.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get clients;
+
+  /// No description provided for @clientsDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients & Owners'**
+  String get clientsDirectory;
+
+  /// No description provided for @manageClientsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet owners, stables, and livestock accounts'**
+  String get manageClientsSubtitle;
+
+  /// No description provided for @newClient.
+  ///
+  /// In en, this message translates to:
+  /// **'New Client'**
+  String get newClient;
+
+  /// No description provided for @addNewClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Client'**
+  String get addNewClient;
+
+  /// No description provided for @editClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Client'**
+  String get editClient;
+
+  /// No description provided for @clientDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Client Details'**
+  String get clientDetails;
+
+  /// No description provided for @searchClientsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by client name, phone, or contact person...'**
+  String get searchClientsHint;
+
+  /// No description provided for @clientType.
+  ///
+  /// In en, this message translates to:
+  /// **'Client Classification'**
+  String get clientType;
+
+  /// No description provided for @individualOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual Owner'**
+  String get individualOwner;
+
+  /// No description provided for @farmManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm Manager'**
+  String get farmManager;
+
+  /// No description provided for @livestockEnterprise.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock Enterprise'**
+  String get livestockEnterprise;
+
+  /// No description provided for @contactPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Person'**
+  String get contactPerson;
+
+  /// No description provided for @contactPersonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Stable Manager or Representative'**
+  String get contactPersonHint;
+
+  /// No description provided for @secondaryPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary Phone'**
+  String get secondaryPhone;
+
+  /// No description provided for @secondaryPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. +971 55 987 6543'**
+  String get secondaryPhoneHint;
+
+  /// No description provided for @clientNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & Handling Notes'**
+  String get clientNotes;
+
+  /// No description provided for @clientNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Biosecurity notes, gate access, or billing preferences...'**
+  String get clientNotesHint;
+
+  /// No description provided for @selectClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Owner / Client'**
+  String get selectClient;
+
+  /// No description provided for @selectClientHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to select registered client...'**
+  String get selectClientHint;
+
+  /// No description provided for @pleaseSelectClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select an owner / client'**
+  String get pleaseSelectClient;
+
+  /// No description provided for @noClientsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No clients in this clinic yet'**
+  String get noClientsYet;
+
+  /// No description provided for @noClientsMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'No clients matching \"{query}\"'**
+  String noClientsMatching(String query);
+
+  /// No description provided for @noClientsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"+ New Client\" below to register your first owner or farm account.'**
+  String get noClientsEmptySubtitle;
+
+  /// No description provided for @clientSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Client saved and queued for sync!'**
+  String get clientSavedSuccess;
+
+  /// No description provided for @clientUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Client updated and queued for sync!'**
+  String get clientUpdatedSuccess;
+
+  /// No description provided for @registeredPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Patients'**
+  String get registeredPatients;
+
+  /// No description provided for @noPatientsForClient.
+  ///
+  /// In en, this message translates to:
+  /// **'No animals registered under this client yet.'**
+  String get noPatientsForClient;
+
+  /// No description provided for @addPatientForClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Animal'**
+  String get addPatientForClient;
+
+  /// No description provided for @patientsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} patients'**
+  String patientsCountLabel(int count);
+
+  /// No description provided for @changeClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeClient;
+
+  /// No description provided for @tapToSelectClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose client or + to add new'**
+  String get tapToSelectClient;
+
+  /// No description provided for @phoneMinLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number must be at least 3 characters'**
+  String get phoneMinLengthError;
+
+  /// No description provided for @phoneMaxLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number cannot exceed 32 characters'**
+  String get phoneMaxLengthError;
+
+  /// No description provided for @addressMaxLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Address cannot exceed 255 characters'**
+  String get addressMaxLengthError;
 }
 
 class _AppLocalizationsDelegate

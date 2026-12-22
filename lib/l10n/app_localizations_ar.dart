@@ -1542,4 +1542,116 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reproAdministerDose => 'صرف جرعة';
+
+  @override
+  String get clients => 'العملاء';
+
+  @override
+  String get clientsDirectory => 'العملاء والمُلاك';
+
+  @override
+  String get manageClientsSubtitle => 'مُلاك الحيوانات والإسطبلات والمزارع';
+
+  @override
+  String get newClient => 'عميل جديد';
+
+  @override
+  String get addNewClient => 'إضافة عميل جديد';
+
+  @override
+  String get editClient => 'تعديل بيانات العميل';
+
+  @override
+  String get clientDetails => 'تفاصيل العميل';
+
+  @override
+  String get searchClientsHint =>
+      'ابحث باسم العميل أو الهاتف أو الشخص المسؤول...';
+
+  @override
+  String get clientType => 'تصنيف العميل';
+
+  @override
+  String get individualOwner => 'مالك فردي';
+
+  @override
+  String get farmManager => 'مدير مزرعة / إسطبل';
+
+  @override
+  String get livestockEnterprise => 'مؤسسة ثروة حيوانية';
+
+  @override
+  String get contactPerson => 'الشخص المسؤول / الممثل';
+
+  @override
+  String get contactPersonHint => 'مثال: مدير الإسطبل أو الممثل الرسمي';
+
+  @override
+  String get secondaryPhone => 'هاتف ثانوي';
+
+  @override
+  String get secondaryPhoneHint => 'مثال: +971 55 987 6543';
+
+  @override
+  String get clientNotes => 'ملاحظات الحساب والتعامل';
+
+  @override
+  String get clientNotesHint => 'تعليمات الأمن الحيوي أو الوصول أو الفوترة...';
+
+  @override
+  String get selectClient => 'اختر المالك / العميل';
+
+  @override
+  String get selectClientHint => 'اضغط لاختيار عميل مسجل...';
+
+  @override
+  String get pleaseSelectClient => 'يرجى اختيار المالك / العميل';
+
+  @override
+  String get noClientsYet => 'لا يوجد عملاء مسجلون في هذه العيادة بعد';
+
+  @override
+  String noClientsMatching(String query) {
+    return 'لا يوجد عملاء مطابقون لـ \"$query\"';
+  }
+
+  @override
+  String get noClientsEmptySubtitle =>
+      'اضغط على \"+ عميل جديد\" بالأسفل لتسجيل أول عميل.';
+
+  @override
+  String get clientSavedSuccess => 'تم حفظ العميل وإضافته للمزامنة!';
+
+  @override
+  String get clientUpdatedSuccess =>
+      'تم تحديث بيانات العميل وإضافتها للمزامنة!';
+
+  @override
+  String get registeredPatients => 'المرضى المسجلون';
+
+  @override
+  String get noPatientsForClient => 'لا توجد حيوانات مسجلة لهذا العميل بعد.';
+
+  @override
+  String get addPatientForClient => 'إضافة حيوان';
+
+  @override
+  String patientsCountLabel(int count) {
+    return '$count حيوانات';
+  }
+
+  @override
+  String get changeClient => 'تغيير';
+
+  @override
+  String get tapToSelectClient => 'اضغط لاختيار عميل أو + لإضافة جديد';
+
+  @override
+  String get phoneMinLengthError => 'يجب أن لا يقل رقم الهاتف عن 3 أحرف';
+
+  @override
+  String get phoneMaxLengthError => 'لا يمكن أن يتجاوز رقم الهاتف 32 حرفاً';
+
+  @override
+  String get addressMaxLengthError => 'لا يمكن أن يتجاوز العنوان 255 حرفاً';
 }

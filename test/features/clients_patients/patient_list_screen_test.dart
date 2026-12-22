@@ -75,6 +75,10 @@ void main() {
         SpeciesEntity(id: 'sp-3', name: 'Camel', code: 'camel', isSystemDefault: false),
       ]),
     );
+    when(() => mockRepository.watchClients(
+          query: any(named: 'query'),
+          clientTypeFilter: any(named: 'clientTypeFilter'),
+        )).thenAnswer((_) => Stream.value(const [sampleClient]));
   });
 
   tearDown(() async {
@@ -143,6 +147,7 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -600));
     await tester.pumpAndSettle();
 
-    expect(find.text('Owner / Contact Name *'), findsOneWidget);
+    expect(find.text('Tap to select registered client...'), findsOneWidget);
+    expect(find.byKey(const Key('add_client_inline_button')), findsOneWidget);
   });
 }

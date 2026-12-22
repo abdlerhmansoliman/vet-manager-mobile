@@ -512,5 +512,54 @@
   "reproAutoEddHint": "Leave blank to auto-calculate by species",
   "reproSaveVisit": "Save Visit",
   "reproUploadUltrasound": "Upload Ultrasound",
-  "reproAdministerDose": "Administer Dose"
+  "reproAdministerDose": "Administer Dose",
+  "clients": "Clients",
+  "clientsDirectory": "Clients & Owners",
+  "manageClientsSubtitle": "Pet owners, stables, and livestock accounts",
+  "newClient": "New Client",
+  "addNewClient": "Add New Client",
+  "editClient": "Edit Client",
+  "clientDetails": "Client Details",
+  "searchClientsHint": "Search by client name, phone, or contact person...",
+  "clientType": "Client Classification",
+  "individualOwner": "Individual Owner",
+  "farmManager": "Farm Manager",
+  "livestockEnterprise": "Livestock Enterprise",
+  "contactPerson": "Contact Person",
+  "contactPersonHint": "e.g. Stable Manager or Representative",
+  "secondaryPhone": "Secondary Phone",
+  "secondaryPhoneHint": "e.g. +971 55 987 6543",
+  "clientNotes": "Account & Handling Notes",
+  "clientNotesHint": "Biosecurity notes, gate access, or billing preferences...",
+  "selectClient": "Select Owner / Client",
+  "selectClientHint": "Tap to select registered client...",
+  "pleaseSelectClient": "Please select an owner / client",
+  "noClientsYet": "No clients in this clinic yet",
+  "noClientsMatching": "No clients matching \"{query}\"",
+  "@noClientsMatching": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noClientsEmptySubtitle": "Tap \"+ New Client\" below to register your first owner or farm account.",
+  "clientSavedSuccess": "Client saved and queued for sync!",
+  "clientUpdatedSuccess": "Client updated and queued for sync!",
+  "registeredPatients": "Registered Patients",
+  "noPatientsForClient": "No animals registered under this client yet.",
+  "addPatientForClient": "Add Animal",
+  "patientsCountLabel": "{count} patients",
+  "@patientsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changeClient": "Change",
+  "tapToSelectClient": "Tap to choose client or + to add new",
+  "phoneMinLengthError": "Phone number must be at least 3 characters",
+  "phoneMaxLengthError": "Phone number cannot exceed 32 characters",
+  "addressMaxLengthError": "Address cannot exceed 255 characters"
 }

@@ -5,6 +5,7 @@ import '../../../../app/theme/text_styles.dart';
 import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../sync/sync_manager.dart';
 import '../../../clients_patients/domain/repositories/patient_repository.dart';
+import '../../../clients_patients/presentation/screens/client_list_screen.dart';
 import '../../../clients_patients/presentation/screens/patient_list_screen.dart';
 import '../../../media/domain/repositories/media_repository.dart';
 import '../../../reproductive/domain/repositories/reproductive_repository.dart';
@@ -98,6 +99,20 @@ class _ClinicHomeScreenState extends State<ClinicHomeScreen> {
             repository: effectiveReproRepo,
             onSync: () => widget.syncManager?.syncNow(),
           ),
+          if (widget.patientRepository != null)
+            ClientListScreen(
+              repository: widget.patientRepository!,
+              caseRepository: widget.caseRepository,
+              mediaRepository: effectiveMediaRepo,
+              onSync: () => widget.syncManager?.syncNow(),
+            )
+          else
+            const Scaffold(
+              backgroundColor: AppColors.backgroundCream,
+              body: Center(
+                child: CircularProgressIndicator(color: AppColors.primaryEmerald),
+              ),
+            ),
         ],
       ),
       bottomNavigationBar: Container(
@@ -145,6 +160,11 @@ class _ClinicHomeScreenState extends State<ClinicHomeScreen> {
                 icon: const Icon(Icons.favorite_outline_rounded, color: AppColors.textMuted),
                 selectedIcon: const Icon(Icons.favorite_rounded, color: AppColors.primaryEmerald),
                 label: context.l10n.reproductive,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.people_outline_rounded, color: AppColors.textMuted),
+                selectedIcon: const Icon(Icons.people_rounded, color: AppColors.primaryEmerald),
+                label: context.l10n.clients,
               ),
             ],
           ),
