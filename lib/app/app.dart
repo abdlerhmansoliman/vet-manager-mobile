@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../core/localization/l10n_extensions.dart';
 import '../core/localization/locale_cubit.dart';
 import '../core/localization/locale_state.dart';
+import '../core/storage/secure_storage_service.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/bloc/auth_event.dart';
@@ -93,7 +94,8 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
           authRepository: widget.authRepository ?? AuthRepository(),
         );
 
-    _localeCubit = widget.localeCubit ?? LocaleCubit();
+    _localeCubit = widget.localeCubit ??
+        LocaleCubit(storageService: SecureStorageService());
 
     _appRouter = AppRouter(
       authBloc: _authBloc,
@@ -232,27 +234,52 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
 
     final app = MultiBlocProvider(
       providers: blocProviders,
-      child: BlocListener<AuthBloc, AuthState>(
-        listener: (context, authState) {
-          if (authState is AuthAuthenticated) {
-            final localeCode = _localeCubit.state.locale.languageCode;
-            widget.notificationCubit?.startSession(
-              tenantId: authState.session.tenant.id,
-              userId: authState.session.user.id,
-              localeCode: localeCode,
-            );
-            unawaited(
-              widget.medicationScheduleRepository?.reconcileReminders(localeCode: localeCode) ??
-                  Future<void>.value(),
-            );
-            unawaited(
-              widget.carePlanRepository?.reconcileReminders(localeCode: localeCode) ??
-                  Future<void>.value(),
-            );
-          } else if (authState is AuthUnauthenticated) {
-            widget.notificationCubit?.stopSession();
-          }
-        },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<AuthBloc, AuthState>(
+            listener: (context, authState) {
+              if (authState is AuthAuthenticated) {
+                unawaited(
+                  _localeCubit
+                      .syncFromServerIfUnset(authState.session.user.locale)
+                      .then((_) {
+                    final localeCode = _localeCubit.state.locale.languageCode;
+                    widget.notificationCubit?.startSession(
+                      tenantId: authState.session.tenant.id,
+                      userId: authState.session.user.id,
+                      localeCode: localeCode,
+                    );
+                    unawaited(
+                      widget.medicationScheduleRepository?.reconcileReminders(localeCode: localeCode) ??
+                          Future<void>.value(),
+                    );
+                    unawaited(
+                      widget.carePlanRepository?.reconcileReminders(localeCode: localeCode) ??
+                          Future<void>.value(),
+                    );
+                  }),
+                );
+              } else if (authState is AuthUnauthenticated) {
+                widget.notificationCubit?.stopSession();
+              }
+            },
+          ),
+          BlocListener<LocaleCubit, LocaleState>(
+            listener: (context, localeState) {
+              if (_authBloc.state is AuthAuthenticated) {
+                final localeCode = localeState.locale.languageCode;
+                unawaited(
+                  widget.medicationScheduleRepository?.reconcileReminders(localeCode: localeCode) ??
+                      Future<void>.value(),
+                );
+                unawaited(
+                  widget.carePlanRepository?.reconcileReminders(localeCode: localeCode) ??
+                      Future<void>.value(),
+                );
+              }
+            },
+          ),
+        ],
         child: BlocBuilder<LocaleCubit, LocaleState>(
           builder: (context, localeState) {
             return MaterialApp.router(

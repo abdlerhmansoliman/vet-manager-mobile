@@ -156,7 +156,7 @@ All three levels MUST support complete editing without violating medical record 
 
 ### 6.4 Continuous Documentation & Roadmap Synchronization
 Whenever ANY modification is made to the backend or mobile codebase:
-- All related `.md` documentation files (`AGENTS.md`, `CLINICAL_WORKFLOW_ARCHITECTURE.md`, `CLINICAL_WORKFLOW_AND_MEDIA.md`, `API_CONTRACT.md`, `MOBILE_TASKS.md`, `walkthrough.md`) MUST be updated immediately within the same task.
+- All related `.md` documentation files (`AGENTS.md`, `docs/tasks/`, `CLINICAL_WORKFLOW_ARCHITECTURE.md`, `CLINICAL_WORKFLOW_AND_MEDIA.md`, `API_CONTRACT.md`, `MOBILE_TASKS.md`, `walkthrough.md`) MUST be updated immediately within the same task.
 - Roadmaps, progress dashboards, and checklists must accurately reflect actual implemented states, route endpoints, and verified test counts.
 
 ### 6.5 Mandatory Automated Testing (Zero Untested Code)
@@ -179,5 +179,11 @@ Every user-facing task, feature, screen, component, modal, validation error, bad
   - Zero hardcoded UI text or ad-hoc ternary language checks (`isAr ? ... : ...`).
   - Full RTL/LTR layout parity: Use Tailwind logical properties and `rtl:` variants.
 - **Task Completion Gate**: Any task touching user interface where Arabic or English strings are missing, hardcoded, or untranslated will be rejected immediately as incomplete.
+
+### 6.7 Dedicated Per-Feature Task Specification (`.md`) Before Implementation
+- Applies to **new features** (not bug fixes).
+- Right after finishing requirements discussion with the user and agreeing on the design (and **before** starting implementation), create a dedicated, standalone `.md` file for that feature under `docs/tasks/part-XX-<feature-slug>.md` and register it in `docs/tasks/README.md`.
+- The file MUST capture the agreed scope, architectural decisions, Drift schema/DAOs, sync contracts, UI/routing changes, localization keys, and test scenarios.
+- Update the same file upon completion with final verification results and branch/PR metadata—never append new features into a single monolithic `MOBILE_TASKS.md`.
 
 
