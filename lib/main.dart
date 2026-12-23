@@ -11,9 +11,11 @@ import 'features/reproductive/domain/repositories/reproductive_repository.dart';
 import 'features/notifications/data/repositories/notification_repository_impl.dart';
 import 'features/notifications/data/services/reverb_notification_service.dart';
 import 'features/notifications/data/services/medication_reminder_service.dart';
+import 'features/notifications/data/services/care_plan_reminder_service.dart';
 import 'features/notifications/data/services/unsigned_visit_reminder_service.dart';
 import 'features/notifications/presentation/cubit/notification_cubit.dart';
 import 'features/medications/data/medication_schedule_repository.dart';
+import 'features/care_plan/data/care_plan_repository.dart';
 import 'features/settings/data/clinic_settings_repository.dart';
 import 'features/staff_profile/data/repositories/staff_repository_impl.dart';
 import 'sync/conflict_resolver.dart';
@@ -41,6 +43,7 @@ void main() async {
 
   final reminderService = UnsignedVisitReminderService();
   final medicationReminderService = MedicationReminderService();
+  final carePlanReminderService = CarePlanReminderService();
 
   final queueDispatcher = SyncQueueDispatcher(
     apiClient: apiClient,
@@ -54,6 +57,7 @@ void main() async {
     conflictResolver: conflictResolver,
     storageService: storageService,
     medicationReminderService: medicationReminderService,
+    carePlanReminderService: carePlanReminderService,
   );
 
   final syncManager = SyncManager(
@@ -110,6 +114,12 @@ void main() async {
     reminderService: medicationReminderService,
     syncManager: syncManager,
   );
+  final carePlanRepo = CarePlanRepositoryImpl(
+    dao: db.carePlanDao,
+    storageService: storageService,
+    reminderService: carePlanReminderService,
+    syncManager: syncManager,
+  );
 
   runApp(VetManagerApp(
     patientRepository: patientRepo,
@@ -118,11 +128,13 @@ void main() async {
     mediaRepository: mediaRepo,
     reproductiveRepository: reproductiveRepo,
     medicationScheduleRepository: medicationScheduleRepo,
+    carePlanRepository: carePlanRepo,
     notificationRepository: notificationRepo,
     clinicSettingsRepository: clinicSettingsRepo,
     notificationCubit: notificationCubit,
     unsignedVisitReminderService: reminderService,
     medicationReminderService: medicationReminderService,
+    carePlanReminderService: carePlanReminderService,
     syncManager: syncManager,
   ));
 }

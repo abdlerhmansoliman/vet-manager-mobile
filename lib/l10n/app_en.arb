@@ -610,5 +610,93 @@
     "medicationLabel": "Medication",
     "doseNotPendingError": "This scheduled dose is no longer pending.",
     "medicationOrderNotActiveError": "This medication course is no longer active.",
-    "medicationActionFailedError": "Could not complete this medication action. Please try again."
+    "medicationActionFailedError": "Could not complete this medication action. Please try again.",
+    "clinicalPlanTab": "Plan",
+    "clinicalPlanTitle": "Clinical Care Plan",
+    "todayLabel": "Today",
+    "myPlanScope": "My Plan",
+    "allClinicScope": "All Clinic",
+    "scheduleTaskShort": "Add Task",
+    "scheduleCareTask": "Schedule Care Task",
+    "noClinicalPlanItems": "No clinical tasks or scheduled visits for this day.",
+    "casesCountLabel": "{count} Cases",
+    "@casesCountLabel": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pendingTasksCountLabel": "{count} Pending",
+    "@pendingTasksCountLabel": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "completedTasksCountLabel": "{count} Done",
+    "@completedTasksCountLabel": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pendingMedsBadge": "{count} Meds",
+    "@pendingMedsBadge": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "reproductiveFollowupsTitle": "Reproductive Follow-ups",
+    "openCase": "Open Case",
+    "openVisit": "Open Visit",
+    "freeIncluded": "Free / Included",
+    "markCompleted": "Mark Completed",
+    "rescheduleLabel": "Reschedule",
+    "skipLabel": "Skip",
+    "cancelSeriesLabel": "Cancel Series",
+    "cancelSeriesTitle": "Cancel Remaining Series",
+    "cancelSeriesConfirm": "Cancel all remaining pending tasks in this recurring series?",
+    "confirmCancelSeries": "Cancel Series",
+    "completeCareTask": "Complete Care Task",
+    "invoicePriceLabel": "Invoice Price",
+    "completionNotesOptional": "Completion Notes (Optional)",
+    "skipCareTask": "Skip Care Task",
+    "confirmSkip": "Confirm Skip",
+    "clinicalCaseLabel": "Clinical Case",
+    "clinicServiceOptional": "Clinic Service (Optional)",
+    "customTaskManual": "Custom Task (Manual Entry)",
+    "careTaskTitle": "Task Title",
+    "requiredField": "This field is required.",
+    "categoryLabel": "Category",
+    "priceLabel": "Price",
+    "optionalTime": "Time (Optional)",
+    "recurrenceLabel": "Recurrence",
+    "occurrencesLabel": "Count",
+    "notesOptional": "Notes (Optional)",
+    "selectCaseRequired": "Please select an active clinical case.",
+    "careCategoryWoundCare": "Wound Care / Dressing",
+    "careCategoryClinicalCheck": "Clinical Check",
+    "careCategoryFollowUp": "Follow-up Exam",
+    "careCategorySurgery": "Surgery / Suturing",
+    "careCategorySutureRemoval": "Suture Removal",
+    "careCategoryLabSample": "Lab Sample",
+    "careCategoryImaging": "Ultrasound / Imaging",
+    "careCategoryVaccination": "Vaccination",
+    "careCategoryOther": "Other",
+    "recurrenceOnce": "One-time",
+    "recurrenceDaily": "Daily",
+    "recurrenceEvery2Days": "Every 2 Days",
+    "recurrenceEvery3Days": "Every 3 Days",
+    "recurrenceWeekly": "Weekly",
+    "careTaskStatusPending": "Pending",
+    "careTaskStatusCompleted": "Completed",
+    "careTaskStatusSkipped": "Skipped",
+    "careTaskStatusCancelled": "Cancelled",
+    "visitDateAndTime": "Visit Date & Time",
+    "carePlanRemindersToggle": "Clinical Care Plan Reminders"
 }

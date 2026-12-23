@@ -15,6 +15,7 @@ import '../bloc/staff_event.dart';
 import '../bloc/staff_state.dart';
 import 'staff_management_screen.dart';
 import '../../../medications/data/medication_schedule_repository.dart';
+import '../../../care_plan/data/care_plan_repository.dart';
 import '../../../settings/data/clinic_settings_repository.dart';
 import '../../../settings/presentation/screens/delete_account_screen.dart';
 import '../../../settings/presentation/screens/medical_disclaimer_screen.dart';
@@ -1204,6 +1205,7 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
     if (!context.mounted) return;
 
     var notifyEnabled = settings.notifyOnMedicationDue;
+    var carePlanNotifyEnabled = settings.notifyOnCarePlanDue;
     var times = List<String>.from(settings.medicationReminderTimes);
     final leadController =
         TextEditingController(text: settings.medicationReminderLeadMinutes.toString());
@@ -1238,6 +1240,13 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                     title: Text(l10n.medicationRemindersSettings),
                     value: notifyEnabled,
                     onChanged: (v) => setSheetState(() => notifyEnabled = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.carePlanRemindersToggle),
+                    value: carePlanNotifyEnabled,
+                    onChanged: (v) =>
+                        setSheetState(() => carePlanNotifyEnabled = v),
                   ),
                   TextField(
                     controller: leadController,
@@ -1302,11 +1311,18 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                                 leadMinutes: lead,
                                 reminderTimes: times,
                               );
+                              await repo.updateCarePlanReminderSettings(
+                                notifyOnCarePlanDue: carePlanNotifyEnabled,
+                              );
                               if (context.mounted) {
+                                final localeCode = Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
                                 try {
                                   final medRepo = RepositoryProvider.of<IMedicationScheduleRepository>(context);
-                                  final localeCode = Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
                                   unawaited(medRepo.reconcileReminders(localeCode: localeCode));
+                                } catch (_) {}
+                                try {
+                                  final careRepo = RepositoryProvider.of<ICarePlanRepository>(context);
+                                  unawaited(careRepo.reconcileReminders(localeCode: localeCode));
                                 } catch (_) {}
                               }
                               if (sheetContext.mounted) {

@@ -593,5 +593,93 @@
     "medicationLabel": "دواء",
     "doseNotPendingError": "هذه الجرعة المجدولة لم تعد قيد الانتظار.",
     "medicationOrderNotActiveError": "هذا الكورس العلاجي لم يعد نشطاً.",
-    "medicationActionFailedError": "تعذّر إتمام الإجراء الدوائي. يرجى المحاولة مرة أخرى."
+    "medicationActionFailedError": "تعذّر إتمام الإجراء الدوائي. يرجى المحاولة مرة أخرى.",
+    "clinicalPlanTab": "الخطة",
+    "clinicalPlanTitle": "خطة الرعاية السريرية",
+    "todayLabel": "اليوم",
+    "myPlanScope": "خطتي",
+    "allClinicScope": "كل العيادة",
+    "scheduleTaskShort": "إضافة مهمة",
+    "scheduleCareTask": "جدولة مهمة رعاية",
+    "noClinicalPlanItems": "لا توجد مهام رعاية أو زيارات مجدولة لهذا اليوم.",
+    "casesCountLabel": "{count} حالات",
+    "@casesCountLabel": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pendingTasksCountLabel": "{count} قيد الانتظار",
+    "@pendingTasksCountLabel": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "completedTasksCountLabel": "{count} مكتملة",
+    "@completedTasksCountLabel": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pendingMedsBadge": "{count} أدوية",
+    "@pendingMedsBadge": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "reproductiveFollowupsTitle": "متابعات التناسل",
+    "openCase": "فتح الحالة",
+    "openVisit": "فتح الزيارة",
+    "freeIncluded": "مجاني / مشمول",
+    "markCompleted": "تم التنفيذ",
+    "rescheduleLabel": "إعادة جدولة",
+    "skipLabel": "تخطي",
+    "cancelSeriesLabel": "إلغاء السلسلة",
+    "cancelSeriesTitle": "إلغاء السلسلة المتبقية",
+    "cancelSeriesConfirm": "هل تريد إلغاء جميع المهام المتبقية قيد الانتظار في هذه السلسلة؟",
+    "confirmCancelSeries": "تأكيد الإلغاء",
+    "completeCareTask": "إتمام مهمة الرعاية",
+    "invoicePriceLabel": "سعر الفاتورة",
+    "completionNotesOptional": "ملاحظات الإتمام (اختياري)",
+    "skipCareTask": "تخطي مهمة الرعاية",
+    "confirmSkip": "تأكيد التخطي",
+    "clinicalCaseLabel": "الحالة السريرية",
+    "clinicServiceOptional": "خدمة العيادة (اختياري)",
+    "customTaskManual": "مهمة مخصصة (إدخال يدوي)",
+    "careTaskTitle": "عنوان المهمة",
+    "requiredField": "هذا الحقل مطلوب.",
+    "categoryLabel": "التصنيف",
+    "priceLabel": "السعر",
+    "optionalTime": "الوقت (اختياري)",
+    "recurrenceLabel": "التكرار",
+    "occurrencesLabel": "العدد",
+    "notesOptional": "ملاحظات (اختياري)",
+    "selectCaseRequired": "يرجى اختيار حالة سريرية نشطة.",
+    "careCategoryWoundCare": "تغيير على جرح / ضماد",
+    "careCategoryClinicalCheck": "فحص سريري",
+    "careCategoryFollowUp": "متابعة حالة",
+    "careCategorySurgery": "جراحة / خياطة",
+    "careCategorySutureRemoval": "فك غرز / خياطة",
+    "careCategoryLabSample": "عينة معمل",
+    "careCategoryImaging": "أشعة / سونار",
+    "careCategoryVaccination": "تطعيم",
+    "careCategoryOther": "أخرى",
+    "recurrenceOnce": "مرة واحدة",
+    "recurrenceDaily": "يومياً",
+    "recurrenceEvery2Days": "كل يومين",
+    "recurrenceEvery3Days": "كل 3 أيام",
+    "recurrenceWeekly": "أسبوعياً",
+    "careTaskStatusPending": "قيد الانتظار",
+    "careTaskStatusCompleted": "مكتملة",
+    "careTaskStatusSkipped": "تم التخطي",
+    "careTaskStatusCancelled": "ملغاة",
+    "visitDateAndTime": "تاريخ ووقت الزيارة",
+    "carePlanRemindersToggle": "تنبيهات خطة الرعاية السريرية"
 }

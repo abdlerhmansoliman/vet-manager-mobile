@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import '../core/network/api_client.dart';
 import '../core/storage/secure_storage_service.dart';
 import '../database/app_database.dart';
 import '../features/notifications/data/services/medication_reminder_service.dart';
+import '../features/notifications/data/services/care_plan_reminder_service.dart';
 import '../features/settings/data/clinic_settings_repository.dart';
 import 'conflict_resolver.dart';
 
@@ -28,6 +30,7 @@ class SyncPullService {
   final ConflictResolver conflictResolver;
   final ISecureStorageService storageService;
   final MedicationReminderService? medicationReminderService;
+  final CarePlanReminderService? carePlanReminderService;
 
   SyncPullService({
     required this.apiClient,
@@ -35,6 +38,7 @@ class SyncPullService {
     required this.conflictResolver,
     required this.storageService,
     this.medicationReminderService,
+    this.carePlanReminderService,
   });
 
   /// Storage key template for tracking last pulled timestamp per tenant.
@@ -125,6 +129,34 @@ class SyncPullService {
             tenantId: tenantId,
             leadMinutes: int.tryParse(leadStr ?? '') ?? 5,
             enabled: enabledStr == null ? true : enabledStr == 'true',
+            localeCode: localeCode,
+          );
+        } catch (_) {
+          // Local notification scheduling errors must never fail sync pull
+        }
+      }
+
+      if (carePlanReminderService != null) {
+        try {
+          final careEnabledStr = await storageService
+              .read(ClinicSettingsRepository.kCachedCarePlanNotifyKey);
+          final cachedTimesRaw =
+              await storageService.read(ClinicSettingsRepository.kCachedMedTimesKey);
+          List<String> times = const ['08:00', '18:00'];
+          if (cachedTimesRaw != null && cachedTimesRaw.isNotEmpty) {
+            try {
+              final decoded = jsonDecode(cachedTimesRaw);
+              if (decoded is List) {
+                times = decoded.map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+              }
+            } catch (_) {}
+          }
+          final localeCode = (await storageService.read('app_locale')) ?? 'en';
+          await carePlanReminderService!.reconcileCarePlanReminders(
+            db: db,
+            tenantId: tenantId,
+            reminderTimes: times,
+            enabled: careEnabledStr == null ? true : careEnabledStr == 'true',
             localeCode: localeCode,
           );
         } catch (_) {

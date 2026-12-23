@@ -3601,6 +3601,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not complete this medication action. Please try again.'**
   String get medicationActionFailedError;
+
+  /// No description provided for @clinicalPlanTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get clinicalPlanTab;
+
+  /// No description provided for @clinicalPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Care Plan'**
+  String get clinicalPlanTitle;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayLabel;
+
+  /// No description provided for @myPlanScope.
+  ///
+  /// In en, this message translates to:
+  /// **'My Plan'**
+  String get myPlanScope;
+
+  /// No description provided for @allClinicScope.
+  ///
+  /// In en, this message translates to:
+  /// **'All Clinic'**
+  String get allClinicScope;
+
+  /// No description provided for @scheduleTaskShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Task'**
+  String get scheduleTaskShort;
+
+  /// No description provided for @scheduleCareTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Care Task'**
+  String get scheduleCareTask;
+
+  /// No description provided for @noClinicalPlanItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No clinical tasks or scheduled visits for this day.'**
+  String get noClinicalPlanItems;
+
+  /// No description provided for @casesCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Cases'**
+  String casesCountLabel(int count);
+
+  /// No description provided for @pendingTasksCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Pending'**
+  String pendingTasksCountLabel(int count);
+
+  /// No description provided for @completedTasksCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Done'**
+  String completedTasksCountLabel(int count);
+
+  /// No description provided for @pendingMedsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Meds'**
+  String pendingMedsBadge(int count);
+
+  /// No description provided for @reproductiveFollowupsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reproductive Follow-ups'**
+  String get reproductiveFollowupsTitle;
+
+  /// No description provided for @openCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Case'**
+  String get openCase;
+
+  /// No description provided for @openVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Visit'**
+  String get openVisit;
+
+  /// No description provided for @freeIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Free / Included'**
+  String get freeIncluded;
+
+  /// No description provided for @markCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Completed'**
+  String get markCompleted;
+
+  /// No description provided for @rescheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule'**
+  String get rescheduleLabel;
+
+  /// No description provided for @skipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipLabel;
+
+  /// No description provided for @cancelSeriesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Series'**
+  String get cancelSeriesLabel;
+
+  /// No description provided for @cancelSeriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Remaining Series'**
+  String get cancelSeriesTitle;
+
+  /// No description provided for @cancelSeriesConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel all remaining pending tasks in this recurring series?'**
+  String get cancelSeriesConfirm;
+
+  /// No description provided for @confirmCancelSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Series'**
+  String get confirmCancelSeries;
+
+  /// No description provided for @completeCareTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Care Task'**
+  String get completeCareTask;
+
+  /// No description provided for @invoicePriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice Price'**
+  String get invoicePriceLabel;
+
+  /// No description provided for @completionNotesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion Notes (Optional)'**
+  String get completionNotesOptional;
+
+  /// No description provided for @skipCareTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip Care Task'**
+  String get skipCareTask;
+
+  /// No description provided for @confirmSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Skip'**
+  String get confirmSkip;
+
+  /// No description provided for @clinicalCaseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Case'**
+  String get clinicalCaseLabel;
+
+  /// No description provided for @clinicServiceOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic Service (Optional)'**
+  String get clinicServiceOptional;
+
+  /// No description provided for @customTaskManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Task (Manual Entry)'**
+  String get customTaskManual;
+
+  /// No description provided for @careTaskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Title'**
+  String get careTaskTitle;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required.'**
+  String get requiredField;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get categoryLabel;
+
+  /// No description provided for @priceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get priceLabel;
+
+  /// No description provided for @optionalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time (Optional)'**
+  String get optionalTime;
+
+  /// No description provided for @recurrenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurrence'**
+  String get recurrenceLabel;
+
+  /// No description provided for @occurrencesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get occurrencesLabel;
+
+  /// No description provided for @notesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (Optional)'**
+  String get notesOptional;
+
+  /// No description provided for @selectCaseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select an active clinical case.'**
+  String get selectCaseRequired;
+
+  /// No description provided for @careCategoryWoundCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Wound Care / Dressing'**
+  String get careCategoryWoundCare;
+
+  /// No description provided for @careCategoryClinicalCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Check'**
+  String get careCategoryClinicalCheck;
+
+  /// No description provided for @careCategoryFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up Exam'**
+  String get careCategoryFollowUp;
+
+  /// No description provided for @careCategorySurgery.
+  ///
+  /// In en, this message translates to:
+  /// **'Surgery / Suturing'**
+  String get careCategorySurgery;
+
+  /// No description provided for @careCategorySutureRemoval.
+  ///
+  /// In en, this message translates to:
+  /// **'Suture Removal'**
+  String get careCategorySutureRemoval;
+
+  /// No description provided for @careCategoryLabSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab Sample'**
+  String get careCategoryLabSample;
+
+  /// No description provided for @careCategoryImaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Ultrasound / Imaging'**
+  String get careCategoryImaging;
+
+  /// No description provided for @careCategoryVaccination.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccination'**
+  String get careCategoryVaccination;
+
+  /// No description provided for @careCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get careCategoryOther;
+
+  /// No description provided for @recurrenceOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time'**
+  String get recurrenceOnce;
+
+  /// No description provided for @recurrenceDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get recurrenceDaily;
+
+  /// No description provided for @recurrenceEvery2Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 Days'**
+  String get recurrenceEvery2Days;
+
+  /// No description provided for @recurrenceEvery3Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 3 Days'**
+  String get recurrenceEvery3Days;
+
+  /// No description provided for @recurrenceWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get recurrenceWeekly;
+
+  /// No description provided for @careTaskStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get careTaskStatusPending;
+
+  /// No description provided for @careTaskStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get careTaskStatusCompleted;
+
+  /// No description provided for @careTaskStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get careTaskStatusSkipped;
+
+  /// No description provided for @careTaskStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get careTaskStatusCancelled;
+
+  /// No description provided for @visitDateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Date & Time'**
+  String get visitDateAndTime;
+
+  /// No description provided for @carePlanRemindersToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Care Plan Reminders'**
+  String get carePlanRemindersToggle;
 }
 
 class _AppLocalizationsDelegate

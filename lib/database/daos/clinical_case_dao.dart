@@ -508,6 +508,18 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
         ),
       );
 
+      if (rowsAffected > 0 && (status == 'closed' || status == 'discharged')) {
+        await (update(db.clinicalCareTasksTable)
+              ..where((t) =>
+                  t.caseId.equals(caseId) &
+                  t.status.equals('pending') &
+                  t.deletedAt.isNull()))
+            .write(ClinicalCareTasksTableCompanion(
+          status: const Value('cancelled'),
+          updatedAt: Value(now),
+        ));
+      }
+
       if (enqueueSync && rowsAffected > 0) {
         final caseRow = await getCaseById(caseId);
         final payload = {

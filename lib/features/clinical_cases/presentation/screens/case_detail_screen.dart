@@ -10,6 +10,8 @@ import '../../../../core/widgets/animal_species_avatar.dart';
 import '../../../../core/widgets/animated_pressable.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/triage_priority_badge.dart';
+import '../../../care_plan/data/care_plan_repository.dart';
+import '../../../care_plan/presentation/widgets/create_care_task_sheet.dart';
 import '../../domain/entities/case_entity.dart';
 import '../../domain/entities/visit_entity.dart';
 import '../../domain/repositories/case_repository.dart';
@@ -520,6 +522,37 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
           const SizedBox(height: 12),
         ],
 
+        // Quick Care Plan Action
+        Builder(
+          builder: (ctx) {
+            ICarePlanRepository? careRepo;
+            try {
+              careRepo = RepositoryProvider.of<ICarePlanRepository>(ctx);
+            } catch (_) {}
+            if (careRepo == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: OutlinedButton.icon(
+                onPressed: () => CreateCareTaskSheet.show(
+                  ctx,
+                  caseId: detail.summary.id,
+                  patientId: detail.summary.patientId,
+                ),
+                icon: const Icon(Icons.event_note_outlined, size: 18),
+                label: Text(context.l10n.scheduleCareTask),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primaryEmerald,
+                  side: const BorderSide(color: AppColors.primaryEmerald),
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+
         // Prominent Primary Action Button: "Start New Visit" (shown when visits already exist)
         if (visits.isNotEmpty) ...[
           AnimatedPressable(
@@ -682,6 +715,7 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
         required title,
         required visitType,
         required veterinarianName,
+        visitDate,
       }) async {
         if (repo == null) return;
         try {
@@ -692,6 +726,7 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
             veterinarianName: veterinarianName,
             title: title,
             visitType: visitType,
+            visitDate: visitDate,
           );
           if (context.mounted) {
             AppSnackbar.showSuccess(context, 'Visit encounter started: $title');

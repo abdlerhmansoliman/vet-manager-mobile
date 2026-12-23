@@ -27,6 +27,7 @@ import '../../features/settings/data/clinic_settings_repository.dart';
 import '../../features/settings/presentation/screens/delete_account_screen.dart';
 import '../../features/settings/presentation/screens/medical_disclaimer_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/care_plan/presentation/screens/clinical_plan_screen.dart';
 import '../../features/auth/data/auth_repository.dart';
 
 abstract class AppRoutes {
@@ -37,6 +38,7 @@ abstract class AppRoutes {
   static const String clients = '/clients';
   static const String cases = '/cases';
   static const String reproductive = '/reproductive';
+  static const String clinicalPlan = '/clinical-plan';
   static const String reproductiveCaseDetail = '/reproductive/:id';
   static const String caseDetail = '/cases/:id';
   static const String caseSummary = '/cases/:id/summary';
@@ -186,6 +188,23 @@ class AppRouter {
         builder: (context, state) {
           return ClinicHomeScreen(
             initialIndex: 2,
+            caseRepository: _caseRepository,
+            patientRepository: _patientRepository,
+            mediaRepository: _mediaRepository,
+            reproductiveRepository: _reproductiveRepository,
+            syncManager: _syncManager,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.clinicalPlan,
+        builder: (context, state) {
+          final dateParam = state.uri.queryParameters['date'];
+          if (dateParam != null && dateParam.isNotEmpty) {
+            return ClinicalPlanScreen(initialDate: dateParam);
+          }
+          return ClinicHomeScreen(
+            initialIndex: 4,
             caseRepository: _caseRepository,
             patientRepository: _patientRepository,
             mediaRepository: _mediaRepository,

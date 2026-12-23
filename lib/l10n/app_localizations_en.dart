@@ -1826,4 +1826,194 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get medicationActionFailedError =>
       'Could not complete this medication action. Please try again.';
+
+  @override
+  String get clinicalPlanTab => 'Plan';
+
+  @override
+  String get clinicalPlanTitle => 'Clinical Care Plan';
+
+  @override
+  String get todayLabel => 'Today';
+
+  @override
+  String get myPlanScope => 'My Plan';
+
+  @override
+  String get allClinicScope => 'All Clinic';
+
+  @override
+  String get scheduleTaskShort => 'Add Task';
+
+  @override
+  String get scheduleCareTask => 'Schedule Care Task';
+
+  @override
+  String get noClinicalPlanItems =>
+      'No clinical tasks or scheduled visits for this day.';
+
+  @override
+  String casesCountLabel(int count) {
+    return '$count Cases';
+  }
+
+  @override
+  String pendingTasksCountLabel(int count) {
+    return '$count Pending';
+  }
+
+  @override
+  String completedTasksCountLabel(int count) {
+    return '$count Done';
+  }
+
+  @override
+  String pendingMedsBadge(int count) {
+    return '$count Meds';
+  }
+
+  @override
+  String get reproductiveFollowupsTitle => 'Reproductive Follow-ups';
+
+  @override
+  String get openCase => 'Open Case';
+
+  @override
+  String get openVisit => 'Open Visit';
+
+  @override
+  String get freeIncluded => 'Free / Included';
+
+  @override
+  String get markCompleted => 'Mark Completed';
+
+  @override
+  String get rescheduleLabel => 'Reschedule';
+
+  @override
+  String get skipLabel => 'Skip';
+
+  @override
+  String get cancelSeriesLabel => 'Cancel Series';
+
+  @override
+  String get cancelSeriesTitle => 'Cancel Remaining Series';
+
+  @override
+  String get cancelSeriesConfirm =>
+      'Cancel all remaining pending tasks in this recurring series?';
+
+  @override
+  String get confirmCancelSeries => 'Cancel Series';
+
+  @override
+  String get completeCareTask => 'Complete Care Task';
+
+  @override
+  String get invoicePriceLabel => 'Invoice Price';
+
+  @override
+  String get completionNotesOptional => 'Completion Notes (Optional)';
+
+  @override
+  String get skipCareTask => 'Skip Care Task';
+
+  @override
+  String get confirmSkip => 'Confirm Skip';
+
+  @override
+  String get clinicalCaseLabel => 'Clinical Case';
+
+  @override
+  String get clinicServiceOptional => 'Clinic Service (Optional)';
+
+  @override
+  String get customTaskManual => 'Custom Task (Manual Entry)';
+
+  @override
+  String get careTaskTitle => 'Task Title';
+
+  @override
+  String get requiredField => 'This field is required.';
+
+  @override
+  String get categoryLabel => 'Category';
+
+  @override
+  String get priceLabel => 'Price';
+
+  @override
+  String get optionalTime => 'Time (Optional)';
+
+  @override
+  String get recurrenceLabel => 'Recurrence';
+
+  @override
+  String get occurrencesLabel => 'Count';
+
+  @override
+  String get notesOptional => 'Notes (Optional)';
+
+  @override
+  String get selectCaseRequired => 'Please select an active clinical case.';
+
+  @override
+  String get careCategoryWoundCare => 'Wound Care / Dressing';
+
+  @override
+  String get careCategoryClinicalCheck => 'Clinical Check';
+
+  @override
+  String get careCategoryFollowUp => 'Follow-up Exam';
+
+  @override
+  String get careCategorySurgery => 'Surgery / Suturing';
+
+  @override
+  String get careCategorySutureRemoval => 'Suture Removal';
+
+  @override
+  String get careCategoryLabSample => 'Lab Sample';
+
+  @override
+  String get careCategoryImaging => 'Ultrasound / Imaging';
+
+  @override
+  String get careCategoryVaccination => 'Vaccination';
+
+  @override
+  String get careCategoryOther => 'Other';
+
+  @override
+  String get recurrenceOnce => 'One-time';
+
+  @override
+  String get recurrenceDaily => 'Daily';
+
+  @override
+  String get recurrenceEvery2Days => 'Every 2 Days';
+
+  @override
+  String get recurrenceEvery3Days => 'Every 3 Days';
+
+  @override
+  String get recurrenceWeekly => 'Weekly';
+
+  @override
+  String get careTaskStatusPending => 'Pending';
+
+  @override
+  String get careTaskStatusCompleted => 'Completed';
+
+  @override
+  String get careTaskStatusSkipped => 'Skipped';
+
+  @override
+  String get careTaskStatusCancelled => 'Cancelled';
+
+  @override
+  String get visitDateAndTime => 'Visit Date & Time';
+
+  @override
+  String get carePlanRemindersToggle => 'Clinical Care Plan Reminders';
 }
