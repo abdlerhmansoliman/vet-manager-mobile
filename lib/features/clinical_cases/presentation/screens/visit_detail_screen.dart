@@ -18,6 +18,9 @@ import '../widgets/administer_medication_sheet.dart';
 import '../widgets/create_addendum_dialog.dart';
 import '../widgets/create_soap_note_sheet.dart';
 import '../widgets/dose_administration_card.dart';
+import '../../../../core/widgets/blurred_bottom_sheet.dart';
+import '../../../medications/data/medication_schedule_repository.dart';
+import '../../../medications/presentation/widgets/create_medication_course_sheet.dart';
 import '../widgets/immutable_addendum_card.dart';
 import '../widgets/soap_progress_card.dart';
 import '../../../../core/localization/l10n_extensions.dart';
@@ -1004,55 +1007,114 @@ class _VisitDetailViewState extends State<_VisitDetailView> {
           ),
         if (visit.isOpen) ...[
           const SizedBox(height: 10),
-          AnimatedPressable(
-            onTap: () {
-              AdministerMedicationSheet.show(
-                context: context,
-                defaultVetName: visit.veterinarianName,
-                loadInventoryProducts: () => context.read<ICaseRepository>().getInventoryProducts(),
-                onConfirm: ({
-                  required prescription,
-                  required veterinarianName,
-                  clinicalNotes,
-                }) {
-                  context.read<VisitDetailBloc>().add(
-                        VisitMedicationAdministered(
-                          prescription: prescription,
-                          veterinarianName: veterinarianName,
-                          clinicalNotes: clinicalNotes,
-                        ),
+          Builder(builder: (context) {
+            IMedicationScheduleRepository? medRepo;
+            try {
+              medRepo = RepositoryProvider.of<IMedicationScheduleRepository>(context);
+            } catch (_) {}
+
+            return Row(
+              children: [
+                Expanded(
+                  child: AnimatedPressable(
+                    onTap: () {
+                      AdministerMedicationSheet.show(
+                        context: context,
+                        defaultVetName: visit.veterinarianName,
+                        loadInventoryProducts: () => context.read<ICaseRepository>().getInventoryProducts(),
+                        onConfirm: ({
+                          required prescription,
+                          required veterinarianName,
+                          clinicalNotes,
+                        }) {
+                          context.read<VisitDetailBloc>().add(
+                                VisitMedicationAdministered(
+                                  prescription: prescription,
+                                  veterinarianName: veterinarianName,
+                                  clinicalNotes: clinicalNotes,
+                                ),
+                              );
+                        },
                       );
-                },
-              );
-            },
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceWhite,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.primaryEmerald.withValues(alpha: 0.4),
-                  width: 1.2,
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceWhite,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.primaryEmerald.withValues(alpha: 0.4),
+                          width: 1.2,
+                        ),
+                        boxShadow: AppColors.warmAmbientShadow,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.add_circle_outline_rounded, size: 16, color: AppColors.primaryEmerald),
+                          const SizedBox(width: 6),
+                          Text(
+                            context.l10n.administerDose,
+                            style: AppTextStyles.labelMedium.copyWith(
+                              color: AppColors.primaryEmerald,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-                boxShadow: AppColors.warmAmbientShadow,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.add_circle_outline_rounded, size: 16, color: AppColors.primaryEmerald),
-                  const SizedBox(width: 6),
-                  Text(
-                    '+ Add Dose',
-                    style: AppTextStyles.labelMedium.copyWith(
-                      color: AppColors.primaryEmerald,
-                      fontWeight: FontWeight.w700,
+                if (medRepo != null) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: AnimatedPressable(
+                      onTap: () async {
+                        final created = await showBlurredBottomSheet<bool>(
+                          context: context,
+                          builder: (_) => CreateMedicationCourseSheet(
+                            caseId: visit.caseId,
+                            patientId: visit.patientId,
+                            repository: medRepo!,
+                            fixedVisitId: visit.id,
+                          ),
+                        );
+                        if (created == true && context.mounted) {
+                          context.read<VisitDetailBloc>().add(VisitDetailLoaded(visit.id));
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryEmerald,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: AppColors.warmAmbientShadow,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.calendar_month_outlined, size: 16, color: Colors.white),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                context.l10n.startMedicationCourse,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.labelMedium.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ],
-              ),
-            ),
-          ),
+              ],
+            );
+          }),
         ],
       ],
     );

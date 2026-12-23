@@ -3301,6 +3301,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Address cannot exceed 255 characters'**
   String get addressMaxLengthError;
+
+  /// No description provided for @medicationScheduleTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication Schedule'**
+  String get medicationScheduleTab;
+
+  /// No description provided for @addMedicationCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Medication Course'**
+  String get addMedicationCourse;
+
+  /// No description provided for @startMedicationCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Medication Course'**
+  String get startMedicationCourse;
+
+  /// No description provided for @firstDoseAdministeredNowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'First dose is administered now; remaining doses are scheduled automatically.'**
+  String get firstDoseAdministeredNowHint;
+
+  /// No description provided for @activeMedicationsOnPatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Medications Already Prescribed'**
+  String get activeMedicationsOnPatient;
+
+  /// No description provided for @selectMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication / Product'**
+  String get selectMedication;
+
+  /// No description provided for @doseQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose Quantity'**
+  String get doseQuantityLabel;
+
+  /// No description provided for @routeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get routeLabel;
+
+  /// No description provided for @frequencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get frequencyLabel;
+
+  /// No description provided for @durationDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (Days)'**
+  String get durationDaysLabel;
+
+  /// No description provided for @instructionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions / Notes'**
+  String get instructionsLabel;
+
+  /// No description provided for @freqOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Single Dose (Once)'**
+  String get freqOnce;
+
+  /// No description provided for @freqQ6h.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 6 Hours (q6h)'**
+  String get freqQ6h;
+
+  /// No description provided for @freqQ8h.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 8 Hours (q8h)'**
+  String get freqQ8h;
+
+  /// No description provided for @freqQ12h.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 12 Hours (q12h)'**
+  String get freqQ12h;
+
+  /// No description provided for @freqQ24h.
+  ///
+  /// In en, this message translates to:
+  /// **'Once Daily (q24h)'**
+  String get freqQ24h;
+
+  /// No description provided for @freqQ48h.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 48 Hours (q48h)'**
+  String get freqQ48h;
+
+  /// No description provided for @startCourseAndGiveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Course & Give Dose #1'**
+  String get startCourseAndGiveFirst;
+
+  /// No description provided for @noMedicationCoursesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No medication courses prescribed yet.'**
+  String get noMedicationCoursesYet;
+
+  /// No description provided for @administerNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Administer'**
+  String get administerNow;
+
+  /// No description provided for @skipDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipDose;
+
+  /// No description provided for @stopCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Course'**
+  String get stopCourse;
+
+  /// No description provided for @doseStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get doseStatusPending;
+
+  /// No description provided for @doseStatusOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get doseStatusOverdue;
+
+  /// No description provided for @doseStatusAdministered.
+  ///
+  /// In en, this message translates to:
+  /// **'Administered'**
+  String get doseStatusAdministered;
+
+  /// No description provided for @doseStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get doseStatusSkipped;
+
+  /// No description provided for @doseStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get doseStatusCancelled;
+
+  /// No description provided for @courseStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get courseStatusActive;
+
+  /// No description provided for @courseStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get courseStatusCompleted;
+
+  /// No description provided for @courseStatusDiscontinued.
+  ///
+  /// In en, this message translates to:
+  /// **'Discontinued'**
+  String get courseStatusDiscontinued;
+
+  /// No description provided for @confirmAdministerDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Dose Administration'**
+  String get confirmAdministerDose;
+
+  /// No description provided for @skipReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for Skipping'**
+  String get skipReasonLabel;
+
+  /// No description provided for @stopCourseReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for Stopping Course'**
+  String get stopCourseReasonLabel;
+
+  /// No description provided for @reasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a reason.'**
+  String get reasonRequired;
+
+  /// No description provided for @medicationCourseCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication course started & dose #1 logged.'**
+  String get medicationCourseCreated;
+
+  /// No description provided for @scheduledDoseAdministered.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled dose administered.'**
+  String get scheduledDoseAdministered;
+
+  /// No description provided for @scheduledDoseSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled dose marked as skipped.'**
+  String get scheduledDoseSkipped;
+
+  /// No description provided for @medicationCourseStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication course stopped.'**
+  String get medicationCourseStopped;
+
+  /// No description provided for @medicationRemindersSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication Dose Reminders'**
+  String get medicationRemindersSettings;
+
+  /// No description provided for @medicationRemindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert before scheduled doses & daily shift times'**
+  String get medicationRemindersHint;
+
+  /// No description provided for @remindBeforeDoseMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind Before Dose (Minutes)'**
+  String get remindBeforeDoseMinutes;
+
+  /// No description provided for @dailyShiftReminderTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Shift Reminder Times'**
+  String get dailyShiftReminderTimes;
+
+  /// No description provided for @addReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Time'**
+  String get addReminderTime;
+
+  /// No description provided for @medicationRemindersUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication reminder settings updated.'**
+  String get medicationRemindersUpdated;
+
+  /// No description provided for @doseAmountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a dose > 0'**
+  String get doseAmountRequired;
+
+  /// No description provided for @durationDaysRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1–90 days'**
+  String get durationDaysRangeError;
+
+  /// No description provided for @medicationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get medicationLabel;
+
+  /// No description provided for @doseNotPendingError.
+  ///
+  /// In en, this message translates to:
+  /// **'This scheduled dose is no longer pending.'**
+  String get doseNotPendingError;
+
+  /// No description provided for @medicationOrderNotActiveError.
+  ///
+  /// In en, this message translates to:
+  /// **'This medication course is no longer active.'**
+  String get medicationOrderNotActiveError;
+
+  /// No description provided for @medicationActionFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete this medication action. Please try again.'**
+  String get medicationActionFailedError;
 }
 
 class _AppLocalizationsDelegate

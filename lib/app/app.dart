@@ -13,6 +13,8 @@ import '../features/clients_patients/domain/repositories/patient_repository.dart
 import '../features/clinical_cases/domain/repositories/case_repository.dart';
 import '../features/media/domain/repositories/media_repository.dart';
 import '../features/reproductive/domain/repositories/reproductive_repository.dart';
+import '../features/medications/data/medication_schedule_repository.dart';
+import '../features/notifications/data/services/medication_reminder_service.dart';
 import '../features/notifications/data/services/unsigned_visit_reminder_service.dart';
 import '../features/notifications/domain/entities/notification_entity.dart';
 import '../features/notifications/domain/repositories/notification_repository.dart';
@@ -37,10 +39,12 @@ class VetManagerApp extends StatefulWidget {
   final IStaffRepository? staffRepository;
   final IMediaRepository? mediaRepository;
   final IReproductiveRepository? reproductiveRepository;
+  final IMedicationScheduleRepository? medicationScheduleRepository;
   final INotificationRepository? notificationRepository;
   final IClinicSettingsRepository? clinicSettingsRepository;
   final NotificationCubit? notificationCubit;
   final UnsignedVisitReminderService? unsignedVisitReminderService;
+  final MedicationReminderService? medicationReminderService;
   final SyncManager? syncManager;
 
   const VetManagerApp({
@@ -53,10 +57,12 @@ class VetManagerApp extends StatefulWidget {
     this.staffRepository,
     this.mediaRepository,
     this.reproductiveRepository,
+    this.medicationScheduleRepository,
     this.notificationRepository,
     this.clinicSettingsRepository,
     this.notificationCubit,
     this.unsignedVisitReminderService,
+    this.medicationReminderService,
     this.syncManager,
   });
 
@@ -98,6 +104,9 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
     widget.unsignedVisitReminderService?.initialize(
       onNotificationTap: _handleLocalReminderTap,
     );
+    widget.medicationReminderService?.initialize(
+      onNotificationTap: _handleLocalReminderTap,
+    );
 
     if (widget.syncManager != null) {
       _wasOnline = widget.syncManager!.currentState.isOnline;
@@ -117,10 +126,13 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
     try {
       final decoded = jsonDecode(payload);
       if (decoded is Map) {
+        final type = decoded['type']?.toString() ?? '';
         final caseId = decoded['case_id']?.toString() ?? '';
         final visitId = decoded['visit_id']?.toString() ?? '';
         if (caseId.isNotEmpty && visitId.isNotEmpty) {
           _appRouter.router.push(AppRoutes.visitDetailPath(caseId, visitId));
+        } else if (caseId.isNotEmpty && (type == 'medication_dose_due' || visitId.isEmpty)) {
+          _appRouter.router.push('/cases/$caseId');
         }
       }
     } catch (_) {}
@@ -176,6 +188,10 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
         RepositoryProvider<IMediaRepository>.value(value: widget.mediaRepository!),
       if (widget.reproductiveRepository != null)
         RepositoryProvider<IReproductiveRepository>.value(value: widget.reproductiveRepository!),
+      if (widget.medicationScheduleRepository != null)
+        RepositoryProvider<IMedicationScheduleRepository>.value(
+          value: widget.medicationScheduleRepository!,
+        ),
       if (widget.notificationRepository != null)
         RepositoryProvider<INotificationRepository>.value(
           value: widget.notificationRepository!,
@@ -198,10 +214,15 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, authState) {
           if (authState is AuthAuthenticated) {
+            final localeCode = _localeCubit.state.locale.languageCode;
             widget.notificationCubit?.startSession(
               tenantId: authState.session.tenant.id,
               userId: authState.session.user.id,
-              localeCode: _localeCubit.state.locale.languageCode,
+              localeCode: localeCode,
+            );
+            unawaited(
+              widget.medicationScheduleRepository?.reconcileReminders(localeCode: localeCode) ??
+                  Future<void>.value(),
             );
           } else if (authState is AuthUnauthenticated) {
             widget.notificationCubit?.stopSession();

@@ -1669,4 +1669,161 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressMaxLengthError => 'Address cannot exceed 255 characters';
+
+  @override
+  String get medicationScheduleTab => 'Medication Schedule';
+
+  @override
+  String get addMedicationCourse => 'Add Medication Course';
+
+  @override
+  String get startMedicationCourse => 'Start Medication Course';
+
+  @override
+  String get firstDoseAdministeredNowHint =>
+      'First dose is administered now; remaining doses are scheduled automatically.';
+
+  @override
+  String get activeMedicationsOnPatient =>
+      'Active Medications Already Prescribed';
+
+  @override
+  String get selectMedication => 'Medication / Product';
+
+  @override
+  String get doseQuantityLabel => 'Dose Quantity';
+
+  @override
+  String get routeLabel => 'Route';
+
+  @override
+  String get frequencyLabel => 'Frequency';
+
+  @override
+  String get durationDaysLabel => 'Duration (Days)';
+
+  @override
+  String get instructionsLabel => 'Instructions / Notes';
+
+  @override
+  String get freqOnce => 'Single Dose (Once)';
+
+  @override
+  String get freqQ6h => 'Every 6 Hours (q6h)';
+
+  @override
+  String get freqQ8h => 'Every 8 Hours (q8h)';
+
+  @override
+  String get freqQ12h => 'Every 12 Hours (q12h)';
+
+  @override
+  String get freqQ24h => 'Once Daily (q24h)';
+
+  @override
+  String get freqQ48h => 'Every 48 Hours (q48h)';
+
+  @override
+  String get startCourseAndGiveFirst => 'Start Course & Give Dose #1';
+
+  @override
+  String get noMedicationCoursesYet => 'No medication courses prescribed yet.';
+
+  @override
+  String get administerNow => 'Administer';
+
+  @override
+  String get skipDose => 'Skip';
+
+  @override
+  String get stopCourse => 'Stop Course';
+
+  @override
+  String get doseStatusPending => 'Pending';
+
+  @override
+  String get doseStatusOverdue => 'Overdue';
+
+  @override
+  String get doseStatusAdministered => 'Administered';
+
+  @override
+  String get doseStatusSkipped => 'Skipped';
+
+  @override
+  String get doseStatusCancelled => 'Cancelled';
+
+  @override
+  String get courseStatusActive => 'Active';
+
+  @override
+  String get courseStatusCompleted => 'Completed';
+
+  @override
+  String get courseStatusDiscontinued => 'Discontinued';
+
+  @override
+  String get confirmAdministerDose => 'Confirm Dose Administration';
+
+  @override
+  String get skipReasonLabel => 'Reason for Skipping';
+
+  @override
+  String get stopCourseReasonLabel => 'Reason for Stopping Course';
+
+  @override
+  String get reasonRequired => 'Please enter a reason.';
+
+  @override
+  String get medicationCourseCreated =>
+      'Medication course started & dose #1 logged.';
+
+  @override
+  String get scheduledDoseAdministered => 'Scheduled dose administered.';
+
+  @override
+  String get scheduledDoseSkipped => 'Scheduled dose marked as skipped.';
+
+  @override
+  String get medicationCourseStopped => 'Medication course stopped.';
+
+  @override
+  String get medicationRemindersSettings => 'Medication Dose Reminders';
+
+  @override
+  String get medicationRemindersHint =>
+      'Alert before scheduled doses & daily shift times';
+
+  @override
+  String get remindBeforeDoseMinutes => 'Remind Before Dose (Minutes)';
+
+  @override
+  String get dailyShiftReminderTimes => 'Daily Shift Reminder Times';
+
+  @override
+  String get addReminderTime => 'Add Time';
+
+  @override
+  String get medicationRemindersUpdated =>
+      'Medication reminder settings updated.';
+
+  @override
+  String get doseAmountRequired => 'Enter a dose > 0';
+
+  @override
+  String get durationDaysRangeError => 'Enter 1–90 days';
+
+  @override
+  String get medicationLabel => 'Medication';
+
+  @override
+  String get doseNotPendingError => 'This scheduled dose is no longer pending.';
+
+  @override
+  String get medicationOrderNotActiveError =>
+      'This medication course is no longer active.';
+
+  @override
+  String get medicationActionFailedError =>
+      'Could not complete this medication action. Please try again.';
 }

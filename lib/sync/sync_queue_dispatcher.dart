@@ -234,6 +234,12 @@ class SyncQueueDispatcher {
       case 'dose_administration':
       case 'dose_administrations':
         return 6;
+      case 'medication_order':
+      case 'medication_orders':
+        return 7;
+      case 'scheduled_dose':
+      case 'scheduled_doses':
+        return 8;
       default:
         return 10;
     }

@@ -25,6 +25,8 @@ import '../../../notifications/presentation/cubit/notification_cubit.dart';
 import 'visit_detail_screen.dart';
 import 'case_summary_screen.dart';
 import '../../../media/domain/repositories/media_repository.dart';
+import '../../../medications/data/medication_schedule_repository.dart';
+import '../../../medications/presentation/widgets/medication_schedule_tab.dart';
 
 /// Comprehensive clinical encounter detail screen featuring hierarchical visits,
 /// instant triage severity switching, and diagnoses.
@@ -101,7 +103,16 @@ class _CaseDetailView extends StatefulWidget {
 
 class _CaseDetailViewState extends State<_CaseDetailView> {
   String _visitFilter = 'all';
+  int _activeSection = 0;
   bool _isExportingPdf = false;
+
+  IMedicationScheduleRepository? _resolveMedRepo(BuildContext context) {
+    try {
+      return RepositoryProvider.of<IMedicationScheduleRepository>(context);
+    } catch (_) {
+      return null;
+    }
+  }
 
   ICaseRepository? _resolveCaseRepo(BuildContext context) {
     if (widget.repository != null) return widget.repository;
@@ -376,11 +387,64 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
                     .slideY(begin: 0.08, end: 0, curve: Curves.easeOutQuad),
                 const SizedBox(height: 16),
 
-                // Hierarchical Visits & Clinical Encounters Section
-                _buildVisitsSection(context, detail)
-                    .animate()
-                    .fadeIn(duration: 250.ms, delay: 180.ms)
-                    .slideY(begin: 0.08, end: 0, curve: Curves.easeOutQuad),
+                // Section Switcher (Visits vs Medication Schedule)
+                if (_resolveMedRepo(context) != null) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ChoiceChip(
+                          label: Text(context.l10n.clinicalVisitsAndEncounters),
+                          selected: _activeSection == 0,
+                          onSelected: (_) => setState(() => _activeSection = 0),
+                          selectedColor: AppColors.primaryEmerald,
+                          labelStyle: TextStyle(
+                            color: _activeSection == 0 ? Colors.white : AppColors.textCharcoal,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ChoiceChip(
+                          label: Text(context.l10n.medicationScheduleTab),
+                          selected: _activeSection == 1,
+                          onSelected: (_) => setState(() => _activeSection = 1),
+                          selectedColor: AppColors.primaryEmerald,
+                          labelStyle: TextStyle(
+                            color: _activeSection == 1 ? Colors.white : AppColors.textCharcoal,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+
+                if (_activeSection == 1 && _resolveMedRepo(context) != null)
+                  Builder(builder: (ctx) {
+                    var canPrescribe = true;
+                    try {
+                      final authState = ctx.read<AuthBloc>().state;
+                      if (authState is AuthAuthenticated) {
+                        canPrescribe = authState.session.hasPermission('clinical.prescribe');
+                      }
+                    } catch (_) {}
+                    return MedicationScheduleTab(
+                      caseId: summary.id,
+                      patientId: summary.patientId,
+                      repository: _resolveMedRepo(ctx)!,
+                      canPrescribe: canPrescribe,
+                    );
+                  })
+                else
+                  // Hierarchical Visits & Clinical Encounters Section
+                  _buildVisitsSection(context, detail)
+                      .animate()
+                      .fadeIn(duration: 250.ms, delay: 180.ms)
+                      .slideY(begin: 0.08, end: 0, curve: Curves.easeOutQuad),
                 const SizedBox(height: 32),
               ],
             ),

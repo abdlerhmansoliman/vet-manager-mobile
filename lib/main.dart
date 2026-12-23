@@ -10,8 +10,10 @@ import 'features/media/data/repositories/media_repository_impl.dart';
 import 'features/reproductive/domain/repositories/reproductive_repository.dart';
 import 'features/notifications/data/repositories/notification_repository_impl.dart';
 import 'features/notifications/data/services/reverb_notification_service.dart';
+import 'features/notifications/data/services/medication_reminder_service.dart';
 import 'features/notifications/data/services/unsigned_visit_reminder_service.dart';
 import 'features/notifications/presentation/cubit/notification_cubit.dart';
+import 'features/medications/data/medication_schedule_repository.dart';
 import 'features/settings/data/clinic_settings_repository.dart';
 import 'features/staff_profile/data/repositories/staff_repository_impl.dart';
 import 'sync/conflict_resolver.dart';
@@ -37,6 +39,9 @@ void main() async {
   final apiClient = ApiClient(storageService: storageService);
   final conflictResolver = ConflictResolver(db: db);
 
+  final reminderService = UnsignedVisitReminderService();
+  final medicationReminderService = MedicationReminderService();
+
   final queueDispatcher = SyncQueueDispatcher(
     apiClient: apiClient,
     db: db,
@@ -48,6 +53,7 @@ void main() async {
     db: db,
     conflictResolver: conflictResolver,
     storageService: storageService,
+    medicationReminderService: medicationReminderService,
   );
 
   final syncManager = SyncManager(
@@ -57,7 +63,6 @@ void main() async {
     storageService: storageService,
   );
 
-  final reminderService = UnsignedVisitReminderService();
   final notificationRepo = NotificationRepositoryImpl(
     dao: db.notificationDao,
     apiClient: apiClient,
@@ -99,6 +104,12 @@ void main() async {
     apiClient: apiClient,
     syncManager: syncManager,
   );
+  final medicationScheduleRepo = MedicationScheduleRepositoryImpl(
+    dao: db.medicationScheduleDao,
+    storageService: storageService,
+    reminderService: medicationReminderService,
+    syncManager: syncManager,
+  );
 
   runApp(VetManagerApp(
     patientRepository: patientRepo,
@@ -106,10 +117,12 @@ void main() async {
     staffRepository: staffRepo,
     mediaRepository: mediaRepo,
     reproductiveRepository: reproductiveRepo,
+    medicationScheduleRepository: medicationScheduleRepo,
     notificationRepository: notificationRepo,
     clinicSettingsRepository: clinicSettingsRepo,
     notificationCubit: notificationCubit,
     unsignedVisitReminderService: reminderService,
+    medicationReminderService: medicationReminderService,
     syncManager: syncManager,
   ));
 }

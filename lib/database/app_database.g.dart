@@ -16130,6 +16130,2194 @@ class ReproductiveDosesTableCompanion
   }
 }
 
+class $MedicationOrdersTableTable extends MedicationOrdersTable
+    with TableInfo<$MedicationOrdersTableTable, MedicationOrderData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MedicationOrdersTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _caseIdMeta = const VerificationMeta('caseId');
+  @override
+  late final GeneratedColumn<String> caseId = GeneratedColumn<String>(
+      'case_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _patientIdMeta =
+      const VerificationMeta('patientId');
+  @override
+  late final GeneratedColumn<String> patientId = GeneratedColumn<String>(
+      'patient_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _productIdMeta =
+      const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+      'product_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _productNameMeta =
+      const VerificationMeta('productName');
+  @override
+  late final GeneratedColumn<String> productName = GeneratedColumn<String>(
+      'product_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _baseUnitMeta =
+      const VerificationMeta('baseUnit');
+  @override
+  late final GeneratedColumn<String> baseUnit = GeneratedColumn<String>(
+      'base_unit', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _prescribedByUserIdMeta =
+      const VerificationMeta('prescribedByUserId');
+  @override
+  late final GeneratedColumn<String> prescribedByUserId =
+      GeneratedColumn<String>('prescribed_by_user_id', aliasedName, false,
+          type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _prescribedByNameMeta =
+      const VerificationMeta('prescribedByName');
+  @override
+  late final GeneratedColumn<String> prescribedByName = GeneratedColumn<String>(
+      'prescribed_by_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _doseAmountBaseUnitsMeta =
+      const VerificationMeta('doseAmountBaseUnits');
+  @override
+  late final GeneratedColumn<String> doseAmountBaseUnits =
+      GeneratedColumn<String>('dose_amount_base_units', aliasedName, false,
+          type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _routeMeta = const VerificationMeta('route');
+  @override
+  late final GeneratedColumn<String> route = GeneratedColumn<String>(
+      'route', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _frequencyMeta =
+      const VerificationMeta('frequency');
+  @override
+  late final GeneratedColumn<String> frequency = GeneratedColumn<String>(
+      'frequency', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _intervalHoursMeta =
+      const VerificationMeta('intervalHours');
+  @override
+  late final GeneratedColumn<int> intervalHours = GeneratedColumn<int>(
+      'interval_hours', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(24));
+  static const VerificationMeta _durationDaysMeta =
+      const VerificationMeta('durationDays');
+  @override
+  late final GeneratedColumn<int> durationDays = GeneratedColumn<int>(
+      'duration_days', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _totalDosesMeta =
+      const VerificationMeta('totalDoses');
+  @override
+  late final GeneratedColumn<int> totalDoses = GeneratedColumn<int>(
+      'total_doses', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _startedAtMeta =
+      const VerificationMeta('startedAt');
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+      'started_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('active'));
+  static const VerificationMeta _discontinuedAtMeta =
+      const VerificationMeta('discontinuedAt');
+  @override
+  late final GeneratedColumn<DateTime> discontinuedAt =
+      GeneratedColumn<DateTime>('discontinued_at', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _discontinuedByUserIdMeta =
+      const VerificationMeta('discontinuedByUserId');
+  @override
+  late final GeneratedColumn<String> discontinuedByUserId =
+      GeneratedColumn<String>('discontinued_by_user_id', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _discontinuationReasonMeta =
+      const VerificationMeta('discontinuationReason');
+  @override
+  late final GeneratedColumn<String> discontinuationReason =
+      GeneratedColumn<String>('discontinuation_reason', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _instructionsMeta =
+      const VerificationMeta('instructions');
+  @override
+  late final GeneratedColumn<String> instructions = GeneratedColumn<String>(
+      'instructions', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        tenantId,
+        caseId,
+        patientId,
+        productId,
+        productName,
+        baseUnit,
+        prescribedByUserId,
+        prescribedByName,
+        doseAmountBaseUnits,
+        route,
+        frequency,
+        intervalHours,
+        durationDays,
+        totalDoses,
+        startedAt,
+        status,
+        discontinuedAt,
+        discontinuedByUserId,
+        discontinuationReason,
+        instructions,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        syncStatus
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'medication_orders';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<MedicationOrderData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('case_id')) {
+      context.handle(_caseIdMeta,
+          caseId.isAcceptableOrUnknown(data['case_id']!, _caseIdMeta));
+    } else if (isInserting) {
+      context.missing(_caseIdMeta);
+    }
+    if (data.containsKey('patient_id')) {
+      context.handle(_patientIdMeta,
+          patientId.isAcceptableOrUnknown(data['patient_id']!, _patientIdMeta));
+    } else if (isInserting) {
+      context.missing(_patientIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(_productIdMeta,
+          productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta));
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('product_name')) {
+      context.handle(
+          _productNameMeta,
+          productName.isAcceptableOrUnknown(
+              data['product_name']!, _productNameMeta));
+    }
+    if (data.containsKey('base_unit')) {
+      context.handle(_baseUnitMeta,
+          baseUnit.isAcceptableOrUnknown(data['base_unit']!, _baseUnitMeta));
+    }
+    if (data.containsKey('prescribed_by_user_id')) {
+      context.handle(
+          _prescribedByUserIdMeta,
+          prescribedByUserId.isAcceptableOrUnknown(
+              data['prescribed_by_user_id']!, _prescribedByUserIdMeta));
+    } else if (isInserting) {
+      context.missing(_prescribedByUserIdMeta);
+    }
+    if (data.containsKey('prescribed_by_name')) {
+      context.handle(
+          _prescribedByNameMeta,
+          prescribedByName.isAcceptableOrUnknown(
+              data['prescribed_by_name']!, _prescribedByNameMeta));
+    }
+    if (data.containsKey('dose_amount_base_units')) {
+      context.handle(
+          _doseAmountBaseUnitsMeta,
+          doseAmountBaseUnits.isAcceptableOrUnknown(
+              data['dose_amount_base_units']!, _doseAmountBaseUnitsMeta));
+    } else if (isInserting) {
+      context.missing(_doseAmountBaseUnitsMeta);
+    }
+    if (data.containsKey('route')) {
+      context.handle(
+          _routeMeta, route.isAcceptableOrUnknown(data['route']!, _routeMeta));
+    }
+    if (data.containsKey('frequency')) {
+      context.handle(_frequencyMeta,
+          frequency.isAcceptableOrUnknown(data['frequency']!, _frequencyMeta));
+    } else if (isInserting) {
+      context.missing(_frequencyMeta);
+    }
+    if (data.containsKey('interval_hours')) {
+      context.handle(
+          _intervalHoursMeta,
+          intervalHours.isAcceptableOrUnknown(
+              data['interval_hours']!, _intervalHoursMeta));
+    }
+    if (data.containsKey('duration_days')) {
+      context.handle(
+          _durationDaysMeta,
+          durationDays.isAcceptableOrUnknown(
+              data['duration_days']!, _durationDaysMeta));
+    }
+    if (data.containsKey('total_doses')) {
+      context.handle(
+          _totalDosesMeta,
+          totalDoses.isAcceptableOrUnknown(
+              data['total_doses']!, _totalDosesMeta));
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(_startedAtMeta,
+          startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta));
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('discontinued_at')) {
+      context.handle(
+          _discontinuedAtMeta,
+          discontinuedAt.isAcceptableOrUnknown(
+              data['discontinued_at']!, _discontinuedAtMeta));
+    }
+    if (data.containsKey('discontinued_by_user_id')) {
+      context.handle(
+          _discontinuedByUserIdMeta,
+          discontinuedByUserId.isAcceptableOrUnknown(
+              data['discontinued_by_user_id']!, _discontinuedByUserIdMeta));
+    }
+    if (data.containsKey('discontinuation_reason')) {
+      context.handle(
+          _discontinuationReasonMeta,
+          discontinuationReason.isAcceptableOrUnknown(
+              data['discontinuation_reason']!, _discontinuationReasonMeta));
+    }
+    if (data.containsKey('instructions')) {
+      context.handle(
+          _instructionsMeta,
+          instructions.isAcceptableOrUnknown(
+              data['instructions']!, _instructionsMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MedicationOrderData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MedicationOrderData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      caseId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}case_id'])!,
+      patientId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}patient_id'])!,
+      productId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}product_id'])!,
+      productName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}product_name']),
+      baseUnit: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}base_unit']),
+      prescribedByUserId: attachedDatabase.typeMapping.read(DriftSqlType.string,
+          data['${effectivePrefix}prescribed_by_user_id'])!,
+      prescribedByName: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}prescribed_by_name']),
+      doseAmountBaseUnits: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}dose_amount_base_units'])!,
+      route: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}route']),
+      frequency: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}frequency'])!,
+      intervalHours: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}interval_hours'])!,
+      durationDays: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duration_days'])!,
+      totalDoses: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}total_doses'])!,
+      startedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}started_at'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      discontinuedAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}discontinued_at']),
+      discontinuedByUserId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}discontinued_by_user_id']),
+      discontinuationReason: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}discontinuation_reason']),
+      instructions: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}instructions']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+    );
+  }
+
+  @override
+  $MedicationOrdersTableTable createAlias(String alias) {
+    return $MedicationOrdersTableTable(attachedDatabase, alias);
+  }
+}
+
+class MedicationOrderData extends DataClass
+    implements Insertable<MedicationOrderData> {
+  final String id;
+  final String tenantId;
+  final String caseId;
+  final String patientId;
+  final String productId;
+  final String? productName;
+  final String? baseUnit;
+  final String prescribedByUserId;
+  final String? prescribedByName;
+  final String doseAmountBaseUnits;
+  final String? route;
+  final String frequency;
+  final int intervalHours;
+  final int durationDays;
+  final int totalDoses;
+  final DateTime startedAt;
+  final String status;
+  final DateTime? discontinuedAt;
+  final String? discontinuedByUserId;
+  final String? discontinuationReason;
+  final String? instructions;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String syncStatus;
+  const MedicationOrderData(
+      {required this.id,
+      required this.tenantId,
+      required this.caseId,
+      required this.patientId,
+      required this.productId,
+      this.productName,
+      this.baseUnit,
+      required this.prescribedByUserId,
+      this.prescribedByName,
+      required this.doseAmountBaseUnits,
+      this.route,
+      required this.frequency,
+      required this.intervalHours,
+      required this.durationDays,
+      required this.totalDoses,
+      required this.startedAt,
+      required this.status,
+      this.discontinuedAt,
+      this.discontinuedByUserId,
+      this.discontinuationReason,
+      this.instructions,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      required this.syncStatus});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['case_id'] = Variable<String>(caseId);
+    map['patient_id'] = Variable<String>(patientId);
+    map['product_id'] = Variable<String>(productId);
+    if (!nullToAbsent || productName != null) {
+      map['product_name'] = Variable<String>(productName);
+    }
+    if (!nullToAbsent || baseUnit != null) {
+      map['base_unit'] = Variable<String>(baseUnit);
+    }
+    map['prescribed_by_user_id'] = Variable<String>(prescribedByUserId);
+    if (!nullToAbsent || prescribedByName != null) {
+      map['prescribed_by_name'] = Variable<String>(prescribedByName);
+    }
+    map['dose_amount_base_units'] = Variable<String>(doseAmountBaseUnits);
+    if (!nullToAbsent || route != null) {
+      map['route'] = Variable<String>(route);
+    }
+    map['frequency'] = Variable<String>(frequency);
+    map['interval_hours'] = Variable<int>(intervalHours);
+    map['duration_days'] = Variable<int>(durationDays);
+    map['total_doses'] = Variable<int>(totalDoses);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || discontinuedAt != null) {
+      map['discontinued_at'] = Variable<DateTime>(discontinuedAt);
+    }
+    if (!nullToAbsent || discontinuedByUserId != null) {
+      map['discontinued_by_user_id'] = Variable<String>(discontinuedByUserId);
+    }
+    if (!nullToAbsent || discontinuationReason != null) {
+      map['discontinuation_reason'] = Variable<String>(discontinuationReason);
+    }
+    if (!nullToAbsent || instructions != null) {
+      map['instructions'] = Variable<String>(instructions);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  MedicationOrdersTableCompanion toCompanion(bool nullToAbsent) {
+    return MedicationOrdersTableCompanion(
+      id: Value(id),
+      tenantId: Value(tenantId),
+      caseId: Value(caseId),
+      patientId: Value(patientId),
+      productId: Value(productId),
+      productName: productName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productName),
+      baseUnit: baseUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseUnit),
+      prescribedByUserId: Value(prescribedByUserId),
+      prescribedByName: prescribedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(prescribedByName),
+      doseAmountBaseUnits: Value(doseAmountBaseUnits),
+      route:
+          route == null && nullToAbsent ? const Value.absent() : Value(route),
+      frequency: Value(frequency),
+      intervalHours: Value(intervalHours),
+      durationDays: Value(durationDays),
+      totalDoses: Value(totalDoses),
+      startedAt: Value(startedAt),
+      status: Value(status),
+      discontinuedAt: discontinuedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(discontinuedAt),
+      discontinuedByUserId: discontinuedByUserId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(discontinuedByUserId),
+      discontinuationReason: discontinuationReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(discontinuationReason),
+      instructions: instructions == null && nullToAbsent
+          ? const Value.absent()
+          : Value(instructions),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory MedicationOrderData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MedicationOrderData(
+      id: serializer.fromJson<String>(json['id']),
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      caseId: serializer.fromJson<String>(json['caseId']),
+      patientId: serializer.fromJson<String>(json['patientId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      productName: serializer.fromJson<String?>(json['productName']),
+      baseUnit: serializer.fromJson<String?>(json['baseUnit']),
+      prescribedByUserId:
+          serializer.fromJson<String>(json['prescribedByUserId']),
+      prescribedByName: serializer.fromJson<String?>(json['prescribedByName']),
+      doseAmountBaseUnits:
+          serializer.fromJson<String>(json['doseAmountBaseUnits']),
+      route: serializer.fromJson<String?>(json['route']),
+      frequency: serializer.fromJson<String>(json['frequency']),
+      intervalHours: serializer.fromJson<int>(json['intervalHours']),
+      durationDays: serializer.fromJson<int>(json['durationDays']),
+      totalDoses: serializer.fromJson<int>(json['totalDoses']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      status: serializer.fromJson<String>(json['status']),
+      discontinuedAt: serializer.fromJson<DateTime?>(json['discontinuedAt']),
+      discontinuedByUserId:
+          serializer.fromJson<String?>(json['discontinuedByUserId']),
+      discontinuationReason:
+          serializer.fromJson<String?>(json['discontinuationReason']),
+      instructions: serializer.fromJson<String?>(json['instructions']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tenantId': serializer.toJson<String>(tenantId),
+      'caseId': serializer.toJson<String>(caseId),
+      'patientId': serializer.toJson<String>(patientId),
+      'productId': serializer.toJson<String>(productId),
+      'productName': serializer.toJson<String?>(productName),
+      'baseUnit': serializer.toJson<String?>(baseUnit),
+      'prescribedByUserId': serializer.toJson<String>(prescribedByUserId),
+      'prescribedByName': serializer.toJson<String?>(prescribedByName),
+      'doseAmountBaseUnits': serializer.toJson<String>(doseAmountBaseUnits),
+      'route': serializer.toJson<String?>(route),
+      'frequency': serializer.toJson<String>(frequency),
+      'intervalHours': serializer.toJson<int>(intervalHours),
+      'durationDays': serializer.toJson<int>(durationDays),
+      'totalDoses': serializer.toJson<int>(totalDoses),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'status': serializer.toJson<String>(status),
+      'discontinuedAt': serializer.toJson<DateTime?>(discontinuedAt),
+      'discontinuedByUserId': serializer.toJson<String?>(discontinuedByUserId),
+      'discontinuationReason':
+          serializer.toJson<String?>(discontinuationReason),
+      'instructions': serializer.toJson<String?>(instructions),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  MedicationOrderData copyWith(
+          {String? id,
+          String? tenantId,
+          String? caseId,
+          String? patientId,
+          String? productId,
+          Value<String?> productName = const Value.absent(),
+          Value<String?> baseUnit = const Value.absent(),
+          String? prescribedByUserId,
+          Value<String?> prescribedByName = const Value.absent(),
+          String? doseAmountBaseUnits,
+          Value<String?> route = const Value.absent(),
+          String? frequency,
+          int? intervalHours,
+          int? durationDays,
+          int? totalDoses,
+          DateTime? startedAt,
+          String? status,
+          Value<DateTime?> discontinuedAt = const Value.absent(),
+          Value<String?> discontinuedByUserId = const Value.absent(),
+          Value<String?> discontinuationReason = const Value.absent(),
+          Value<String?> instructions = const Value.absent(),
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? syncStatus}) =>
+      MedicationOrderData(
+        id: id ?? this.id,
+        tenantId: tenantId ?? this.tenantId,
+        caseId: caseId ?? this.caseId,
+        patientId: patientId ?? this.patientId,
+        productId: productId ?? this.productId,
+        productName: productName.present ? productName.value : this.productName,
+        baseUnit: baseUnit.present ? baseUnit.value : this.baseUnit,
+        prescribedByUserId: prescribedByUserId ?? this.prescribedByUserId,
+        prescribedByName: prescribedByName.present
+            ? prescribedByName.value
+            : this.prescribedByName,
+        doseAmountBaseUnits: doseAmountBaseUnits ?? this.doseAmountBaseUnits,
+        route: route.present ? route.value : this.route,
+        frequency: frequency ?? this.frequency,
+        intervalHours: intervalHours ?? this.intervalHours,
+        durationDays: durationDays ?? this.durationDays,
+        totalDoses: totalDoses ?? this.totalDoses,
+        startedAt: startedAt ?? this.startedAt,
+        status: status ?? this.status,
+        discontinuedAt:
+            discontinuedAt.present ? discontinuedAt.value : this.discontinuedAt,
+        discontinuedByUserId: discontinuedByUserId.present
+            ? discontinuedByUserId.value
+            : this.discontinuedByUserId,
+        discontinuationReason: discontinuationReason.present
+            ? discontinuationReason.value
+            : this.discontinuationReason,
+        instructions:
+            instructions.present ? instructions.value : this.instructions,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        syncStatus: syncStatus ?? this.syncStatus,
+      );
+  MedicationOrderData copyWithCompanion(MedicationOrdersTableCompanion data) {
+    return MedicationOrderData(
+      id: data.id.present ? data.id.value : this.id,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      caseId: data.caseId.present ? data.caseId.value : this.caseId,
+      patientId: data.patientId.present ? data.patientId.value : this.patientId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      productName:
+          data.productName.present ? data.productName.value : this.productName,
+      baseUnit: data.baseUnit.present ? data.baseUnit.value : this.baseUnit,
+      prescribedByUserId: data.prescribedByUserId.present
+          ? data.prescribedByUserId.value
+          : this.prescribedByUserId,
+      prescribedByName: data.prescribedByName.present
+          ? data.prescribedByName.value
+          : this.prescribedByName,
+      doseAmountBaseUnits: data.doseAmountBaseUnits.present
+          ? data.doseAmountBaseUnits.value
+          : this.doseAmountBaseUnits,
+      route: data.route.present ? data.route.value : this.route,
+      frequency: data.frequency.present ? data.frequency.value : this.frequency,
+      intervalHours: data.intervalHours.present
+          ? data.intervalHours.value
+          : this.intervalHours,
+      durationDays: data.durationDays.present
+          ? data.durationDays.value
+          : this.durationDays,
+      totalDoses:
+          data.totalDoses.present ? data.totalDoses.value : this.totalDoses,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      status: data.status.present ? data.status.value : this.status,
+      discontinuedAt: data.discontinuedAt.present
+          ? data.discontinuedAt.value
+          : this.discontinuedAt,
+      discontinuedByUserId: data.discontinuedByUserId.present
+          ? data.discontinuedByUserId.value
+          : this.discontinuedByUserId,
+      discontinuationReason: data.discontinuationReason.present
+          ? data.discontinuationReason.value
+          : this.discontinuationReason,
+      instructions: data.instructions.present
+          ? data.instructions.value
+          : this.instructions,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicationOrderData(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('caseId: $caseId, ')
+          ..write('patientId: $patientId, ')
+          ..write('productId: $productId, ')
+          ..write('productName: $productName, ')
+          ..write('baseUnit: $baseUnit, ')
+          ..write('prescribedByUserId: $prescribedByUserId, ')
+          ..write('prescribedByName: $prescribedByName, ')
+          ..write('doseAmountBaseUnits: $doseAmountBaseUnits, ')
+          ..write('route: $route, ')
+          ..write('frequency: $frequency, ')
+          ..write('intervalHours: $intervalHours, ')
+          ..write('durationDays: $durationDays, ')
+          ..write('totalDoses: $totalDoses, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('status: $status, ')
+          ..write('discontinuedAt: $discontinuedAt, ')
+          ..write('discontinuedByUserId: $discontinuedByUserId, ')
+          ..write('discontinuationReason: $discontinuationReason, ')
+          ..write('instructions: $instructions, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        tenantId,
+        caseId,
+        patientId,
+        productId,
+        productName,
+        baseUnit,
+        prescribedByUserId,
+        prescribedByName,
+        doseAmountBaseUnits,
+        route,
+        frequency,
+        intervalHours,
+        durationDays,
+        totalDoses,
+        startedAt,
+        status,
+        discontinuedAt,
+        discontinuedByUserId,
+        discontinuationReason,
+        instructions,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        syncStatus
+      ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MedicationOrderData &&
+          other.id == this.id &&
+          other.tenantId == this.tenantId &&
+          other.caseId == this.caseId &&
+          other.patientId == this.patientId &&
+          other.productId == this.productId &&
+          other.productName == this.productName &&
+          other.baseUnit == this.baseUnit &&
+          other.prescribedByUserId == this.prescribedByUserId &&
+          other.prescribedByName == this.prescribedByName &&
+          other.doseAmountBaseUnits == this.doseAmountBaseUnits &&
+          other.route == this.route &&
+          other.frequency == this.frequency &&
+          other.intervalHours == this.intervalHours &&
+          other.durationDays == this.durationDays &&
+          other.totalDoses == this.totalDoses &&
+          other.startedAt == this.startedAt &&
+          other.status == this.status &&
+          other.discontinuedAt == this.discontinuedAt &&
+          other.discontinuedByUserId == this.discontinuedByUserId &&
+          other.discontinuationReason == this.discontinuationReason &&
+          other.instructions == this.instructions &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class MedicationOrdersTableCompanion
+    extends UpdateCompanion<MedicationOrderData> {
+  final Value<String> id;
+  final Value<String> tenantId;
+  final Value<String> caseId;
+  final Value<String> patientId;
+  final Value<String> productId;
+  final Value<String?> productName;
+  final Value<String?> baseUnit;
+  final Value<String> prescribedByUserId;
+  final Value<String?> prescribedByName;
+  final Value<String> doseAmountBaseUnits;
+  final Value<String?> route;
+  final Value<String> frequency;
+  final Value<int> intervalHours;
+  final Value<int> durationDays;
+  final Value<int> totalDoses;
+  final Value<DateTime> startedAt;
+  final Value<String> status;
+  final Value<DateTime?> discontinuedAt;
+  final Value<String?> discontinuedByUserId;
+  final Value<String?> discontinuationReason;
+  final Value<String?> instructions;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const MedicationOrdersTableCompanion({
+    this.id = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.caseId = const Value.absent(),
+    this.patientId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.productName = const Value.absent(),
+    this.baseUnit = const Value.absent(),
+    this.prescribedByUserId = const Value.absent(),
+    this.prescribedByName = const Value.absent(),
+    this.doseAmountBaseUnits = const Value.absent(),
+    this.route = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.intervalHours = const Value.absent(),
+    this.durationDays = const Value.absent(),
+    this.totalDoses = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.discontinuedAt = const Value.absent(),
+    this.discontinuedByUserId = const Value.absent(),
+    this.discontinuationReason = const Value.absent(),
+    this.instructions = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MedicationOrdersTableCompanion.insert({
+    required String id,
+    required String tenantId,
+    required String caseId,
+    required String patientId,
+    required String productId,
+    this.productName = const Value.absent(),
+    this.baseUnit = const Value.absent(),
+    required String prescribedByUserId,
+    this.prescribedByName = const Value.absent(),
+    required String doseAmountBaseUnits,
+    this.route = const Value.absent(),
+    required String frequency,
+    this.intervalHours = const Value.absent(),
+    this.durationDays = const Value.absent(),
+    this.totalDoses = const Value.absent(),
+    required DateTime startedAt,
+    this.status = const Value.absent(),
+    this.discontinuedAt = const Value.absent(),
+    this.discontinuedByUserId = const Value.absent(),
+    this.discontinuationReason = const Value.absent(),
+    this.instructions = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        tenantId = Value(tenantId),
+        caseId = Value(caseId),
+        patientId = Value(patientId),
+        productId = Value(productId),
+        prescribedByUserId = Value(prescribedByUserId),
+        doseAmountBaseUnits = Value(doseAmountBaseUnits),
+        frequency = Value(frequency),
+        startedAt = Value(startedAt),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<MedicationOrderData> custom({
+    Expression<String>? id,
+    Expression<String>? tenantId,
+    Expression<String>? caseId,
+    Expression<String>? patientId,
+    Expression<String>? productId,
+    Expression<String>? productName,
+    Expression<String>? baseUnit,
+    Expression<String>? prescribedByUserId,
+    Expression<String>? prescribedByName,
+    Expression<String>? doseAmountBaseUnits,
+    Expression<String>? route,
+    Expression<String>? frequency,
+    Expression<int>? intervalHours,
+    Expression<int>? durationDays,
+    Expression<int>? totalDoses,
+    Expression<DateTime>? startedAt,
+    Expression<String>? status,
+    Expression<DateTime>? discontinuedAt,
+    Expression<String>? discontinuedByUserId,
+    Expression<String>? discontinuationReason,
+    Expression<String>? instructions,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (caseId != null) 'case_id': caseId,
+      if (patientId != null) 'patient_id': patientId,
+      if (productId != null) 'product_id': productId,
+      if (productName != null) 'product_name': productName,
+      if (baseUnit != null) 'base_unit': baseUnit,
+      if (prescribedByUserId != null)
+        'prescribed_by_user_id': prescribedByUserId,
+      if (prescribedByName != null) 'prescribed_by_name': prescribedByName,
+      if (doseAmountBaseUnits != null)
+        'dose_amount_base_units': doseAmountBaseUnits,
+      if (route != null) 'route': route,
+      if (frequency != null) 'frequency': frequency,
+      if (intervalHours != null) 'interval_hours': intervalHours,
+      if (durationDays != null) 'duration_days': durationDays,
+      if (totalDoses != null) 'total_doses': totalDoses,
+      if (startedAt != null) 'started_at': startedAt,
+      if (status != null) 'status': status,
+      if (discontinuedAt != null) 'discontinued_at': discontinuedAt,
+      if (discontinuedByUserId != null)
+        'discontinued_by_user_id': discontinuedByUserId,
+      if (discontinuationReason != null)
+        'discontinuation_reason': discontinuationReason,
+      if (instructions != null) 'instructions': instructions,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MedicationOrdersTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? tenantId,
+      Value<String>? caseId,
+      Value<String>? patientId,
+      Value<String>? productId,
+      Value<String?>? productName,
+      Value<String?>? baseUnit,
+      Value<String>? prescribedByUserId,
+      Value<String?>? prescribedByName,
+      Value<String>? doseAmountBaseUnits,
+      Value<String?>? route,
+      Value<String>? frequency,
+      Value<int>? intervalHours,
+      Value<int>? durationDays,
+      Value<int>? totalDoses,
+      Value<DateTime>? startedAt,
+      Value<String>? status,
+      Value<DateTime?>? discontinuedAt,
+      Value<String?>? discontinuedByUserId,
+      Value<String?>? discontinuationReason,
+      Value<String?>? instructions,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String>? syncStatus,
+      Value<int>? rowid}) {
+    return MedicationOrdersTableCompanion(
+      id: id ?? this.id,
+      tenantId: tenantId ?? this.tenantId,
+      caseId: caseId ?? this.caseId,
+      patientId: patientId ?? this.patientId,
+      productId: productId ?? this.productId,
+      productName: productName ?? this.productName,
+      baseUnit: baseUnit ?? this.baseUnit,
+      prescribedByUserId: prescribedByUserId ?? this.prescribedByUserId,
+      prescribedByName: prescribedByName ?? this.prescribedByName,
+      doseAmountBaseUnits: doseAmountBaseUnits ?? this.doseAmountBaseUnits,
+      route: route ?? this.route,
+      frequency: frequency ?? this.frequency,
+      intervalHours: intervalHours ?? this.intervalHours,
+      durationDays: durationDays ?? this.durationDays,
+      totalDoses: totalDoses ?? this.totalDoses,
+      startedAt: startedAt ?? this.startedAt,
+      status: status ?? this.status,
+      discontinuedAt: discontinuedAt ?? this.discontinuedAt,
+      discontinuedByUserId: discontinuedByUserId ?? this.discontinuedByUserId,
+      discontinuationReason:
+          discontinuationReason ?? this.discontinuationReason,
+      instructions: instructions ?? this.instructions,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (caseId.present) {
+      map['case_id'] = Variable<String>(caseId.value);
+    }
+    if (patientId.present) {
+      map['patient_id'] = Variable<String>(patientId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (productName.present) {
+      map['product_name'] = Variable<String>(productName.value);
+    }
+    if (baseUnit.present) {
+      map['base_unit'] = Variable<String>(baseUnit.value);
+    }
+    if (prescribedByUserId.present) {
+      map['prescribed_by_user_id'] = Variable<String>(prescribedByUserId.value);
+    }
+    if (prescribedByName.present) {
+      map['prescribed_by_name'] = Variable<String>(prescribedByName.value);
+    }
+    if (doseAmountBaseUnits.present) {
+      map['dose_amount_base_units'] =
+          Variable<String>(doseAmountBaseUnits.value);
+    }
+    if (route.present) {
+      map['route'] = Variable<String>(route.value);
+    }
+    if (frequency.present) {
+      map['frequency'] = Variable<String>(frequency.value);
+    }
+    if (intervalHours.present) {
+      map['interval_hours'] = Variable<int>(intervalHours.value);
+    }
+    if (durationDays.present) {
+      map['duration_days'] = Variable<int>(durationDays.value);
+    }
+    if (totalDoses.present) {
+      map['total_doses'] = Variable<int>(totalDoses.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (discontinuedAt.present) {
+      map['discontinued_at'] = Variable<DateTime>(discontinuedAt.value);
+    }
+    if (discontinuedByUserId.present) {
+      map['discontinued_by_user_id'] =
+          Variable<String>(discontinuedByUserId.value);
+    }
+    if (discontinuationReason.present) {
+      map['discontinuation_reason'] =
+          Variable<String>(discontinuationReason.value);
+    }
+    if (instructions.present) {
+      map['instructions'] = Variable<String>(instructions.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicationOrdersTableCompanion(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('caseId: $caseId, ')
+          ..write('patientId: $patientId, ')
+          ..write('productId: $productId, ')
+          ..write('productName: $productName, ')
+          ..write('baseUnit: $baseUnit, ')
+          ..write('prescribedByUserId: $prescribedByUserId, ')
+          ..write('prescribedByName: $prescribedByName, ')
+          ..write('doseAmountBaseUnits: $doseAmountBaseUnits, ')
+          ..write('route: $route, ')
+          ..write('frequency: $frequency, ')
+          ..write('intervalHours: $intervalHours, ')
+          ..write('durationDays: $durationDays, ')
+          ..write('totalDoses: $totalDoses, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('status: $status, ')
+          ..write('discontinuedAt: $discontinuedAt, ')
+          ..write('discontinuedByUserId: $discontinuedByUserId, ')
+          ..write('discontinuationReason: $discontinuationReason, ')
+          ..write('instructions: $instructions, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ScheduledDosesTableTable extends ScheduledDosesTable
+    with TableInfo<$ScheduledDosesTableTable, ScheduledDoseData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ScheduledDosesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _medicationOrderIdMeta =
+      const VerificationMeta('medicationOrderId');
+  @override
+  late final GeneratedColumn<String> medicationOrderId =
+      GeneratedColumn<String>('medication_order_id', aliasedName, false,
+          type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _caseIdMeta = const VerificationMeta('caseId');
+  @override
+  late final GeneratedColumn<String> caseId = GeneratedColumn<String>(
+      'case_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _patientIdMeta =
+      const VerificationMeta('patientId');
+  @override
+  late final GeneratedColumn<String> patientId = GeneratedColumn<String>(
+      'patient_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _productIdMeta =
+      const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+      'product_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _sequenceNumberMeta =
+      const VerificationMeta('sequenceNumber');
+  @override
+  late final GeneratedColumn<int> sequenceNumber = GeneratedColumn<int>(
+      'sequence_number', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _scheduledAtMeta =
+      const VerificationMeta('scheduledAt');
+  @override
+  late final GeneratedColumn<DateTime> scheduledAt = GeneratedColumn<DateTime>(
+      'scheduled_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('pending'));
+  static const VerificationMeta _doseAdministrationIdMeta =
+      const VerificationMeta('doseAdministrationId');
+  @override
+  late final GeneratedColumn<String> doseAdministrationId =
+      GeneratedColumn<String>('dose_administration_id', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _administeredAtMeta =
+      const VerificationMeta('administeredAt');
+  @override
+  late final GeneratedColumn<DateTime> administeredAt =
+      GeneratedColumn<DateTime>('administered_at', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _administeredByUserIdMeta =
+      const VerificationMeta('administeredByUserId');
+  @override
+  late final GeneratedColumn<String> administeredByUserId =
+      GeneratedColumn<String>('administered_by_user_id', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _administeredByNameMeta =
+      const VerificationMeta('administeredByName');
+  @override
+  late final GeneratedColumn<String> administeredByName =
+      GeneratedColumn<String>('administered_by_name', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _skippedAtMeta =
+      const VerificationMeta('skippedAt');
+  @override
+  late final GeneratedColumn<DateTime> skippedAt = GeneratedColumn<DateTime>(
+      'skipped_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _skippedByUserIdMeta =
+      const VerificationMeta('skippedByUserId');
+  @override
+  late final GeneratedColumn<String> skippedByUserId = GeneratedColumn<String>(
+      'skipped_by_user_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _skippedByNameMeta =
+      const VerificationMeta('skippedByName');
+  @override
+  late final GeneratedColumn<String> skippedByName = GeneratedColumn<String>(
+      'skipped_by_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _skipReasonMeta =
+      const VerificationMeta('skipReason');
+  @override
+  late final GeneratedColumn<String> skipReason = GeneratedColumn<String>(
+      'skip_reason', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _reminderSentAtMeta =
+      const VerificationMeta('reminderSentAt');
+  @override
+  late final GeneratedColumn<DateTime> reminderSentAt =
+      GeneratedColumn<DateTime>('reminder_sent_at', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        tenantId,
+        medicationOrderId,
+        caseId,
+        patientId,
+        productId,
+        sequenceNumber,
+        scheduledAt,
+        status,
+        doseAdministrationId,
+        administeredAt,
+        administeredByUserId,
+        administeredByName,
+        skippedAt,
+        skippedByUserId,
+        skippedByName,
+        skipReason,
+        reminderSentAt,
+        createdAt,
+        updatedAt,
+        syncStatus
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'scheduled_doses';
+  @override
+  VerificationContext validateIntegrity(Insertable<ScheduledDoseData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('medication_order_id')) {
+      context.handle(
+          _medicationOrderIdMeta,
+          medicationOrderId.isAcceptableOrUnknown(
+              data['medication_order_id']!, _medicationOrderIdMeta));
+    } else if (isInserting) {
+      context.missing(_medicationOrderIdMeta);
+    }
+    if (data.containsKey('case_id')) {
+      context.handle(_caseIdMeta,
+          caseId.isAcceptableOrUnknown(data['case_id']!, _caseIdMeta));
+    } else if (isInserting) {
+      context.missing(_caseIdMeta);
+    }
+    if (data.containsKey('patient_id')) {
+      context.handle(_patientIdMeta,
+          patientId.isAcceptableOrUnknown(data['patient_id']!, _patientIdMeta));
+    } else if (isInserting) {
+      context.missing(_patientIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(_productIdMeta,
+          productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta));
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('sequence_number')) {
+      context.handle(
+          _sequenceNumberMeta,
+          sequenceNumber.isAcceptableOrUnknown(
+              data['sequence_number']!, _sequenceNumberMeta));
+    } else if (isInserting) {
+      context.missing(_sequenceNumberMeta);
+    }
+    if (data.containsKey('scheduled_at')) {
+      context.handle(
+          _scheduledAtMeta,
+          scheduledAt.isAcceptableOrUnknown(
+              data['scheduled_at']!, _scheduledAtMeta));
+    } else if (isInserting) {
+      context.missing(_scheduledAtMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('dose_administration_id')) {
+      context.handle(
+          _doseAdministrationIdMeta,
+          doseAdministrationId.isAcceptableOrUnknown(
+              data['dose_administration_id']!, _doseAdministrationIdMeta));
+    }
+    if (data.containsKey('administered_at')) {
+      context.handle(
+          _administeredAtMeta,
+          administeredAt.isAcceptableOrUnknown(
+              data['administered_at']!, _administeredAtMeta));
+    }
+    if (data.containsKey('administered_by_user_id')) {
+      context.handle(
+          _administeredByUserIdMeta,
+          administeredByUserId.isAcceptableOrUnknown(
+              data['administered_by_user_id']!, _administeredByUserIdMeta));
+    }
+    if (data.containsKey('administered_by_name')) {
+      context.handle(
+          _administeredByNameMeta,
+          administeredByName.isAcceptableOrUnknown(
+              data['administered_by_name']!, _administeredByNameMeta));
+    }
+    if (data.containsKey('skipped_at')) {
+      context.handle(_skippedAtMeta,
+          skippedAt.isAcceptableOrUnknown(data['skipped_at']!, _skippedAtMeta));
+    }
+    if (data.containsKey('skipped_by_user_id')) {
+      context.handle(
+          _skippedByUserIdMeta,
+          skippedByUserId.isAcceptableOrUnknown(
+              data['skipped_by_user_id']!, _skippedByUserIdMeta));
+    }
+    if (data.containsKey('skipped_by_name')) {
+      context.handle(
+          _skippedByNameMeta,
+          skippedByName.isAcceptableOrUnknown(
+              data['skipped_by_name']!, _skippedByNameMeta));
+    }
+    if (data.containsKey('skip_reason')) {
+      context.handle(
+          _skipReasonMeta,
+          skipReason.isAcceptableOrUnknown(
+              data['skip_reason']!, _skipReasonMeta));
+    }
+    if (data.containsKey('reminder_sent_at')) {
+      context.handle(
+          _reminderSentAtMeta,
+          reminderSentAt.isAcceptableOrUnknown(
+              data['reminder_sent_at']!, _reminderSentAtMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ScheduledDoseData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScheduledDoseData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      medicationOrderId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}medication_order_id'])!,
+      caseId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}case_id'])!,
+      patientId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}patient_id'])!,
+      productId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}product_id'])!,
+      sequenceNumber: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}sequence_number'])!,
+      scheduledAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}scheduled_at'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      doseAdministrationId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}dose_administration_id']),
+      administeredAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}administered_at']),
+      administeredByUserId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}administered_by_user_id']),
+      administeredByName: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}administered_by_name']),
+      skippedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}skipped_at']),
+      skippedByUserId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}skipped_by_user_id']),
+      skippedByName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}skipped_by_name']),
+      skipReason: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}skip_reason']),
+      reminderSentAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}reminder_sent_at']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+    );
+  }
+
+  @override
+  $ScheduledDosesTableTable createAlias(String alias) {
+    return $ScheduledDosesTableTable(attachedDatabase, alias);
+  }
+}
+
+class ScheduledDoseData extends DataClass
+    implements Insertable<ScheduledDoseData> {
+  final String id;
+  final String tenantId;
+  final String medicationOrderId;
+  final String caseId;
+  final String patientId;
+  final String productId;
+  final int sequenceNumber;
+  final DateTime scheduledAt;
+  final String status;
+  final String? doseAdministrationId;
+  final DateTime? administeredAt;
+  final String? administeredByUserId;
+  final String? administeredByName;
+  final DateTime? skippedAt;
+  final String? skippedByUserId;
+  final String? skippedByName;
+  final String? skipReason;
+  final DateTime? reminderSentAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String syncStatus;
+  const ScheduledDoseData(
+      {required this.id,
+      required this.tenantId,
+      required this.medicationOrderId,
+      required this.caseId,
+      required this.patientId,
+      required this.productId,
+      required this.sequenceNumber,
+      required this.scheduledAt,
+      required this.status,
+      this.doseAdministrationId,
+      this.administeredAt,
+      this.administeredByUserId,
+      this.administeredByName,
+      this.skippedAt,
+      this.skippedByUserId,
+      this.skippedByName,
+      this.skipReason,
+      this.reminderSentAt,
+      required this.createdAt,
+      required this.updatedAt,
+      required this.syncStatus});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['medication_order_id'] = Variable<String>(medicationOrderId);
+    map['case_id'] = Variable<String>(caseId);
+    map['patient_id'] = Variable<String>(patientId);
+    map['product_id'] = Variable<String>(productId);
+    map['sequence_number'] = Variable<int>(sequenceNumber);
+    map['scheduled_at'] = Variable<DateTime>(scheduledAt);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || doseAdministrationId != null) {
+      map['dose_administration_id'] = Variable<String>(doseAdministrationId);
+    }
+    if (!nullToAbsent || administeredAt != null) {
+      map['administered_at'] = Variable<DateTime>(administeredAt);
+    }
+    if (!nullToAbsent || administeredByUserId != null) {
+      map['administered_by_user_id'] = Variable<String>(administeredByUserId);
+    }
+    if (!nullToAbsent || administeredByName != null) {
+      map['administered_by_name'] = Variable<String>(administeredByName);
+    }
+    if (!nullToAbsent || skippedAt != null) {
+      map['skipped_at'] = Variable<DateTime>(skippedAt);
+    }
+    if (!nullToAbsent || skippedByUserId != null) {
+      map['skipped_by_user_id'] = Variable<String>(skippedByUserId);
+    }
+    if (!nullToAbsent || skippedByName != null) {
+      map['skipped_by_name'] = Variable<String>(skippedByName);
+    }
+    if (!nullToAbsent || skipReason != null) {
+      map['skip_reason'] = Variable<String>(skipReason);
+    }
+    if (!nullToAbsent || reminderSentAt != null) {
+      map['reminder_sent_at'] = Variable<DateTime>(reminderSentAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  ScheduledDosesTableCompanion toCompanion(bool nullToAbsent) {
+    return ScheduledDosesTableCompanion(
+      id: Value(id),
+      tenantId: Value(tenantId),
+      medicationOrderId: Value(medicationOrderId),
+      caseId: Value(caseId),
+      patientId: Value(patientId),
+      productId: Value(productId),
+      sequenceNumber: Value(sequenceNumber),
+      scheduledAt: Value(scheduledAt),
+      status: Value(status),
+      doseAdministrationId: doseAdministrationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doseAdministrationId),
+      administeredAt: administeredAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(administeredAt),
+      administeredByUserId: administeredByUserId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(administeredByUserId),
+      administeredByName: administeredByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(administeredByName),
+      skippedAt: skippedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(skippedAt),
+      skippedByUserId: skippedByUserId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(skippedByUserId),
+      skippedByName: skippedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(skippedByName),
+      skipReason: skipReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(skipReason),
+      reminderSentAt: reminderSentAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderSentAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory ScheduledDoseData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScheduledDoseData(
+      id: serializer.fromJson<String>(json['id']),
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      medicationOrderId: serializer.fromJson<String>(json['medicationOrderId']),
+      caseId: serializer.fromJson<String>(json['caseId']),
+      patientId: serializer.fromJson<String>(json['patientId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      sequenceNumber: serializer.fromJson<int>(json['sequenceNumber']),
+      scheduledAt: serializer.fromJson<DateTime>(json['scheduledAt']),
+      status: serializer.fromJson<String>(json['status']),
+      doseAdministrationId:
+          serializer.fromJson<String?>(json['doseAdministrationId']),
+      administeredAt: serializer.fromJson<DateTime?>(json['administeredAt']),
+      administeredByUserId:
+          serializer.fromJson<String?>(json['administeredByUserId']),
+      administeredByName:
+          serializer.fromJson<String?>(json['administeredByName']),
+      skippedAt: serializer.fromJson<DateTime?>(json['skippedAt']),
+      skippedByUserId: serializer.fromJson<String?>(json['skippedByUserId']),
+      skippedByName: serializer.fromJson<String?>(json['skippedByName']),
+      skipReason: serializer.fromJson<String?>(json['skipReason']),
+      reminderSentAt: serializer.fromJson<DateTime?>(json['reminderSentAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tenantId': serializer.toJson<String>(tenantId),
+      'medicationOrderId': serializer.toJson<String>(medicationOrderId),
+      'caseId': serializer.toJson<String>(caseId),
+      'patientId': serializer.toJson<String>(patientId),
+      'productId': serializer.toJson<String>(productId),
+      'sequenceNumber': serializer.toJson<int>(sequenceNumber),
+      'scheduledAt': serializer.toJson<DateTime>(scheduledAt),
+      'status': serializer.toJson<String>(status),
+      'doseAdministrationId': serializer.toJson<String?>(doseAdministrationId),
+      'administeredAt': serializer.toJson<DateTime?>(administeredAt),
+      'administeredByUserId': serializer.toJson<String?>(administeredByUserId),
+      'administeredByName': serializer.toJson<String?>(administeredByName),
+      'skippedAt': serializer.toJson<DateTime?>(skippedAt),
+      'skippedByUserId': serializer.toJson<String?>(skippedByUserId),
+      'skippedByName': serializer.toJson<String?>(skippedByName),
+      'skipReason': serializer.toJson<String?>(skipReason),
+      'reminderSentAt': serializer.toJson<DateTime?>(reminderSentAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  ScheduledDoseData copyWith(
+          {String? id,
+          String? tenantId,
+          String? medicationOrderId,
+          String? caseId,
+          String? patientId,
+          String? productId,
+          int? sequenceNumber,
+          DateTime? scheduledAt,
+          String? status,
+          Value<String?> doseAdministrationId = const Value.absent(),
+          Value<DateTime?> administeredAt = const Value.absent(),
+          Value<String?> administeredByUserId = const Value.absent(),
+          Value<String?> administeredByName = const Value.absent(),
+          Value<DateTime?> skippedAt = const Value.absent(),
+          Value<String?> skippedByUserId = const Value.absent(),
+          Value<String?> skippedByName = const Value.absent(),
+          Value<String?> skipReason = const Value.absent(),
+          Value<DateTime?> reminderSentAt = const Value.absent(),
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          String? syncStatus}) =>
+      ScheduledDoseData(
+        id: id ?? this.id,
+        tenantId: tenantId ?? this.tenantId,
+        medicationOrderId: medicationOrderId ?? this.medicationOrderId,
+        caseId: caseId ?? this.caseId,
+        patientId: patientId ?? this.patientId,
+        productId: productId ?? this.productId,
+        sequenceNumber: sequenceNumber ?? this.sequenceNumber,
+        scheduledAt: scheduledAt ?? this.scheduledAt,
+        status: status ?? this.status,
+        doseAdministrationId: doseAdministrationId.present
+            ? doseAdministrationId.value
+            : this.doseAdministrationId,
+        administeredAt:
+            administeredAt.present ? administeredAt.value : this.administeredAt,
+        administeredByUserId: administeredByUserId.present
+            ? administeredByUserId.value
+            : this.administeredByUserId,
+        administeredByName: administeredByName.present
+            ? administeredByName.value
+            : this.administeredByName,
+        skippedAt: skippedAt.present ? skippedAt.value : this.skippedAt,
+        skippedByUserId: skippedByUserId.present
+            ? skippedByUserId.value
+            : this.skippedByUserId,
+        skippedByName:
+            skippedByName.present ? skippedByName.value : this.skippedByName,
+        skipReason: skipReason.present ? skipReason.value : this.skipReason,
+        reminderSentAt:
+            reminderSentAt.present ? reminderSentAt.value : this.reminderSentAt,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        syncStatus: syncStatus ?? this.syncStatus,
+      );
+  ScheduledDoseData copyWithCompanion(ScheduledDosesTableCompanion data) {
+    return ScheduledDoseData(
+      id: data.id.present ? data.id.value : this.id,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      medicationOrderId: data.medicationOrderId.present
+          ? data.medicationOrderId.value
+          : this.medicationOrderId,
+      caseId: data.caseId.present ? data.caseId.value : this.caseId,
+      patientId: data.patientId.present ? data.patientId.value : this.patientId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      sequenceNumber: data.sequenceNumber.present
+          ? data.sequenceNumber.value
+          : this.sequenceNumber,
+      scheduledAt:
+          data.scheduledAt.present ? data.scheduledAt.value : this.scheduledAt,
+      status: data.status.present ? data.status.value : this.status,
+      doseAdministrationId: data.doseAdministrationId.present
+          ? data.doseAdministrationId.value
+          : this.doseAdministrationId,
+      administeredAt: data.administeredAt.present
+          ? data.administeredAt.value
+          : this.administeredAt,
+      administeredByUserId: data.administeredByUserId.present
+          ? data.administeredByUserId.value
+          : this.administeredByUserId,
+      administeredByName: data.administeredByName.present
+          ? data.administeredByName.value
+          : this.administeredByName,
+      skippedAt: data.skippedAt.present ? data.skippedAt.value : this.skippedAt,
+      skippedByUserId: data.skippedByUserId.present
+          ? data.skippedByUserId.value
+          : this.skippedByUserId,
+      skippedByName: data.skippedByName.present
+          ? data.skippedByName.value
+          : this.skippedByName,
+      skipReason:
+          data.skipReason.present ? data.skipReason.value : this.skipReason,
+      reminderSentAt: data.reminderSentAt.present
+          ? data.reminderSentAt.value
+          : this.reminderSentAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduledDoseData(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('medicationOrderId: $medicationOrderId, ')
+          ..write('caseId: $caseId, ')
+          ..write('patientId: $patientId, ')
+          ..write('productId: $productId, ')
+          ..write('sequenceNumber: $sequenceNumber, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('status: $status, ')
+          ..write('doseAdministrationId: $doseAdministrationId, ')
+          ..write('administeredAt: $administeredAt, ')
+          ..write('administeredByUserId: $administeredByUserId, ')
+          ..write('administeredByName: $administeredByName, ')
+          ..write('skippedAt: $skippedAt, ')
+          ..write('skippedByUserId: $skippedByUserId, ')
+          ..write('skippedByName: $skippedByName, ')
+          ..write('skipReason: $skipReason, ')
+          ..write('reminderSentAt: $reminderSentAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        tenantId,
+        medicationOrderId,
+        caseId,
+        patientId,
+        productId,
+        sequenceNumber,
+        scheduledAt,
+        status,
+        doseAdministrationId,
+        administeredAt,
+        administeredByUserId,
+        administeredByName,
+        skippedAt,
+        skippedByUserId,
+        skippedByName,
+        skipReason,
+        reminderSentAt,
+        createdAt,
+        updatedAt,
+        syncStatus
+      ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScheduledDoseData &&
+          other.id == this.id &&
+          other.tenantId == this.tenantId &&
+          other.medicationOrderId == this.medicationOrderId &&
+          other.caseId == this.caseId &&
+          other.patientId == this.patientId &&
+          other.productId == this.productId &&
+          other.sequenceNumber == this.sequenceNumber &&
+          other.scheduledAt == this.scheduledAt &&
+          other.status == this.status &&
+          other.doseAdministrationId == this.doseAdministrationId &&
+          other.administeredAt == this.administeredAt &&
+          other.administeredByUserId == this.administeredByUserId &&
+          other.administeredByName == this.administeredByName &&
+          other.skippedAt == this.skippedAt &&
+          other.skippedByUserId == this.skippedByUserId &&
+          other.skippedByName == this.skippedByName &&
+          other.skipReason == this.skipReason &&
+          other.reminderSentAt == this.reminderSentAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class ScheduledDosesTableCompanion extends UpdateCompanion<ScheduledDoseData> {
+  final Value<String> id;
+  final Value<String> tenantId;
+  final Value<String> medicationOrderId;
+  final Value<String> caseId;
+  final Value<String> patientId;
+  final Value<String> productId;
+  final Value<int> sequenceNumber;
+  final Value<DateTime> scheduledAt;
+  final Value<String> status;
+  final Value<String?> doseAdministrationId;
+  final Value<DateTime?> administeredAt;
+  final Value<String?> administeredByUserId;
+  final Value<String?> administeredByName;
+  final Value<DateTime?> skippedAt;
+  final Value<String?> skippedByUserId;
+  final Value<String?> skippedByName;
+  final Value<String?> skipReason;
+  final Value<DateTime?> reminderSentAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const ScheduledDosesTableCompanion({
+    this.id = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.medicationOrderId = const Value.absent(),
+    this.caseId = const Value.absent(),
+    this.patientId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.sequenceNumber = const Value.absent(),
+    this.scheduledAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.doseAdministrationId = const Value.absent(),
+    this.administeredAt = const Value.absent(),
+    this.administeredByUserId = const Value.absent(),
+    this.administeredByName = const Value.absent(),
+    this.skippedAt = const Value.absent(),
+    this.skippedByUserId = const Value.absent(),
+    this.skippedByName = const Value.absent(),
+    this.skipReason = const Value.absent(),
+    this.reminderSentAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScheduledDosesTableCompanion.insert({
+    required String id,
+    required String tenantId,
+    required String medicationOrderId,
+    required String caseId,
+    required String patientId,
+    required String productId,
+    required int sequenceNumber,
+    required DateTime scheduledAt,
+    this.status = const Value.absent(),
+    this.doseAdministrationId = const Value.absent(),
+    this.administeredAt = const Value.absent(),
+    this.administeredByUserId = const Value.absent(),
+    this.administeredByName = const Value.absent(),
+    this.skippedAt = const Value.absent(),
+    this.skippedByUserId = const Value.absent(),
+    this.skippedByName = const Value.absent(),
+    this.skipReason = const Value.absent(),
+    this.reminderSentAt = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        tenantId = Value(tenantId),
+        medicationOrderId = Value(medicationOrderId),
+        caseId = Value(caseId),
+        patientId = Value(patientId),
+        productId = Value(productId),
+        sequenceNumber = Value(sequenceNumber),
+        scheduledAt = Value(scheduledAt),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<ScheduledDoseData> custom({
+    Expression<String>? id,
+    Expression<String>? tenantId,
+    Expression<String>? medicationOrderId,
+    Expression<String>? caseId,
+    Expression<String>? patientId,
+    Expression<String>? productId,
+    Expression<int>? sequenceNumber,
+    Expression<DateTime>? scheduledAt,
+    Expression<String>? status,
+    Expression<String>? doseAdministrationId,
+    Expression<DateTime>? administeredAt,
+    Expression<String>? administeredByUserId,
+    Expression<String>? administeredByName,
+    Expression<DateTime>? skippedAt,
+    Expression<String>? skippedByUserId,
+    Expression<String>? skippedByName,
+    Expression<String>? skipReason,
+    Expression<DateTime>? reminderSentAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (medicationOrderId != null) 'medication_order_id': medicationOrderId,
+      if (caseId != null) 'case_id': caseId,
+      if (patientId != null) 'patient_id': patientId,
+      if (productId != null) 'product_id': productId,
+      if (sequenceNumber != null) 'sequence_number': sequenceNumber,
+      if (scheduledAt != null) 'scheduled_at': scheduledAt,
+      if (status != null) 'status': status,
+      if (doseAdministrationId != null)
+        'dose_administration_id': doseAdministrationId,
+      if (administeredAt != null) 'administered_at': administeredAt,
+      if (administeredByUserId != null)
+        'administered_by_user_id': administeredByUserId,
+      if (administeredByName != null)
+        'administered_by_name': administeredByName,
+      if (skippedAt != null) 'skipped_at': skippedAt,
+      if (skippedByUserId != null) 'skipped_by_user_id': skippedByUserId,
+      if (skippedByName != null) 'skipped_by_name': skippedByName,
+      if (skipReason != null) 'skip_reason': skipReason,
+      if (reminderSentAt != null) 'reminder_sent_at': reminderSentAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScheduledDosesTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? tenantId,
+      Value<String>? medicationOrderId,
+      Value<String>? caseId,
+      Value<String>? patientId,
+      Value<String>? productId,
+      Value<int>? sequenceNumber,
+      Value<DateTime>? scheduledAt,
+      Value<String>? status,
+      Value<String?>? doseAdministrationId,
+      Value<DateTime?>? administeredAt,
+      Value<String?>? administeredByUserId,
+      Value<String?>? administeredByName,
+      Value<DateTime?>? skippedAt,
+      Value<String?>? skippedByUserId,
+      Value<String?>? skippedByName,
+      Value<String?>? skipReason,
+      Value<DateTime?>? reminderSentAt,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<String>? syncStatus,
+      Value<int>? rowid}) {
+    return ScheduledDosesTableCompanion(
+      id: id ?? this.id,
+      tenantId: tenantId ?? this.tenantId,
+      medicationOrderId: medicationOrderId ?? this.medicationOrderId,
+      caseId: caseId ?? this.caseId,
+      patientId: patientId ?? this.patientId,
+      productId: productId ?? this.productId,
+      sequenceNumber: sequenceNumber ?? this.sequenceNumber,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
+      status: status ?? this.status,
+      doseAdministrationId: doseAdministrationId ?? this.doseAdministrationId,
+      administeredAt: administeredAt ?? this.administeredAt,
+      administeredByUserId: administeredByUserId ?? this.administeredByUserId,
+      administeredByName: administeredByName ?? this.administeredByName,
+      skippedAt: skippedAt ?? this.skippedAt,
+      skippedByUserId: skippedByUserId ?? this.skippedByUserId,
+      skippedByName: skippedByName ?? this.skippedByName,
+      skipReason: skipReason ?? this.skipReason,
+      reminderSentAt: reminderSentAt ?? this.reminderSentAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (medicationOrderId.present) {
+      map['medication_order_id'] = Variable<String>(medicationOrderId.value);
+    }
+    if (caseId.present) {
+      map['case_id'] = Variable<String>(caseId.value);
+    }
+    if (patientId.present) {
+      map['patient_id'] = Variable<String>(patientId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (sequenceNumber.present) {
+      map['sequence_number'] = Variable<int>(sequenceNumber.value);
+    }
+    if (scheduledAt.present) {
+      map['scheduled_at'] = Variable<DateTime>(scheduledAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (doseAdministrationId.present) {
+      map['dose_administration_id'] =
+          Variable<String>(doseAdministrationId.value);
+    }
+    if (administeredAt.present) {
+      map['administered_at'] = Variable<DateTime>(administeredAt.value);
+    }
+    if (administeredByUserId.present) {
+      map['administered_by_user_id'] =
+          Variable<String>(administeredByUserId.value);
+    }
+    if (administeredByName.present) {
+      map['administered_by_name'] = Variable<String>(administeredByName.value);
+    }
+    if (skippedAt.present) {
+      map['skipped_at'] = Variable<DateTime>(skippedAt.value);
+    }
+    if (skippedByUserId.present) {
+      map['skipped_by_user_id'] = Variable<String>(skippedByUserId.value);
+    }
+    if (skippedByName.present) {
+      map['skipped_by_name'] = Variable<String>(skippedByName.value);
+    }
+    if (skipReason.present) {
+      map['skip_reason'] = Variable<String>(skipReason.value);
+    }
+    if (reminderSentAt.present) {
+      map['reminder_sent_at'] = Variable<DateTime>(reminderSentAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduledDosesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('medicationOrderId: $medicationOrderId, ')
+          ..write('caseId: $caseId, ')
+          ..write('patientId: $patientId, ')
+          ..write('productId: $productId, ')
+          ..write('sequenceNumber: $sequenceNumber, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('status: $status, ')
+          ..write('doseAdministrationId: $doseAdministrationId, ')
+          ..write('administeredAt: $administeredAt, ')
+          ..write('administeredByUserId: $administeredByUserId, ')
+          ..write('administeredByName: $administeredByName, ')
+          ..write('skippedAt: $skippedAt, ')
+          ..write('skippedByUserId: $skippedByUserId, ')
+          ..write('skippedByName: $skippedByName, ')
+          ..write('skipReason: $skipReason, ')
+          ..write('reminderSentAt: $reminderSentAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -16165,6 +18353,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ReproductiveVisitsTableTable(this);
   late final $ReproductiveDosesTableTable reproductiveDosesTable =
       $ReproductiveDosesTableTable(this);
+  late final $MedicationOrdersTableTable medicationOrdersTable =
+      $MedicationOrdersTableTable(this);
+  late final $ScheduledDosesTableTable scheduledDosesTable =
+      $ScheduledDosesTableTable(this);
   late final ClientPatientDao clientPatientDao =
       ClientPatientDao(this as AppDatabase);
   late final ClinicalCaseDao clinicalCaseDao =
@@ -16175,6 +18367,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       NotificationDao(this as AppDatabase);
   late final ReproductiveDao reproductiveDao =
       ReproductiveDao(this as AppDatabase);
+  late final MedicationScheduleDao medicationScheduleDao =
+      MedicationScheduleDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -16198,7 +18392,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         notificationsTable,
         reproductiveCasesTable,
         reproductiveVisitsTable,
-        reproductiveDosesTable
+        reproductiveDosesTable,
+        medicationOrdersTable,
+        scheduledDosesTable
       ];
 }
 
@@ -27405,6 +29601,936 @@ typedef $$ReproductiveDosesTableTableProcessedTableManager
         ReproductiveDoseData,
         PrefetchHooks Function(
             {bool reproductiveCaseId, bool reproductiveVisitId})>;
+typedef $$MedicationOrdersTableTableCreateCompanionBuilder
+    = MedicationOrdersTableCompanion Function({
+  required String id,
+  required String tenantId,
+  required String caseId,
+  required String patientId,
+  required String productId,
+  Value<String?> productName,
+  Value<String?> baseUnit,
+  required String prescribedByUserId,
+  Value<String?> prescribedByName,
+  required String doseAmountBaseUnits,
+  Value<String?> route,
+  required String frequency,
+  Value<int> intervalHours,
+  Value<int> durationDays,
+  Value<int> totalDoses,
+  required DateTime startedAt,
+  Value<String> status,
+  Value<DateTime?> discontinuedAt,
+  Value<String?> discontinuedByUserId,
+  Value<String?> discontinuationReason,
+  Value<String?> instructions,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> syncStatus,
+  Value<int> rowid,
+});
+typedef $$MedicationOrdersTableTableUpdateCompanionBuilder
+    = MedicationOrdersTableCompanion Function({
+  Value<String> id,
+  Value<String> tenantId,
+  Value<String> caseId,
+  Value<String> patientId,
+  Value<String> productId,
+  Value<String?> productName,
+  Value<String?> baseUnit,
+  Value<String> prescribedByUserId,
+  Value<String?> prescribedByName,
+  Value<String> doseAmountBaseUnits,
+  Value<String?> route,
+  Value<String> frequency,
+  Value<int> intervalHours,
+  Value<int> durationDays,
+  Value<int> totalDoses,
+  Value<DateTime> startedAt,
+  Value<String> status,
+  Value<DateTime?> discontinuedAt,
+  Value<String?> discontinuedByUserId,
+  Value<String?> discontinuationReason,
+  Value<String?> instructions,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> syncStatus,
+  Value<int> rowid,
+});
+
+class $$MedicationOrdersTableTableFilterComposer
+    extends Composer<_$AppDatabase, $MedicationOrdersTableTable> {
+  $$MedicationOrdersTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get caseId => $composableBuilder(
+      column: $table.caseId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get patientId => $composableBuilder(
+      column: $table.patientId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productId => $composableBuilder(
+      column: $table.productId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productName => $composableBuilder(
+      column: $table.productName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get baseUnit => $composableBuilder(
+      column: $table.baseUnit, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get prescribedByUserId => $composableBuilder(
+      column: $table.prescribedByUserId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get prescribedByName => $composableBuilder(
+      column: $table.prescribedByName,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get doseAmountBaseUnits => $composableBuilder(
+      column: $table.doseAmountBaseUnits,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get route => $composableBuilder(
+      column: $table.route, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get frequency => $composableBuilder(
+      column: $table.frequency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get intervalHours => $composableBuilder(
+      column: $table.intervalHours, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get durationDays => $composableBuilder(
+      column: $table.durationDays, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get totalDoses => $composableBuilder(
+      column: $table.totalDoses, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+      column: $table.startedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get discontinuedAt => $composableBuilder(
+      column: $table.discontinuedAt,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get discontinuedByUserId => $composableBuilder(
+      column: $table.discontinuedByUserId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get discontinuationReason => $composableBuilder(
+      column: $table.discontinuationReason,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get instructions => $composableBuilder(
+      column: $table.instructions, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+}
+
+class $$MedicationOrdersTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $MedicationOrdersTableTable> {
+  $$MedicationOrdersTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get caseId => $composableBuilder(
+      column: $table.caseId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get patientId => $composableBuilder(
+      column: $table.patientId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+      column: $table.productId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productName => $composableBuilder(
+      column: $table.productName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get baseUnit => $composableBuilder(
+      column: $table.baseUnit, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get prescribedByUserId => $composableBuilder(
+      column: $table.prescribedByUserId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get prescribedByName => $composableBuilder(
+      column: $table.prescribedByName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get doseAmountBaseUnits => $composableBuilder(
+      column: $table.doseAmountBaseUnits,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get route => $composableBuilder(
+      column: $table.route, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get frequency => $composableBuilder(
+      column: $table.frequency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get intervalHours => $composableBuilder(
+      column: $table.intervalHours,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get durationDays => $composableBuilder(
+      column: $table.durationDays,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get totalDoses => $composableBuilder(
+      column: $table.totalDoses, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+      column: $table.startedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get discontinuedAt => $composableBuilder(
+      column: $table.discontinuedAt,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get discontinuedByUserId => $composableBuilder(
+      column: $table.discontinuedByUserId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get discontinuationReason => $composableBuilder(
+      column: $table.discontinuationReason,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get instructions => $composableBuilder(
+      column: $table.instructions,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+}
+
+class $$MedicationOrdersTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MedicationOrdersTableTable> {
+  $$MedicationOrdersTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<String> get caseId =>
+      $composableBuilder(column: $table.caseId, builder: (column) => column);
+
+  GeneratedColumn<String> get patientId =>
+      $composableBuilder(column: $table.patientId, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get productName => $composableBuilder(
+      column: $table.productName, builder: (column) => column);
+
+  GeneratedColumn<String> get baseUnit =>
+      $composableBuilder(column: $table.baseUnit, builder: (column) => column);
+
+  GeneratedColumn<String> get prescribedByUserId => $composableBuilder(
+      column: $table.prescribedByUserId, builder: (column) => column);
+
+  GeneratedColumn<String> get prescribedByName => $composableBuilder(
+      column: $table.prescribedByName, builder: (column) => column);
+
+  GeneratedColumn<String> get doseAmountBaseUnits => $composableBuilder(
+      column: $table.doseAmountBaseUnits, builder: (column) => column);
+
+  GeneratedColumn<String> get route =>
+      $composableBuilder(column: $table.route, builder: (column) => column);
+
+  GeneratedColumn<String> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => column);
+
+  GeneratedColumn<int> get intervalHours => $composableBuilder(
+      column: $table.intervalHours, builder: (column) => column);
+
+  GeneratedColumn<int> get durationDays => $composableBuilder(
+      column: $table.durationDays, builder: (column) => column);
+
+  GeneratedColumn<int> get totalDoses => $composableBuilder(
+      column: $table.totalDoses, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get discontinuedAt => $composableBuilder(
+      column: $table.discontinuedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get discontinuedByUserId => $composableBuilder(
+      column: $table.discontinuedByUserId, builder: (column) => column);
+
+  GeneratedColumn<String> get discontinuationReason => $composableBuilder(
+      column: $table.discontinuationReason, builder: (column) => column);
+
+  GeneratedColumn<String> get instructions => $composableBuilder(
+      column: $table.instructions, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+}
+
+class $$MedicationOrdersTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $MedicationOrdersTableTable,
+    MedicationOrderData,
+    $$MedicationOrdersTableTableFilterComposer,
+    $$MedicationOrdersTableTableOrderingComposer,
+    $$MedicationOrdersTableTableAnnotationComposer,
+    $$MedicationOrdersTableTableCreateCompanionBuilder,
+    $$MedicationOrdersTableTableUpdateCompanionBuilder,
+    (
+      MedicationOrderData,
+      BaseReferences<_$AppDatabase, $MedicationOrdersTableTable,
+          MedicationOrderData>
+    ),
+    MedicationOrderData,
+    PrefetchHooks Function()> {
+  $$MedicationOrdersTableTableTableManager(
+      _$AppDatabase db, $MedicationOrdersTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MedicationOrdersTableTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MedicationOrdersTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MedicationOrdersTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> tenantId = const Value.absent(),
+            Value<String> caseId = const Value.absent(),
+            Value<String> patientId = const Value.absent(),
+            Value<String> productId = const Value.absent(),
+            Value<String?> productName = const Value.absent(),
+            Value<String?> baseUnit = const Value.absent(),
+            Value<String> prescribedByUserId = const Value.absent(),
+            Value<String?> prescribedByName = const Value.absent(),
+            Value<String> doseAmountBaseUnits = const Value.absent(),
+            Value<String?> route = const Value.absent(),
+            Value<String> frequency = const Value.absent(),
+            Value<int> intervalHours = const Value.absent(),
+            Value<int> durationDays = const Value.absent(),
+            Value<int> totalDoses = const Value.absent(),
+            Value<DateTime> startedAt = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<DateTime?> discontinuedAt = const Value.absent(),
+            Value<String?> discontinuedByUserId = const Value.absent(),
+            Value<String?> discontinuationReason = const Value.absent(),
+            Value<String?> instructions = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              MedicationOrdersTableCompanion(
+            id: id,
+            tenantId: tenantId,
+            caseId: caseId,
+            patientId: patientId,
+            productId: productId,
+            productName: productName,
+            baseUnit: baseUnit,
+            prescribedByUserId: prescribedByUserId,
+            prescribedByName: prescribedByName,
+            doseAmountBaseUnits: doseAmountBaseUnits,
+            route: route,
+            frequency: frequency,
+            intervalHours: intervalHours,
+            durationDays: durationDays,
+            totalDoses: totalDoses,
+            startedAt: startedAt,
+            status: status,
+            discontinuedAt: discontinuedAt,
+            discontinuedByUserId: discontinuedByUserId,
+            discontinuationReason: discontinuationReason,
+            instructions: instructions,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            syncStatus: syncStatus,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String tenantId,
+            required String caseId,
+            required String patientId,
+            required String productId,
+            Value<String?> productName = const Value.absent(),
+            Value<String?> baseUnit = const Value.absent(),
+            required String prescribedByUserId,
+            Value<String?> prescribedByName = const Value.absent(),
+            required String doseAmountBaseUnits,
+            Value<String?> route = const Value.absent(),
+            required String frequency,
+            Value<int> intervalHours = const Value.absent(),
+            Value<int> durationDays = const Value.absent(),
+            Value<int> totalDoses = const Value.absent(),
+            required DateTime startedAt,
+            Value<String> status = const Value.absent(),
+            Value<DateTime?> discontinuedAt = const Value.absent(),
+            Value<String?> discontinuedByUserId = const Value.absent(),
+            Value<String?> discontinuationReason = const Value.absent(),
+            Value<String?> instructions = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              MedicationOrdersTableCompanion.insert(
+            id: id,
+            tenantId: tenantId,
+            caseId: caseId,
+            patientId: patientId,
+            productId: productId,
+            productName: productName,
+            baseUnit: baseUnit,
+            prescribedByUserId: prescribedByUserId,
+            prescribedByName: prescribedByName,
+            doseAmountBaseUnits: doseAmountBaseUnits,
+            route: route,
+            frequency: frequency,
+            intervalHours: intervalHours,
+            durationDays: durationDays,
+            totalDoses: totalDoses,
+            startedAt: startedAt,
+            status: status,
+            discontinuedAt: discontinuedAt,
+            discontinuedByUserId: discontinuedByUserId,
+            discontinuationReason: discontinuationReason,
+            instructions: instructions,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            syncStatus: syncStatus,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$MedicationOrdersTableTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $MedicationOrdersTableTable,
+        MedicationOrderData,
+        $$MedicationOrdersTableTableFilterComposer,
+        $$MedicationOrdersTableTableOrderingComposer,
+        $$MedicationOrdersTableTableAnnotationComposer,
+        $$MedicationOrdersTableTableCreateCompanionBuilder,
+        $$MedicationOrdersTableTableUpdateCompanionBuilder,
+        (
+          MedicationOrderData,
+          BaseReferences<_$AppDatabase, $MedicationOrdersTableTable,
+              MedicationOrderData>
+        ),
+        MedicationOrderData,
+        PrefetchHooks Function()>;
+typedef $$ScheduledDosesTableTableCreateCompanionBuilder
+    = ScheduledDosesTableCompanion Function({
+  required String id,
+  required String tenantId,
+  required String medicationOrderId,
+  required String caseId,
+  required String patientId,
+  required String productId,
+  required int sequenceNumber,
+  required DateTime scheduledAt,
+  Value<String> status,
+  Value<String?> doseAdministrationId,
+  Value<DateTime?> administeredAt,
+  Value<String?> administeredByUserId,
+  Value<String?> administeredByName,
+  Value<DateTime?> skippedAt,
+  Value<String?> skippedByUserId,
+  Value<String?> skippedByName,
+  Value<String?> skipReason,
+  Value<DateTime?> reminderSentAt,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<String> syncStatus,
+  Value<int> rowid,
+});
+typedef $$ScheduledDosesTableTableUpdateCompanionBuilder
+    = ScheduledDosesTableCompanion Function({
+  Value<String> id,
+  Value<String> tenantId,
+  Value<String> medicationOrderId,
+  Value<String> caseId,
+  Value<String> patientId,
+  Value<String> productId,
+  Value<int> sequenceNumber,
+  Value<DateTime> scheduledAt,
+  Value<String> status,
+  Value<String?> doseAdministrationId,
+  Value<DateTime?> administeredAt,
+  Value<String?> administeredByUserId,
+  Value<String?> administeredByName,
+  Value<DateTime?> skippedAt,
+  Value<String?> skippedByUserId,
+  Value<String?> skippedByName,
+  Value<String?> skipReason,
+  Value<DateTime?> reminderSentAt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<String> syncStatus,
+  Value<int> rowid,
+});
+
+class $$ScheduledDosesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $ScheduledDosesTableTable> {
+  $$ScheduledDosesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get medicationOrderId => $composableBuilder(
+      column: $table.medicationOrderId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get caseId => $composableBuilder(
+      column: $table.caseId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get patientId => $composableBuilder(
+      column: $table.patientId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productId => $composableBuilder(
+      column: $table.productId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sequenceNumber => $composableBuilder(
+      column: $table.sequenceNumber,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get scheduledAt => $composableBuilder(
+      column: $table.scheduledAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get doseAdministrationId => $composableBuilder(
+      column: $table.doseAdministrationId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get administeredAt => $composableBuilder(
+      column: $table.administeredAt,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get administeredByUserId => $composableBuilder(
+      column: $table.administeredByUserId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get administeredByName => $composableBuilder(
+      column: $table.administeredByName,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get skippedAt => $composableBuilder(
+      column: $table.skippedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get skippedByUserId => $composableBuilder(
+      column: $table.skippedByUserId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get skippedByName => $composableBuilder(
+      column: $table.skippedByName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get skipReason => $composableBuilder(
+      column: $table.skipReason, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get reminderSentAt => $composableBuilder(
+      column: $table.reminderSentAt,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+}
+
+class $$ScheduledDosesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $ScheduledDosesTableTable> {
+  $$ScheduledDosesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get medicationOrderId => $composableBuilder(
+      column: $table.medicationOrderId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get caseId => $composableBuilder(
+      column: $table.caseId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get patientId => $composableBuilder(
+      column: $table.patientId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+      column: $table.productId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sequenceNumber => $composableBuilder(
+      column: $table.sequenceNumber,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get scheduledAt => $composableBuilder(
+      column: $table.scheduledAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get doseAdministrationId => $composableBuilder(
+      column: $table.doseAdministrationId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get administeredAt => $composableBuilder(
+      column: $table.administeredAt,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get administeredByUserId => $composableBuilder(
+      column: $table.administeredByUserId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get administeredByName => $composableBuilder(
+      column: $table.administeredByName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get skippedAt => $composableBuilder(
+      column: $table.skippedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get skippedByUserId => $composableBuilder(
+      column: $table.skippedByUserId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get skippedByName => $composableBuilder(
+      column: $table.skippedByName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get skipReason => $composableBuilder(
+      column: $table.skipReason, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get reminderSentAt => $composableBuilder(
+      column: $table.reminderSentAt,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ScheduledDosesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ScheduledDosesTableTable> {
+  $$ScheduledDosesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<String> get medicationOrderId => $composableBuilder(
+      column: $table.medicationOrderId, builder: (column) => column);
+
+  GeneratedColumn<String> get caseId =>
+      $composableBuilder(column: $table.caseId, builder: (column) => column);
+
+  GeneratedColumn<String> get patientId =>
+      $composableBuilder(column: $table.patientId, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<int> get sequenceNumber => $composableBuilder(
+      column: $table.sequenceNumber, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get scheduledAt => $composableBuilder(
+      column: $table.scheduledAt, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get doseAdministrationId => $composableBuilder(
+      column: $table.doseAdministrationId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get administeredAt => $composableBuilder(
+      column: $table.administeredAt, builder: (column) => column);
+
+  GeneratedColumn<String> get administeredByUserId => $composableBuilder(
+      column: $table.administeredByUserId, builder: (column) => column);
+
+  GeneratedColumn<String> get administeredByName => $composableBuilder(
+      column: $table.administeredByName, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get skippedAt =>
+      $composableBuilder(column: $table.skippedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get skippedByUserId => $composableBuilder(
+      column: $table.skippedByUserId, builder: (column) => column);
+
+  GeneratedColumn<String> get skippedByName => $composableBuilder(
+      column: $table.skippedByName, builder: (column) => column);
+
+  GeneratedColumn<String> get skipReason => $composableBuilder(
+      column: $table.skipReason, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reminderSentAt => $composableBuilder(
+      column: $table.reminderSentAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+}
+
+class $$ScheduledDosesTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ScheduledDosesTableTable,
+    ScheduledDoseData,
+    $$ScheduledDosesTableTableFilterComposer,
+    $$ScheduledDosesTableTableOrderingComposer,
+    $$ScheduledDosesTableTableAnnotationComposer,
+    $$ScheduledDosesTableTableCreateCompanionBuilder,
+    $$ScheduledDosesTableTableUpdateCompanionBuilder,
+    (
+      ScheduledDoseData,
+      BaseReferences<_$AppDatabase, $ScheduledDosesTableTable,
+          ScheduledDoseData>
+    ),
+    ScheduledDoseData,
+    PrefetchHooks Function()> {
+  $$ScheduledDosesTableTableTableManager(
+      _$AppDatabase db, $ScheduledDosesTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ScheduledDosesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ScheduledDosesTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ScheduledDosesTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> tenantId = const Value.absent(),
+            Value<String> medicationOrderId = const Value.absent(),
+            Value<String> caseId = const Value.absent(),
+            Value<String> patientId = const Value.absent(),
+            Value<String> productId = const Value.absent(),
+            Value<int> sequenceNumber = const Value.absent(),
+            Value<DateTime> scheduledAt = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String?> doseAdministrationId = const Value.absent(),
+            Value<DateTime?> administeredAt = const Value.absent(),
+            Value<String?> administeredByUserId = const Value.absent(),
+            Value<String?> administeredByName = const Value.absent(),
+            Value<DateTime?> skippedAt = const Value.absent(),
+            Value<String?> skippedByUserId = const Value.absent(),
+            Value<String?> skippedByName = const Value.absent(),
+            Value<String?> skipReason = const Value.absent(),
+            Value<DateTime?> reminderSentAt = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ScheduledDosesTableCompanion(
+            id: id,
+            tenantId: tenantId,
+            medicationOrderId: medicationOrderId,
+            caseId: caseId,
+            patientId: patientId,
+            productId: productId,
+            sequenceNumber: sequenceNumber,
+            scheduledAt: scheduledAt,
+            status: status,
+            doseAdministrationId: doseAdministrationId,
+            administeredAt: administeredAt,
+            administeredByUserId: administeredByUserId,
+            administeredByName: administeredByName,
+            skippedAt: skippedAt,
+            skippedByUserId: skippedByUserId,
+            skippedByName: skippedByName,
+            skipReason: skipReason,
+            reminderSentAt: reminderSentAt,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            syncStatus: syncStatus,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String tenantId,
+            required String medicationOrderId,
+            required String caseId,
+            required String patientId,
+            required String productId,
+            required int sequenceNumber,
+            required DateTime scheduledAt,
+            Value<String> status = const Value.absent(),
+            Value<String?> doseAdministrationId = const Value.absent(),
+            Value<DateTime?> administeredAt = const Value.absent(),
+            Value<String?> administeredByUserId = const Value.absent(),
+            Value<String?> administeredByName = const Value.absent(),
+            Value<DateTime?> skippedAt = const Value.absent(),
+            Value<String?> skippedByUserId = const Value.absent(),
+            Value<String?> skippedByName = const Value.absent(),
+            Value<String?> skipReason = const Value.absent(),
+            Value<DateTime?> reminderSentAt = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<String> syncStatus = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ScheduledDosesTableCompanion.insert(
+            id: id,
+            tenantId: tenantId,
+            medicationOrderId: medicationOrderId,
+            caseId: caseId,
+            patientId: patientId,
+            productId: productId,
+            sequenceNumber: sequenceNumber,
+            scheduledAt: scheduledAt,
+            status: status,
+            doseAdministrationId: doseAdministrationId,
+            administeredAt: administeredAt,
+            administeredByUserId: administeredByUserId,
+            administeredByName: administeredByName,
+            skippedAt: skippedAt,
+            skippedByUserId: skippedByUserId,
+            skippedByName: skippedByName,
+            skipReason: skipReason,
+            reminderSentAt: reminderSentAt,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            syncStatus: syncStatus,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ScheduledDosesTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ScheduledDosesTableTable,
+    ScheduledDoseData,
+    $$ScheduledDosesTableTableFilterComposer,
+    $$ScheduledDosesTableTableOrderingComposer,
+    $$ScheduledDosesTableTableAnnotationComposer,
+    $$ScheduledDosesTableTableCreateCompanionBuilder,
+    $$ScheduledDosesTableTableUpdateCompanionBuilder,
+    (
+      ScheduledDoseData,
+      BaseReferences<_$AppDatabase, $ScheduledDosesTableTable,
+          ScheduledDoseData>
+    ),
+    ScheduledDoseData,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -27457,4 +30583,8 @@ class $AppDatabaseManager {
   $$ReproductiveDosesTableTableTableManager get reproductiveDosesTable =>
       $$ReproductiveDosesTableTableTableManager(
           _db, _db.reproductiveDosesTable);
+  $$MedicationOrdersTableTableTableManager get medicationOrdersTable =>
+      $$MedicationOrdersTableTableTableManager(_db, _db.medicationOrdersTable);
+  $$ScheduledDosesTableTableTableManager get scheduledDosesTable =>
+      $$ScheduledDosesTableTableTableManager(_db, _db.scheduledDosesTable);
 }

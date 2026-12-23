@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import '../core/network/api_client.dart';
 import '../core/storage/secure_storage_service.dart';
 import '../database/app_database.dart';
+import '../features/notifications/data/services/medication_reminder_service.dart';
+import '../features/settings/data/clinic_settings_repository.dart';
 import 'conflict_resolver.dart';
 
 /// Result summary of an inbound delta pull operation.
@@ -25,12 +27,14 @@ class SyncPullService {
   final AppDatabase db;
   final ConflictResolver conflictResolver;
   final ISecureStorageService storageService;
+  final MedicationReminderService? medicationReminderService;
 
   SyncPullService({
     required this.apiClient,
     required this.db,
     required this.conflictResolver,
     required this.storageService,
+    this.medicationReminderService,
   });
 
   /// Storage key template for tracking last pulled timestamp per tenant.
@@ -88,6 +92,14 @@ class SyncPullService {
           deltas: deltas,
         );
 
+        final rawSettings = data['clinic_settings'];
+        if (rawSettings is Map) {
+          await ClinicSettingsRepository.cacheFromJson(
+            storageService,
+            Map<String, dynamic>.from(rawSettings),
+          );
+        }
+
         hasMore = data['has_more'] == true;
         final nextSince = data['next_since']?.toString();
         if (hasMore && nextSince != null && nextSince.isNotEmpty && nextSince != currentSince) {
@@ -99,6 +111,26 @@ class SyncPullService {
 
       // Advance the local synchronization cursor
       await storageService.write(cursorKey, serverTimestamp.toUtc().toIso8601String());
+
+      // Reconcile offline local medication dose reminders after pulling latest schedules & settings
+      if (medicationReminderService != null) {
+        try {
+          final enabledStr =
+              await storageService.read(ClinicSettingsRepository.kCachedMedNotifyKey);
+          final leadStr =
+              await storageService.read(ClinicSettingsRepository.kCachedMedLeadKey);
+          final localeCode = (await storageService.read('app_locale')) ?? 'en';
+          await medicationReminderService!.reconcilePendingDoses(
+            db: db,
+            tenantId: tenantId,
+            leadMinutes: int.tryParse(leadStr ?? '') ?? 5,
+            enabled: enabledStr == null ? true : enabledStr == 'true',
+            localeCode: localeCode,
+          );
+        } catch (_) {
+          // Local notification scheduling errors must never fail sync pull
+        }
+      }
 
       return SyncPullResult(
         serverTimestamp: serverTimestamp,

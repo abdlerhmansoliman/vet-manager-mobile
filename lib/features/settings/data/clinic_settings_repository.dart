@@ -1,22 +1,38 @@
+import 'dart:convert';
 import '../../../core/network/api_client.dart';
 import '../../../core/storage/secure_storage_service.dart';
 
 class ClinicSettingsData {
   final String lowStockThreshold;
   final bool notifyOnLowStock;
+  final bool notifyOnMedicationDue;
+  final int medicationReminderLeadMinutes;
+  final List<String> medicationReminderTimes;
 
   const ClinicSettingsData({
     required this.lowStockThreshold,
     this.notifyOnLowStock = true,
+    this.notifyOnMedicationDue = true,
+    this.medicationReminderLeadMinutes = 5,
+    this.medicationReminderTimes = const ['08:00', '18:00'],
   });
 
   factory ClinicSettingsData.fromJson(Map<String, dynamic> json) {
     final rawThreshold = json['low_stock_threshold'] ??
         json['default_low_stock_threshold'] ??
         '5.0000';
+    final rawTimes = json['medication_reminder_times'];
+    final times = rawTimes is List
+        ? rawTimes.map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
+        : const ['08:00', '18:00'];
+
     return ClinicSettingsData(
       lowStockThreshold: rawThreshold.toString(),
       notifyOnLowStock: json['notify_on_low_stock'] as bool? ?? true,
+      notifyOnMedicationDue: json['notify_on_medication_due'] as bool? ?? true,
+      medicationReminderLeadMinutes:
+          int.tryParse(json['medication_reminder_lead_minutes']?.toString() ?? '') ?? 5,
+      medicationReminderTimes: times,
     );
   }
 }
@@ -24,10 +40,18 @@ class ClinicSettingsData {
 abstract class IClinicSettingsRepository {
   Future<ClinicSettingsData> getSettings();
   Future<ClinicSettingsData> updateLowStockThreshold(String threshold);
+  Future<ClinicSettingsData> updateMedicationReminderSettings({
+    required bool notifyOnMedicationDue,
+    required int leadMinutes,
+    required List<String> reminderTimes,
+  });
 }
 
 class ClinicSettingsRepository implements IClinicSettingsRepository {
-  static const String _kCachedThresholdKey = 'clinic_low_stock_threshold';
+  static const String kCachedThresholdKey = 'clinic_low_stock_threshold';
+  static const String kCachedMedNotifyKey = 'clinic_notify_on_medication_due';
+  static const String kCachedMedLeadKey = 'clinic_medication_reminder_lead_minutes';
+  static const String kCachedMedTimesKey = 'clinic_medication_reminder_times';
 
   final ApiClient _apiClient;
   final ISecureStorageService _storageService;
@@ -38,24 +62,57 @@ class ClinicSettingsRepository implements IClinicSettingsRepository {
   })  : _apiClient = apiClient,
         _storageService = storageService;
 
+  static Future<void> cacheFromJson(
+    ISecureStorageService storage,
+    Map<String, dynamic> json,
+  ) async {
+    final parsed = ClinicSettingsData.fromJson(json);
+    await storage.write(kCachedThresholdKey, parsed.lowStockThreshold);
+    await storage.write(kCachedMedNotifyKey, parsed.notifyOnMedicationDue.toString());
+    await storage.write(kCachedMedLeadKey, parsed.medicationReminderLeadMinutes.toString());
+    await storage.write(kCachedMedTimesKey, jsonEncode(parsed.medicationReminderTimes));
+  }
+
+  Future<ClinicSettingsData> _readCached() async {
+    final cachedThreshold = await _storageService.read(kCachedThresholdKey);
+    final cachedNotify = await _storageService.read(kCachedMedNotifyKey);
+    final cachedLead = await _storageService.read(kCachedMedLeadKey);
+    final cachedTimesRaw = await _storageService.read(kCachedMedTimesKey);
+
+    List<String> times = const ['08:00', '18:00'];
+    if (cachedTimesRaw != null && cachedTimesRaw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(cachedTimesRaw);
+        if (decoded is List) {
+          times = decoded.map((e) => e.toString()).toList();
+        }
+      } catch (_) {}
+    }
+
+    return ClinicSettingsData(
+      lowStockThreshold:
+          (cachedThreshold != null && cachedThreshold.isNotEmpty) ? cachedThreshold : '5.0000',
+      notifyOnMedicationDue: cachedNotify == null ? true : cachedNotify == 'true',
+      medicationReminderLeadMinutes: int.tryParse(cachedLead ?? '') ?? 5,
+      medicationReminderTimes: times,
+    );
+  }
+
   @override
   Future<ClinicSettingsData> getSettings() async {
     try {
       final response = await _apiClient.get<Map<String, dynamic>>('/clinic/settings');
       final rawData = response.data?['data'];
       if (rawData is Map) {
-        final settings = ClinicSettingsData.fromJson(Map<String, dynamic>.from(rawData));
-        await _storageService.write(_kCachedThresholdKey, settings.lowStockThreshold);
-        return settings;
+        final map = Map<String, dynamic>.from(rawData);
+        await cacheFromJson(_storageService, map);
+        return ClinicSettingsData.fromJson(map);
       }
     } catch (_) {
       // Fallback to cached setting when offline
     }
 
-    final cached = await _storageService.read(_kCachedThresholdKey);
-    return ClinicSettingsData(
-      lowStockThreshold: (cached != null && cached.isNotEmpty) ? cached : '5.0000',
-    );
+    return _readCached();
   }
 
   @override
@@ -67,12 +124,40 @@ class ClinicSettingsRepository implements IClinicSettingsRepository {
 
     final rawData = response.data?['data'];
     if (rawData is Map) {
-      final settings = ClinicSettingsData.fromJson(Map<String, dynamic>.from(rawData));
-      await _storageService.write(_kCachedThresholdKey, settings.lowStockThreshold);
-      return settings;
+      final map = Map<String, dynamic>.from(rawData);
+      await cacheFromJson(_storageService, map);
+      return ClinicSettingsData.fromJson(map);
     }
 
-    await _storageService.write(_kCachedThresholdKey, threshold);
-    return ClinicSettingsData(lowStockThreshold: threshold);
+    await _storageService.write(kCachedThresholdKey, threshold);
+    return (await _readCached());
+  }
+
+  @override
+  Future<ClinicSettingsData> updateMedicationReminderSettings({
+    required bool notifyOnMedicationDue,
+    required int leadMinutes,
+    required List<String> reminderTimes,
+  }) async {
+    final response = await _apiClient.patch<Map<String, dynamic>>(
+      '/clinic/settings',
+      data: {
+        'notify_on_medication_due': notifyOnMedicationDue,
+        'medication_reminder_lead_minutes': leadMinutes,
+        'medication_reminder_times': reminderTimes,
+      },
+    );
+
+    final rawData = response.data?['data'];
+    if (rawData is Map) {
+      final map = Map<String, dynamic>.from(rawData);
+      await cacheFromJson(_storageService, map);
+      return ClinicSettingsData.fromJson(map);
+    }
+
+    await _storageService.write(kCachedMedNotifyKey, notifyOnMedicationDue.toString());
+    await _storageService.write(kCachedMedLeadKey, leadMinutes.toString());
+    await _storageService.write(kCachedMedTimesKey, jsonEncode(reminderTimes));
+    return _readCached();
   }
 }

@@ -317,6 +317,14 @@ class ConflictResolver {
           await (db.update(db.reproductiveDosesTable)..where((d) => d.id.equals(ack.entityId))).write(
             const ReproductiveDosesTableCompanion(syncStatus: Value('failed')),
           );
+        } else if (ack.entityType == 'medication_order' || ack.entityType == 'medication_orders') {
+          await (db.update(db.medicationOrdersTable)..where((o) => o.id.equals(ack.entityId))).write(
+            const MedicationOrdersTableCompanion(syncStatus: Value('failed')),
+          );
+        } else if (ack.entityType == 'scheduled_dose' || ack.entityType == 'scheduled_doses') {
+          await (db.update(db.scheduledDosesTable)..where((d) => d.id.equals(ack.entityId))).write(
+            const ScheduledDosesTableCompanion(syncStatus: Value('failed')),
+          );
         }
         break;
 
@@ -402,6 +410,23 @@ class ConflictResolver {
       case 'reproductive_visits':
         await (db.update(db.reproductiveVisitsTable)..where((v) => v.id.equals(entityId))).write(
           const ReproductiveVisitsTableCompanion(syncStatus: Value('synced')),
+        );
+        break;
+
+      case 'medication_order':
+      case 'medication_orders':
+        await (db.update(db.medicationOrdersTable)..where((o) => o.id.equals(entityId))).write(
+          const MedicationOrdersTableCompanion(syncStatus: Value('synced')),
+        );
+        await (db.update(db.scheduledDosesTable)..where((d) => d.medicationOrderId.equals(entityId))).write(
+          const ScheduledDosesTableCompanion(syncStatus: Value('synced')),
+        );
+        break;
+
+      case 'scheduled_dose':
+      case 'scheduled_doses':
+        await (db.update(db.scheduledDosesTable)..where((d) => d.id.equals(entityId))).write(
+          const ScheduledDosesTableCompanion(syncStatus: Value('synced')),
         );
         break;
     }
@@ -1148,6 +1173,116 @@ class ConflictResolver {
               payload: item,
             );
           }
+        }
+      }
+
+      // 11. Medication Orders (Inbound deltas)
+      if (deltas['medication_orders'] is List) {
+        final productMap = <String, InventoryProductData>{};
+        final products = await (db.select(db.inventoryProductsTable)
+              ..where((p) => p.tenantId.equals(tenantId)))
+            .get();
+        for (final p in products) {
+          productMap[p.id] = p;
+        }
+
+        for (final rawItem in deltas['medication_orders'] as List) {
+          if (rawItem is! Map) continue;
+          final item = Map<String, dynamic>.from(rawItem);
+          final orderId = item['id']?.toString() ?? '';
+          final caseId = item['case_id']?.toString() ?? '';
+          final patientId = item['patient_id']?.toString() ?? '';
+          final productId = item['product_id']?.toString() ?? '';
+          if (orderId.isEmpty || caseId.isEmpty || patientId.isEmpty || productId.isEmpty) {
+            continue;
+          }
+
+          final existingOrder = await (db.select(db.medicationOrdersTable)
+                ..where((o) => o.id.equals(orderId)))
+              .getSingleOrNull();
+          if (existingOrder != null && existingOrder.syncStatus != 'synced') {
+            continue;
+          }
+
+          final product = productMap[productId];
+          await db.into(db.medicationOrdersTable).insertOnConflictUpdate(
+            MedicationOrdersTableCompanion(
+              id: Value(orderId),
+              tenantId: Value(tenantId),
+              caseId: Value(caseId),
+              patientId: Value(patientId),
+              productId: Value(productId),
+              productName: Value(item['product_name']?.toString() ?? product?.name),
+              baseUnit: Value(item['base_unit']?.toString() ?? product?.baseUnit),
+              prescribedByUserId: Value(item['prescribed_by_user_id']?.toString() ?? ''),
+              prescribedByName: Value(item['prescribed_by_name']?.toString()),
+              doseAmountBaseUnits: Value(item['dose_amount_base_units']?.toString() ?? '0.0000'),
+              route: Value(item['route']?.toString()),
+              frequency: Value(item['frequency']?.toString() ?? 'q24h'),
+              intervalHours: Value(int.tryParse(item['interval_hours']?.toString() ?? '') ?? 24),
+              durationDays: Value(int.tryParse(item['duration_days']?.toString() ?? '') ?? 1),
+              totalDoses: Value(int.tryParse(item['total_doses']?.toString() ?? '') ?? 1),
+              startedAt: Value(DateTime.tryParse(item['started_at']?.toString() ?? '') ?? now),
+              status: Value(item['status']?.toString() ?? 'active'),
+              discontinuedAt: Value(DateTime.tryParse(item['discontinued_at']?.toString() ?? '')),
+              discontinuedByUserId: Value(item['discontinued_by_user_id']?.toString()),
+              discontinuationReason: Value(item['discontinuation_reason']?.toString()),
+              instructions: Value(item['instructions']?.toString()),
+              createdAt: Value(DateTime.tryParse(item['created_at']?.toString() ?? '') ?? now),
+              updatedAt: Value(DateTime.tryParse(item['updated_at']?.toString() ?? '') ?? now),
+              deletedAt: Value(DateTime.tryParse(item['deleted_at']?.toString() ?? '')),
+              syncStatus: const Value('synced'),
+            ),
+          );
+        }
+      }
+
+      // 12. Scheduled Doses (Inbound deltas)
+      if (deltas['scheduled_doses'] is List) {
+        for (final rawItem in deltas['scheduled_doses'] as List) {
+          if (rawItem is! Map) continue;
+          final item = Map<String, dynamic>.from(rawItem);
+          final doseId = item['id']?.toString() ?? '';
+          final orderId = item['medication_order_id']?.toString() ?? '';
+          final caseId = item['case_id']?.toString() ?? '';
+          final patientId = item['patient_id']?.toString() ?? '';
+          final productId = item['product_id']?.toString() ?? '';
+          if (doseId.isEmpty || orderId.isEmpty || caseId.isEmpty || patientId.isEmpty || productId.isEmpty) {
+            continue;
+          }
+
+          final existingDose = await (db.select(db.scheduledDosesTable)
+                ..where((d) => d.id.equals(doseId)))
+              .getSingleOrNull();
+          if (existingDose != null && existingDose.syncStatus != 'synced') {
+            continue;
+          }
+
+          await db.into(db.scheduledDosesTable).insertOnConflictUpdate(
+            ScheduledDosesTableCompanion(
+              id: Value(doseId),
+              tenantId: Value(tenantId),
+              medicationOrderId: Value(orderId),
+              caseId: Value(caseId),
+              patientId: Value(patientId),
+              productId: Value(productId),
+              sequenceNumber: Value(int.tryParse(item['sequence_number']?.toString() ?? '') ?? 1),
+              scheduledAt: Value(DateTime.tryParse(item['scheduled_at']?.toString() ?? '') ?? now),
+              status: Value(item['status']?.toString() ?? 'pending'),
+              doseAdministrationId: Value(item['dose_administration_id']?.toString()),
+              administeredAt: Value(DateTime.tryParse(item['administered_at']?.toString() ?? '')),
+              administeredByUserId: Value(item['administered_by_user_id']?.toString()),
+              administeredByName: Value(item['administered_by_name']?.toString()),
+              skippedAt: Value(DateTime.tryParse(item['skipped_at']?.toString() ?? '')),
+              skippedByUserId: Value(item['skipped_by_user_id']?.toString()),
+              skippedByName: Value(item['skipped_by_name']?.toString()),
+              skipReason: Value(item['skip_reason']?.toString()),
+              reminderSentAt: Value(DateTime.tryParse(item['reminder_sent_at']?.toString() ?? '')),
+              createdAt: Value(DateTime.tryParse(item['created_at']?.toString() ?? '') ?? now),
+              updatedAt: Value(DateTime.tryParse(item['updated_at']?.toString() ?? '') ?? now),
+              syncStatus: const Value('synced'),
+            ),
+          );
         }
       }
 

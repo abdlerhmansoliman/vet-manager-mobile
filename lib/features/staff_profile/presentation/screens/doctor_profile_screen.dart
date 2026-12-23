@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,6 +14,7 @@ import '../bloc/staff_bloc.dart';
 import '../bloc/staff_event.dart';
 import '../bloc/staff_state.dart';
 import 'staff_management_screen.dart';
+import '../../../medications/data/medication_schedule_repository.dart';
 import '../../../settings/data/clinic_settings_repository.dart';
 import '../../../settings/presentation/screens/delete_account_screen.dart';
 import '../../../settings/presentation/screens/medical_disclaimer_screen.dart';
@@ -1004,6 +1006,60 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                 ),
               ),
             ),
+            const Divider(height: 1),
+            InkWell(
+              onTap: () => _showMedicationRemindersModal(context),
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(16),
+                bottomRight: Radius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryEmerald.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.alarm_outlined,
+                        color: AppColors.primaryEmerald,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.medicationRemindersSettings,
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textCharcoal,
+                            ),
+                          ),
+                          Text(
+                            l10n.medicationRemindersHint,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ],
       ),
@@ -1138,6 +1194,155 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
         );
       },
     ).whenComplete(controller.dispose);
+  }
+
+  Future<void> _showMedicationRemindersModal(BuildContext context) async {
+    final repo = _resolveSettingsRepo();
+    if (repo == null) return;
+    final l10n = context.l10n;
+    final settings = await repo.getSettings();
+    if (!context.mounted) return;
+
+    var notifyEnabled = settings.notifyOnMedicationDue;
+    var times = List<String>.from(settings.medicationReminderTimes);
+    final leadController =
+        TextEditingController(text: settings.medicationReminderLeadMinutes.toString());
+    var isSaving = false;
+
+    await showBlurredBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                16,
+                20,
+                20 + MediaQuery.of(sheetContext).viewInsets.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.medicationRemindersSettings,
+                    style: AppTextStyles.headlineSmall.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textCharcoal,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.medicationRemindersSettings),
+                    value: notifyEnabled,
+                    onChanged: (v) => setSheetState(() => notifyEnabled = v),
+                  ),
+                  TextField(
+                    controller: leadController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: l10n.remindBeforeDoseMinutes,
+                      filled: true,
+                      fillColor: AppColors.backgroundCream,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        l10n.dailyShiftReminderTimes,
+                        style: AppTextStyles.labelMedium.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      if (times.length < 6)
+                        TextButton.icon(
+                          onPressed: () async {
+                            final picked = await showTimePicker(
+                              context: sheetContext,
+                              initialTime: const TimeOfDay(hour: 8, minute: 0),
+                            );
+                            if (picked == null) return;
+                            final formatted =
+                                '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+                            if (!times.contains(formatted)) {
+                              setSheetState(() {
+                                times.add(formatted);
+                                times.sort();
+                              });
+                            }
+                          },
+                          icon: const Icon(Icons.add, size: 16),
+                          label: Text(l10n.addReminderTime),
+                        ),
+                    ],
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final t in times)
+                        InputChip(
+                          label: Text(t),
+                          onDeleted: () => setSheetState(() => times.remove(t)),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: isSaving
+                        ? null
+                        : () async {
+                            final lead = (int.tryParse(leadController.text.trim()) ?? 5).clamp(1, 120);
+                            setSheetState(() => isSaving = true);
+                            try {
+                              await repo.updateMedicationReminderSettings(
+                                notifyOnMedicationDue: notifyEnabled,
+                                leadMinutes: lead,
+                                reminderTimes: times,
+                              );
+                              if (context.mounted) {
+                                try {
+                                  final medRepo = RepositoryProvider.of<IMedicationScheduleRepository>(context);
+                                  final localeCode = Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
+                                  unawaited(medRepo.reconcileReminders(localeCode: localeCode));
+                                } catch (_) {}
+                              }
+                              if (sheetContext.mounted) {
+                                Navigator.of(sheetContext).pop();
+                              }
+                              if (context.mounted) {
+                                AppSnackbar.showSuccess(context, l10n.medicationRemindersUpdated);
+                              }
+                            } catch (e) {
+                              setSheetState(() => isSaving = false);
+                              if (sheetContext.mounted) {
+                                AppSnackbar.showError(sheetContext, e.toString());
+                              }
+                            }
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryEmerald,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: isSaving
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : Text(l10n.save),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    ).whenComplete(leadController.dispose);
   }
 
   void _applyUpdatedThreshold(String threshold, String message) {

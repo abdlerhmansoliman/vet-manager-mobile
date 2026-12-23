@@ -1654,4 +1654,159 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addressMaxLengthError => 'لا يمكن أن يتجاوز العنوان 255 حرفاً';
+
+  @override
+  String get medicationScheduleTab => 'جدول الأدوية';
+
+  @override
+  String get addMedicationCourse => 'إضافة كورس علاجي';
+
+  @override
+  String get startMedicationCourse => 'بدء كورس علاجي';
+
+  @override
+  String get firstDoseAdministeredNowHint =>
+      'يتم صرف الجرعة الأولى الآن؛ وتُجدول باقي الجرعات تلقائياً.';
+
+  @override
+  String get activeMedicationsOnPatient => 'أدوية نشطة موصوفة حالياً للمريض';
+
+  @override
+  String get selectMedication => 'الدواء / المنتج';
+
+  @override
+  String get doseQuantityLabel => 'كمية الجرعة';
+
+  @override
+  String get routeLabel => 'طريقة الإعطاء';
+
+  @override
+  String get frequencyLabel => 'التكرار';
+
+  @override
+  String get durationDaysLabel => 'المدة (بالأيام)';
+
+  @override
+  String get instructionsLabel => 'التعليمات / الملاحظات';
+
+  @override
+  String get freqOnce => 'جرعة واحدة فقط';
+
+  @override
+  String get freqQ6h => 'كل 6 ساعات';
+
+  @override
+  String get freqQ8h => 'كل 8 ساعات';
+
+  @override
+  String get freqQ12h => 'كل 12 ساعة';
+
+  @override
+  String get freqQ24h => 'مرة يومياً';
+
+  @override
+  String get freqQ48h => 'كل 48 ساعة';
+
+  @override
+  String get startCourseAndGiveFirst => 'بدء الكورس وصرف الجرعة #1';
+
+  @override
+  String get noMedicationCoursesYet => 'لم يتم وصف أي كورسات علاجية بعد.';
+
+  @override
+  String get administerNow => 'إعطاء';
+
+  @override
+  String get skipDose => 'تخطي';
+
+  @override
+  String get stopCourse => 'إيقاف الكورس';
+
+  @override
+  String get doseStatusPending => 'قيد الانتظار';
+
+  @override
+  String get doseStatusOverdue => 'متأخرة';
+
+  @override
+  String get doseStatusAdministered => 'تم الصرف';
+
+  @override
+  String get doseStatusSkipped => 'تم التخطي';
+
+  @override
+  String get doseStatusCancelled => 'ملغاة';
+
+  @override
+  String get courseStatusActive => 'نشط';
+
+  @override
+  String get courseStatusCompleted => 'مكتمل';
+
+  @override
+  String get courseStatusDiscontinued => 'متوقف';
+
+  @override
+  String get confirmAdministerDose => 'تأكيد إعطاء الجرعة';
+
+  @override
+  String get skipReasonLabel => 'سبب التخطي';
+
+  @override
+  String get stopCourseReasonLabel => 'سبب إيقاف الكورس';
+
+  @override
+  String get reasonRequired => 'يرجى كتابة السبب.';
+
+  @override
+  String get medicationCourseCreated =>
+      'تم بدء الكورس العلاجي وصرف الجرعة الأولى.';
+
+  @override
+  String get scheduledDoseAdministered => 'تم تأكيد إعطاء الجرعة المجدولة.';
+
+  @override
+  String get scheduledDoseSkipped => 'تم تسجيل تخطي الجرعة المجدولة.';
+
+  @override
+  String get medicationCourseStopped => 'تم إيقاف الكورس العلاجي.';
+
+  @override
+  String get medicationRemindersSettings => 'تنبيهات مواعيد الأدوية';
+
+  @override
+  String get medicationRemindersHint =>
+      'تذكير قبل الجرعات المجدولة وأوقات الشيفتات اليومية';
+
+  @override
+  String get remindBeforeDoseMinutes => 'التذكير قبل الجرعة (بالدقائق)';
+
+  @override
+  String get dailyShiftReminderTimes => 'أوقات التذكير اليومية للشيفتات';
+
+  @override
+  String get addReminderTime => 'إضافة وقت';
+
+  @override
+  String get medicationRemindersUpdated => 'تم تحديث إعدادات تنبيهات الأدوية.';
+
+  @override
+  String get doseAmountRequired => 'أدخل جرعة أكبر من 0';
+
+  @override
+  String get durationDaysRangeError => 'أدخل من 1 إلى 90 يوم';
+
+  @override
+  String get medicationLabel => 'دواء';
+
+  @override
+  String get doseNotPendingError => 'هذه الجرعة المجدولة لم تعد قيد الانتظار.';
+
+  @override
+  String get medicationOrderNotActiveError =>
+      'هذا الكورس العلاجي لم يعد نشطاً.';
+
+  @override
+  String get medicationActionFailedError =>
+      'تعذّر إتمام الإجراء الدوائي. يرجى المحاولة مرة أخرى.';
 }

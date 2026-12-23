@@ -25,12 +25,15 @@ import 'tables/notifications_table.dart';
 import 'tables/reproductive_cases_table.dart';
 import 'tables/reproductive_visits_table.dart';
 import 'tables/reproductive_doses_table.dart';
+import 'tables/medication_orders_table.dart';
+import 'tables/scheduled_doses_table.dart';
 import 'daos/client_patient_dao.dart';
 import 'daos/clinical_case_dao.dart';
 import 'daos/inventory_dao.dart';
 import 'daos/species_dao.dart';
 import 'daos/notification_dao.dart';
 import 'daos/reproductive_dao.dart';
+import 'daos/medication_schedule_dao.dart';
 
 part 'app_database.g.dart';
 
@@ -62,6 +65,8 @@ part 'app_database.g.dart';
     ReproductiveCasesTable,
     ReproductiveVisitsTable,
     ReproductiveDosesTable,
+    MedicationOrdersTable,
+    ScheduledDosesTable,
   ],
   daos: [
     ClientPatientDao,
@@ -70,6 +75,7 @@ part 'app_database.g.dart';
     SpeciesDao,
     NotificationDao,
     ReproductiveDao,
+    MedicationScheduleDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -78,7 +84,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration {
@@ -134,6 +140,10 @@ class AppDatabase extends _$AppDatabase {
           } catch (_) {
             // Column already exists
           }
+        }
+        if (from < 8) {
+          await m.createTable(medicationOrdersTable);
+          await m.createTable(scheduledDosesTable);
         }
       },
       beforeOpen: (details) async {
