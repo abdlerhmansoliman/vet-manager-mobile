@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app/app.dart';
+import 'core/localization/locale_cubit.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/secure_storage_service.dart';
 import 'database/app_database.dart';
+import 'features/auth/data/auth_repository.dart';
 import 'features/clients_patients/data/repositories/patient_repository_impl.dart';
 import 'features/clinical_cases/data/repositories/case_repository_impl.dart';
 import 'features/media/data/repositories/media_repository_impl.dart';
@@ -38,7 +40,30 @@ void main() async {
 
   final db = AppDatabase();
   final storageService = SecureStorageService();
-  final apiClient = ApiClient(storageService: storageService);
+  late final ApiClient apiClient;
+  final localeCubit = LocaleCubit(
+    storageService: storageService,
+    autoLoad: false,
+    onLocaleChanged: (code) async {
+      final token = await storageService.getAuthToken();
+      if (token != null && token.isNotEmpty) {
+        await apiClient.patch<Map<String, dynamic>>(
+          '/auth/locale',
+          data: {'locale': code},
+        );
+      }
+    },
+  );
+  await localeCubit.loadPersistedLocale();
+
+  apiClient = ApiClient(
+    storageService: storageService,
+    localeProvider: () => localeCubit.state.locale.languageCode,
+  );
+  final authRepo = AuthRepository(
+    apiClient: apiClient,
+    storageService: storageService,
+  );
   final conflictResolver = ConflictResolver(db: db);
 
   final reminderService = UnsignedVisitReminderService();
@@ -122,6 +147,8 @@ void main() async {
   );
 
   runApp(VetManagerApp(
+    authRepository: authRepo,
+    localeCubit: localeCubit,
     patientRepository: patientRepo,
     caseRepository: caseRepo,
     staffRepository: staffRepo,

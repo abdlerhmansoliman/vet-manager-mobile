@@ -8,6 +8,7 @@ class AuthUser extends Equatable {
   final String role;
   final String? phone;
   final bool isActive;
+  final String? locale;
   final Map<String, dynamic>? profile;
 
   const AuthUser({
@@ -17,6 +18,7 @@ class AuthUser extends Equatable {
     required this.role,
     this.phone,
     required this.isActive,
+    this.locale,
     this.profile,
   });
 
@@ -34,6 +36,7 @@ class AuthUser extends Equatable {
       role: json['role'] as String,
       phone: json['phone'] as String?,
       isActive: json['is_active'] as bool? ?? true,
+      locale: json['locale'] as String?,
       profile: json['profile'] as Map<String, dynamic>?,
     );
   }
@@ -46,10 +49,11 @@ class AuthUser extends Equatable {
       'role': role,
       'phone': phone,
       'is_active': isActive,
+      'locale': locale,
       'profile': profile,
     };
   }
 
   @override
-  List<Object?> get props => [id, name, email, role, phone, isActive, profile];
+  List<Object?> get props => [id, name, email, role, phone, isActive, locale, profile];
 }

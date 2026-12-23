@@ -1401,7 +1401,7 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                 key: const Key('select_language_en'),
                 borderRadius: BorderRadius.circular(12),
                 onTap: () {
-                  localeCubit?.setLocale(const Locale('en'));
+                  unawaited(localeCubit?.setLocale(const Locale('en')) ?? Future<void>.value());
                   Navigator.of(sheetContext).pop();
                 },
                 child: Container(
@@ -1457,7 +1457,7 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                 key: const Key('select_language_ar'),
                 borderRadius: BorderRadius.circular(12),
                 onTap: () {
-                  localeCubit?.setLocale(const Locale('ar'));
+                  unawaited(localeCubit?.setLocale(const Locale('ar')) ?? Future<void>.value());
                   Navigator.of(sheetContext).pop();
                 },
                 child: Container(

@@ -496,6 +496,15 @@
 * **Verification**:
   - `test/features/notifications/notification_system_test.dart`: Unit, Drift DAO, Reverb handshake, 24h local reminder, settings repository, and widget tests.
 
+---
+
+### Phase 6+: Modular Per-Task Documentation (`docs/tasks/`)
+> [!NOTE]
+> Parts 18+ are documented individually under [`docs/tasks/README.md`](./docs/tasks/README.md):
+> - [Part 18: Medication Courses & Scheduled Doses (MAR)](./docs/tasks/part-18-medication-schedule-mar.md)
+> - [Part 19: Daily & Weekly Clinical Plan + Clinic Services](./docs/tasks/part-19-clinical-care-plan.md)
+> - [Part 20: Per-User Locale Persistence & Cross-Device Sync](./docs/tasks/part-20-user-locale-persistence.md)
+
 
 
 
