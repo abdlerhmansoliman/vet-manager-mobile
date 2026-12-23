@@ -146,15 +146,19 @@ class UnsignedVisitReminderService {
     return _driver.initialize(onNotificationTap: onNotificationTap);
   }
 
-  /// Schedule a local reminder 24 hours after [createdAt] if still in the future.
+  /// Schedule a local reminder 24 hours after [visitDate] (if future) or [createdAt].
   Future<void> scheduleForUnsignedVisit({
     required String visitId,
     required String caseId,
     required String visitTitle,
     required DateTime createdAt,
+    DateTime? visitDate,
     String localeCode = 'en',
   }) async {
-    final dueAt = createdAt.toLocal().add(const Duration(hours: 24));
+    final anchor = (visitDate != null && visitDate.isAfter(createdAt))
+        ? visitDate
+        : createdAt;
+    final dueAt = anchor.toLocal().add(const Duration(hours: 24));
     if (!dueAt.isAfter(DateTime.now())) {
       return;
     }
@@ -210,6 +214,7 @@ class UnsignedVisitReminderService {
           caseId: visit.caseId,
           visitTitle: visit.title,
           createdAt: visit.createdAt,
+          visitDate: visit.visitDate,
           localeCode: localeCode,
         );
       }

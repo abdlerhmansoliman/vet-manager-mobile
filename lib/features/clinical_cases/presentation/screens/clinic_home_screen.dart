@@ -10,6 +10,7 @@ import '../../../clients_patients/presentation/screens/patient_list_screen.dart'
 import '../../../media/domain/repositories/media_repository.dart';
 import '../../../reproductive/domain/repositories/reproductive_repository.dart';
 import '../../../reproductive/presentation/screens/reproductive_board_screen.dart';
+import '../../../care_plan/presentation/screens/clinical_plan_screen.dart';
 import '../../domain/repositories/case_repository.dart';
 import 'cases_board_screen.dart';
 
@@ -113,6 +114,7 @@ class _ClinicHomeScreenState extends State<ClinicHomeScreen> {
                 child: CircularProgressIndicator(color: AppColors.primaryEmerald),
               ),
             ),
+          const ClinicalPlanScreen(),
         ],
       ),
       bottomNavigationBar: Container(
@@ -165,6 +167,11 @@ class _ClinicHomeScreenState extends State<ClinicHomeScreen> {
                 icon: const Icon(Icons.people_outline_rounded, color: AppColors.textMuted),
                 selectedIcon: const Icon(Icons.people_rounded, color: AppColors.primaryEmerald),
                 label: context.l10n.clients,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.event_note_outlined, color: AppColors.textMuted),
+                selectedIcon: const Icon(Icons.event_note_rounded, color: AppColors.primaryEmerald),
+                label: context.l10n.clinicalPlanTab,
               ),
             ],
           ),

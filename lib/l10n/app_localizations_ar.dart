@@ -1809,4 +1809,194 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get medicationActionFailedError =>
       'تعذّر إتمام الإجراء الدوائي. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get clinicalPlanTab => 'الخطة';
+
+  @override
+  String get clinicalPlanTitle => 'خطة الرعاية السريرية';
+
+  @override
+  String get todayLabel => 'اليوم';
+
+  @override
+  String get myPlanScope => 'خطتي';
+
+  @override
+  String get allClinicScope => 'كل العيادة';
+
+  @override
+  String get scheduleTaskShort => 'إضافة مهمة';
+
+  @override
+  String get scheduleCareTask => 'جدولة مهمة رعاية';
+
+  @override
+  String get noClinicalPlanItems =>
+      'لا توجد مهام رعاية أو زيارات مجدولة لهذا اليوم.';
+
+  @override
+  String casesCountLabel(int count) {
+    return '$count حالات';
+  }
+
+  @override
+  String pendingTasksCountLabel(int count) {
+    return '$count قيد الانتظار';
+  }
+
+  @override
+  String completedTasksCountLabel(int count) {
+    return '$count مكتملة';
+  }
+
+  @override
+  String pendingMedsBadge(int count) {
+    return '$count أدوية';
+  }
+
+  @override
+  String get reproductiveFollowupsTitle => 'متابعات التناسل';
+
+  @override
+  String get openCase => 'فتح الحالة';
+
+  @override
+  String get openVisit => 'فتح الزيارة';
+
+  @override
+  String get freeIncluded => 'مجاني / مشمول';
+
+  @override
+  String get markCompleted => 'تم التنفيذ';
+
+  @override
+  String get rescheduleLabel => 'إعادة جدولة';
+
+  @override
+  String get skipLabel => 'تخطي';
+
+  @override
+  String get cancelSeriesLabel => 'إلغاء السلسلة';
+
+  @override
+  String get cancelSeriesTitle => 'إلغاء السلسلة المتبقية';
+
+  @override
+  String get cancelSeriesConfirm =>
+      'هل تريد إلغاء جميع المهام المتبقية قيد الانتظار في هذه السلسلة؟';
+
+  @override
+  String get confirmCancelSeries => 'تأكيد الإلغاء';
+
+  @override
+  String get completeCareTask => 'إتمام مهمة الرعاية';
+
+  @override
+  String get invoicePriceLabel => 'سعر الفاتورة';
+
+  @override
+  String get completionNotesOptional => 'ملاحظات الإتمام (اختياري)';
+
+  @override
+  String get skipCareTask => 'تخطي مهمة الرعاية';
+
+  @override
+  String get confirmSkip => 'تأكيد التخطي';
+
+  @override
+  String get clinicalCaseLabel => 'الحالة السريرية';
+
+  @override
+  String get clinicServiceOptional => 'خدمة العيادة (اختياري)';
+
+  @override
+  String get customTaskManual => 'مهمة مخصصة (إدخال يدوي)';
+
+  @override
+  String get careTaskTitle => 'عنوان المهمة';
+
+  @override
+  String get requiredField => 'هذا الحقل مطلوب.';
+
+  @override
+  String get categoryLabel => 'التصنيف';
+
+  @override
+  String get priceLabel => 'السعر';
+
+  @override
+  String get optionalTime => 'الوقت (اختياري)';
+
+  @override
+  String get recurrenceLabel => 'التكرار';
+
+  @override
+  String get occurrencesLabel => 'العدد';
+
+  @override
+  String get notesOptional => 'ملاحظات (اختياري)';
+
+  @override
+  String get selectCaseRequired => 'يرجى اختيار حالة سريرية نشطة.';
+
+  @override
+  String get careCategoryWoundCare => 'تغيير على جرح / ضماد';
+
+  @override
+  String get careCategoryClinicalCheck => 'فحص سريري';
+
+  @override
+  String get careCategoryFollowUp => 'متابعة حالة';
+
+  @override
+  String get careCategorySurgery => 'جراحة / خياطة';
+
+  @override
+  String get careCategorySutureRemoval => 'فك غرز / خياطة';
+
+  @override
+  String get careCategoryLabSample => 'عينة معمل';
+
+  @override
+  String get careCategoryImaging => 'أشعة / سونار';
+
+  @override
+  String get careCategoryVaccination => 'تطعيم';
+
+  @override
+  String get careCategoryOther => 'أخرى';
+
+  @override
+  String get recurrenceOnce => 'مرة واحدة';
+
+  @override
+  String get recurrenceDaily => 'يومياً';
+
+  @override
+  String get recurrenceEvery2Days => 'كل يومين';
+
+  @override
+  String get recurrenceEvery3Days => 'كل 3 أيام';
+
+  @override
+  String get recurrenceWeekly => 'أسبوعياً';
+
+  @override
+  String get careTaskStatusPending => 'قيد الانتظار';
+
+  @override
+  String get careTaskStatusCompleted => 'مكتملة';
+
+  @override
+  String get careTaskStatusSkipped => 'تم التخطي';
+
+  @override
+  String get careTaskStatusCancelled => 'ملغاة';
+
+  @override
+  String get visitDateAndTime => 'تاريخ ووقت الزيارة';
+
+  @override
+  String get carePlanRemindersToggle => 'تنبيهات خطة الرعاية السريرية';
 }

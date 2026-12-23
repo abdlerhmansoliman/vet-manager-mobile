@@ -209,6 +209,8 @@ class SyncQueueDispatcher {
   int _entityTier(String entityType) {
     switch (entityType.toLowerCase()) {
       case 'species':
+      case 'clinic_service':
+      case 'clinic_services':
         return 0;
       case 'client':
       case 'clients':
@@ -240,6 +242,10 @@ class SyncQueueDispatcher {
       case 'scheduled_dose':
       case 'scheduled_doses':
         return 8;
+      case 'care_task':
+      case 'clinical_care_task':
+      case 'clinical_care_tasks':
+        return 9;
       default:
         return 10;
     }

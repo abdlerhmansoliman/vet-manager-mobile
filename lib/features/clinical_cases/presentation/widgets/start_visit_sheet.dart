@@ -12,6 +12,7 @@ class StartVisitSheet extends StatefulWidget {
     required String title,
     required String visitType,
     required String veterinarianName,
+    DateTime? visitDate,
   }) onConfirm;
 
   const StartVisitSheet({
@@ -27,6 +28,7 @@ class StartVisitSheet extends StatefulWidget {
       required String title,
       required String visitType,
       required String veterinarianName,
+      DateTime? visitDate,
     }) onConfirm,
   }) {
     return showBlurredBottomSheet(
@@ -49,6 +51,7 @@ class _StartVisitSheetState extends State<StartVisitSheet> {
   late final TextEditingController _vetNameController;
 
   String _selectedType = 'follow_up';
+  late DateTime _selectedVisitDate;
 
   final List<Map<String, String>> _visitTypes = [
     {'type': 'consultation', 'label': 'Consultation'},
@@ -61,6 +64,7 @@ class _StartVisitSheetState extends State<StartVisitSheet> {
   @override
   void initState() {
     super.initState();
+    _selectedVisitDate = DateTime.now();
     _vetNameController = TextEditingController(text: widget.defaultVetName);
     _titleController = TextEditingController(text: _generateDefaultTitle('follow_up'));
   }
@@ -73,9 +77,9 @@ class _StartVisitSheetState extends State<StartVisitSheet> {
   }
 
   String _generateDefaultTitle(String type) {
-    final now = DateTime.now();
+    final d = _selectedVisitDate;
     final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    final dateStr = '${months[now.month - 1]} ${now.day}, ${now.year}';
+    final dateStr = '${months[d.month - 1]} ${d.day}, ${d.year}';
     final typeMap = {
       'consultation': 'Initial Consultation',
       'follow_up': 'Follow-up Visit',
@@ -93,12 +97,52 @@ class _StartVisitSheetState extends State<StartVisitSheet> {
     });
   }
 
+  Future<void> _pickVisitDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedVisitDate,
+      firstDate: DateTime.now().subtract(const Duration(days: 30)),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedVisitDate = DateTime(
+          picked.year,
+          picked.month,
+          picked.day,
+          _selectedVisitDate.hour,
+          _selectedVisitDate.minute,
+        );
+        _titleController.text = _generateDefaultTitle(_selectedType);
+      });
+    }
+  }
+
+  Future<void> _pickVisitTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_selectedVisitDate),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedVisitDate = DateTime(
+          _selectedVisitDate.year,
+          _selectedVisitDate.month,
+          _selectedVisitDate.day,
+          picked.hour,
+          picked.minute,
+        );
+      });
+    }
+  }
+
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
       widget.onConfirm(
         title: _titleController.text.trim(),
         visitType: _selectedType,
         veterinarianName: _vetNameController.text.trim(),
+        visitDate: _selectedVisitDate,
       );
       Navigator.of(context).pop();
     }
@@ -275,6 +319,40 @@ class _StartVisitSheetState extends State<StartVisitSheet> {
                   }
                   return null;
                 },
+              ),
+              const SizedBox(height: 14),
+
+              // Visit Date & Time Picker
+              Text(
+                context.l10n.visitDateAndTime,
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textCharcoal,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _pickVisitDate,
+                      icon: const Icon(Icons.calendar_today_outlined, size: 16),
+                      label: Text(
+                        '${_selectedVisitDate.year}-${_selectedVisitDate.month.toString().padLeft(2, '0')}-${_selectedVisitDate.day.toString().padLeft(2, '0')}',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _pickVisitTime,
+                      icon: const Icon(Icons.access_time_outlined, size: 16),
+                      label: Text(
+                        TimeOfDay.fromDateTime(_selectedVisitDate).format(context),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 22),
 

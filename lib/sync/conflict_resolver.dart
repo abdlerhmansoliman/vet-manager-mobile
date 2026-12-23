@@ -325,6 +325,16 @@ class ConflictResolver {
           await (db.update(db.scheduledDosesTable)..where((d) => d.id.equals(ack.entityId))).write(
             const ScheduledDosesTableCompanion(syncStatus: Value('failed')),
           );
+        } else if (ack.entityType == 'clinic_service' || ack.entityType == 'clinic_services') {
+          await (db.update(db.clinicServicesTable)..where((s) => s.id.equals(ack.entityId))).write(
+            const ClinicServicesTableCompanion(syncStatus: Value('failed')),
+          );
+        } else if (ack.entityType == 'care_task' ||
+            ack.entityType == 'clinical_care_task' ||
+            ack.entityType == 'clinical_care_tasks') {
+          await (db.update(db.clinicalCareTasksTable)..where((t) => t.id.equals(ack.entityId))).write(
+            const ClinicalCareTasksTableCompanion(syncStatus: Value('failed')),
+          );
         }
         break;
 
@@ -428,6 +438,29 @@ class ConflictResolver {
         await (db.update(db.scheduledDosesTable)..where((d) => d.id.equals(entityId))).write(
           const ScheduledDosesTableCompanion(syncStatus: Value('synced')),
         );
+        break;
+
+      case 'clinic_service':
+      case 'clinic_services':
+        await (db.update(db.clinicServicesTable)..where((s) => s.id.equals(entityId))).write(
+          const ClinicServicesTableCompanion(syncStatus: Value('synced')),
+        );
+        break;
+
+      case 'care_task':
+      case 'clinical_care_task':
+      case 'clinical_care_tasks':
+        final taskRow = await (db.select(db.clinicalCareTasksTable)
+              ..where((t) => t.id.equals(entityId)))
+            .getSingleOrNull();
+        await (db.update(db.clinicalCareTasksTable)..where((t) => t.id.equals(entityId))).write(
+          const ClinicalCareTasksTableCompanion(syncStatus: Value('synced')),
+        );
+        if (taskRow?.recurrenceGroupId != null && taskRow!.recurrenceGroupId!.isNotEmpty) {
+          await (db.update(db.clinicalCareTasksTable)
+                ..where((t) => t.recurrenceGroupId.equals(taskRow.recurrenceGroupId!)))
+              .write(const ClinicalCareTasksTableCompanion(syncStatus: Value('synced')));
+        }
         break;
     }
   }
@@ -1280,6 +1313,110 @@ class ConflictResolver {
               reminderSentAt: Value(DateTime.tryParse(item['reminder_sent_at']?.toString() ?? '')),
               createdAt: Value(DateTime.tryParse(item['created_at']?.toString() ?? '') ?? now),
               updatedAt: Value(DateTime.tryParse(item['updated_at']?.toString() ?? '') ?? now),
+              syncStatus: const Value('synced'),
+            ),
+          );
+        }
+      }
+
+      // 13. Clinic Services Catalog (Inbound deltas)
+      if (deltas['clinic_services'] is List) {
+        for (final rawItem in deltas['clinic_services'] as List) {
+          if (rawItem is! Map) continue;
+          final item = Map<String, dynamic>.from(rawItem);
+          final serviceId = item['id']?.toString() ?? '';
+          if (serviceId.isEmpty) continue;
+
+          final existingSvc = await (db.select(db.clinicServicesTable)
+                ..where((s) => s.id.equals(serviceId)))
+              .getSingleOrNull();
+          if (existingSvc != null && existingSvc.syncStatus != 'synced') {
+            continue;
+          }
+
+          await db.into(db.clinicServicesTable).insertOnConflictUpdate(
+            ClinicServicesTableCompanion(
+              id: Value(serviceId),
+              tenantId: Value(tenantId),
+              name: Value(item['name']?.toString() ?? 'Service'),
+              code: Value(item['code']?.toString()),
+              category: Value(item['category']?.toString() ?? 'other'),
+              defaultPrice: Value(
+                double.tryParse(item['default_price']?.toString() ?? '') ?? 0.0,
+              ),
+              isActive: Value(item['is_active'] as bool? ?? true),
+              description: Value(item['description']?.toString()),
+              createdAt: Value(DateTime.tryParse(item['created_at']?.toString() ?? '') ?? now),
+              updatedAt: Value(DateTime.tryParse(item['updated_at']?.toString() ?? '') ?? now),
+              deletedAt: Value(DateTime.tryParse(item['deleted_at']?.toString() ?? '')),
+              syncStatus: const Value('synced'),
+            ),
+          );
+        }
+      }
+
+      // 14. Clinical Care Tasks (Inbound deltas)
+      if (deltas['clinical_care_tasks'] is List) {
+        for (final rawItem in deltas['clinical_care_tasks'] as List) {
+          if (rawItem is! Map) continue;
+          final item = Map<String, dynamic>.from(rawItem);
+          final taskId = item['id']?.toString() ?? '';
+          final caseId = item['case_id']?.toString() ?? '';
+          final patientId = item['patient_id']?.toString() ?? '';
+          if (taskId.isEmpty || caseId.isEmpty || patientId.isEmpty) {
+            continue;
+          }
+
+          final existingTask = await (db.select(db.clinicalCareTasksTable)
+                ..where((t) => t.id.equals(taskId)))
+              .getSingleOrNull();
+          if (existingTask != null && existingTask.syncStatus != 'synced') {
+            continue;
+          }
+
+          final caseExists = await (db.select(db.clinicalCasesTable)
+                ..where((c) => c.id.equals(caseId)))
+              .getSingleOrNull();
+          final patientExists = await (db.select(db.patientsTable)
+                ..where((p) => p.id.equals(patientId)))
+              .getSingleOrNull();
+          if (caseExists == null || patientExists == null) {
+            continue;
+          }
+
+          await db.into(db.clinicalCareTasksTable).insertOnConflictUpdate(
+            ClinicalCareTasksTableCompanion(
+              id: Value(taskId),
+              tenantId: Value(tenantId),
+              caseId: Value(caseId),
+              patientId: Value(patientId),
+              clinicServiceId: Value(item['clinic_service_id']?.toString()),
+              assignedToUserId: Value(item['assigned_to_user_id']?.toString()),
+              createdByUserId: Value(item['created_by_user_id']?.toString()),
+              recurrenceGroupId: Value(item['recurrence_group_id']?.toString()),
+              recurrence: Value(item['recurrence']?.toString() ?? 'once'),
+              sequenceNumber: Value(int.tryParse(item['sequence_number']?.toString() ?? '') ?? 1),
+              totalOccurrences: Value(int.tryParse(item['total_occurrences']?.toString() ?? '') ?? 1),
+              title: Value(item['title']?.toString() ?? 'Care Task'),
+              category: Value(item['category']?.toString() ?? 'other'),
+              dueDate: Value((item['due_date']?.toString() ?? '').split('T').first),
+              dueTime: Value(item['due_time']?.toString()),
+              unitPrice: Value(
+                double.tryParse(item['unit_price']?.toString() ?? '') ?? 0.0,
+              ),
+              status: Value(item['status']?.toString() ?? 'pending'),
+              completedAt: Value(DateTime.tryParse(item['completed_at']?.toString() ?? '')),
+              completedByUserId: Value(item['completed_by_user_id']?.toString()),
+              completionNotes: Value(item['completion_notes']?.toString()),
+              linkedVisitId: Value(item['linked_visit_id']?.toString()),
+              skippedAt: Value(DateTime.tryParse(item['skipped_at']?.toString() ?? '')),
+              skippedByUserId: Value(item['skipped_by_user_id']?.toString()),
+              skipReason: Value(item['skip_reason']?.toString()),
+              notes: Value(item['notes']?.toString()),
+              reminderSentAt: Value(DateTime.tryParse(item['reminder_sent_at']?.toString() ?? '')),
+              createdAt: Value(DateTime.tryParse(item['created_at']?.toString() ?? '') ?? now),
+              updatedAt: Value(DateTime.tryParse(item['updated_at']?.toString() ?? '') ?? now),
+              deletedAt: Value(DateTime.tryParse(item['deleted_at']?.toString() ?? '')),
               syncStatus: const Value('synced'),
             ),
           );

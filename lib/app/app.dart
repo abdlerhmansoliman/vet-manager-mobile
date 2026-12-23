@@ -14,7 +14,9 @@ import '../features/clinical_cases/domain/repositories/case_repository.dart';
 import '../features/media/domain/repositories/media_repository.dart';
 import '../features/reproductive/domain/repositories/reproductive_repository.dart';
 import '../features/medications/data/medication_schedule_repository.dart';
+import '../features/care_plan/data/care_plan_repository.dart';
 import '../features/notifications/data/services/medication_reminder_service.dart';
+import '../features/notifications/data/services/care_plan_reminder_service.dart';
 import '../features/notifications/data/services/unsigned_visit_reminder_service.dart';
 import '../features/notifications/domain/entities/notification_entity.dart';
 import '../features/notifications/domain/repositories/notification_repository.dart';
@@ -40,11 +42,13 @@ class VetManagerApp extends StatefulWidget {
   final IMediaRepository? mediaRepository;
   final IReproductiveRepository? reproductiveRepository;
   final IMedicationScheduleRepository? medicationScheduleRepository;
+  final ICarePlanRepository? carePlanRepository;
   final INotificationRepository? notificationRepository;
   final IClinicSettingsRepository? clinicSettingsRepository;
   final NotificationCubit? notificationCubit;
   final UnsignedVisitReminderService? unsignedVisitReminderService;
   final MedicationReminderService? medicationReminderService;
+  final CarePlanReminderService? carePlanReminderService;
   final SyncManager? syncManager;
 
   const VetManagerApp({
@@ -58,11 +62,13 @@ class VetManagerApp extends StatefulWidget {
     this.mediaRepository,
     this.reproductiveRepository,
     this.medicationScheduleRepository,
+    this.carePlanRepository,
     this.notificationRepository,
     this.clinicSettingsRepository,
     this.notificationCubit,
     this.unsignedVisitReminderService,
     this.medicationReminderService,
+    this.carePlanReminderService,
     this.syncManager,
   });
 
@@ -107,6 +113,9 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
     widget.medicationReminderService?.initialize(
       onNotificationTap: _handleLocalReminderTap,
     );
+    widget.carePlanReminderService?.initialize(
+      onNotificationTap: _handleLocalReminderTap,
+    );
 
     if (widget.syncManager != null) {
       _wasOnline = widget.syncManager!.currentState.isOnline;
@@ -129,7 +138,13 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
         final type = decoded['type']?.toString() ?? '';
         final caseId = decoded['case_id']?.toString() ?? '';
         final visitId = decoded['visit_id']?.toString() ?? '';
-        if (caseId.isNotEmpty && visitId.isNotEmpty) {
+        final dateStr = decoded['date']?.toString() ?? '';
+        if (type == 'clinical_plan_digest' || type == 'clinical_plan_task') {
+          final target = dateStr.isNotEmpty
+              ? '${AppRoutes.clinicalPlan}?date=$dateStr'
+              : AppRoutes.clinicalPlan;
+          _appRouter.router.push(target);
+        } else if (caseId.isNotEmpty && visitId.isNotEmpty) {
           _appRouter.router.push(AppRoutes.visitDetailPath(caseId, visitId));
         } else if (caseId.isNotEmpty && (type == 'medication_dose_due' || visitId.isEmpty)) {
           _appRouter.router.push('/cases/$caseId');
@@ -168,7 +183,9 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
       cubit?.markAsRead(banner.id);
     }
 
-    if (banner.entityType == 'case' && banner.entityId.isNotEmpty) {
+    if (banner.entityType == 'clinical_plan') {
+      _appRouter.router.push(AppRoutes.clinicalPlan);
+    } else if (banner.entityType == 'case' && banner.entityId.isNotEmpty) {
       _appRouter.router.push('/cases/${banner.entityId}');
     } else {
       _appRouter.router.push(AppRoutes.notifications);
@@ -191,6 +208,10 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
       if (widget.medicationScheduleRepository != null)
         RepositoryProvider<IMedicationScheduleRepository>.value(
           value: widget.medicationScheduleRepository!,
+        ),
+      if (widget.carePlanRepository != null)
+        RepositoryProvider<ICarePlanRepository>.value(
+          value: widget.carePlanRepository!,
         ),
       if (widget.notificationRepository != null)
         RepositoryProvider<INotificationRepository>.value(
@@ -222,6 +243,10 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
             );
             unawaited(
               widget.medicationScheduleRepository?.reconcileReminders(localeCode: localeCode) ??
+                  Future<void>.value(),
+            );
+            unawaited(
+              widget.carePlanRepository?.reconcileReminders(localeCode: localeCode) ??
                   Future<void>.value(),
             );
           } else if (authState is AuthUnauthenticated) {
