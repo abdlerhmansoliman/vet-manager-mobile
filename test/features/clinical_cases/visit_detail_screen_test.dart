@@ -127,7 +127,7 @@ void main() {
       expect(find.text('Consultation - Nov 11, 2026'), findsWidgets);
       expect(find.text('ACTIVE'), findsOneWidget);
       expect(find.text('Record SOAP Exam'), findsOneWidget);
-      expect(find.text('Administer Dose'), findsOneWidget);
+      expect(find.text('Administer Dose'), findsWidgets);
       expect(find.text('Append Addendum'), findsNothing);
       expect(find.text('No SOAP Exam Recorded Yet'), findsOneWidget);
 

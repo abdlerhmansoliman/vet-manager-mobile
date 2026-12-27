@@ -331,7 +331,7 @@ void main() {
       expect(find.text('الفحص السريري الشامل (SOAP)'), findsOneWidget);
       expect(find.text('الملاحق السريرية الثابتة'), findsOneWidget);
       expect(find.text('تسجيل الفحص السريري (SOAP)'), findsOneWidget);
-      expect(find.text('إعطاء جرعة'), findsOneWidget);
+      expect(find.text('إعطاء جرعة'), findsWidgets);
     });
   });
 

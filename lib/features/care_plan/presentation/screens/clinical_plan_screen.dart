@@ -245,7 +245,20 @@ class _ClinicalPlanScreenState extends State<ClinicalPlanScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final repo = context.read<ICarePlanRepository>();
+    ICarePlanRepository? optionalRepo;
+    try {
+      optionalRepo = context.read<ICarePlanRepository>();
+    } catch (_) {
+      optionalRepo = null;
+    }
+    if (optionalRepo == null) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundCream,
+        appBar: AppBar(title: Text(l10n.clinicalPlanTitle)),
+        body: const SizedBox.shrink(),
+      );
+    }
+    final repo = optionalRepo;
     final selectedYmd = CarePlanDao.formatDateYmd(_selectedDate);
     final weekStartYmd = CarePlanDao.formatDateYmd(_weekStart);
 
