@@ -3,6 +3,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/storage/secure_storage_service.dart';
 
 class ClinicSettingsData {
+  final String currency;
   final String lowStockThreshold;
   final bool notifyOnLowStock;
   final bool notifyOnMedicationDue;
@@ -11,6 +12,7 @@ class ClinicSettingsData {
   final List<String> medicationReminderTimes;
 
   const ClinicSettingsData({
+    this.currency = 'USD',
     required this.lowStockThreshold,
     this.notifyOnLowStock = true,
     this.notifyOnMedicationDue = true,
@@ -20,6 +22,7 @@ class ClinicSettingsData {
   });
 
   factory ClinicSettingsData.fromJson(Map<String, dynamic> json) {
+    final rawCurrency = json['currency']?.toString().trim();
     final rawThreshold = json['low_stock_threshold'] ??
         json['default_low_stock_threshold'] ??
         '5.0000';
@@ -29,6 +32,7 @@ class ClinicSettingsData {
         : const ['08:00', '18:00'];
 
     return ClinicSettingsData(
+      currency: (rawCurrency != null && rawCurrency.isNotEmpty) ? rawCurrency : 'USD',
       lowStockThreshold: rawThreshold.toString(),
       notifyOnLowStock: json['notify_on_low_stock'] as bool? ?? true,
       notifyOnMedicationDue: json['notify_on_medication_due'] as bool? ?? true,
@@ -54,6 +58,7 @@ abstract class IClinicSettingsRepository {
 }
 
 class ClinicSettingsRepository implements IClinicSettingsRepository {
+  static const String kCachedCurrencyKey = 'clinic_currency';
   static const String kCachedThresholdKey = 'clinic_low_stock_threshold';
   static const String kCachedMedNotifyKey = 'clinic_notify_on_medication_due';
   static const String kCachedCarePlanNotifyKey = 'clinic_notify_on_care_plan_due';
@@ -74,6 +79,7 @@ class ClinicSettingsRepository implements IClinicSettingsRepository {
     Map<String, dynamic> json,
   ) async {
     final parsed = ClinicSettingsData.fromJson(json);
+    await storage.write(kCachedCurrencyKey, parsed.currency);
     await storage.write(kCachedThresholdKey, parsed.lowStockThreshold);
     await storage.write(kCachedMedNotifyKey, parsed.notifyOnMedicationDue.toString());
     await storage.write(kCachedCarePlanNotifyKey, parsed.notifyOnCarePlanDue.toString());
@@ -82,6 +88,7 @@ class ClinicSettingsRepository implements IClinicSettingsRepository {
   }
 
   Future<ClinicSettingsData> _readCached() async {
+    final cachedCurrency = await _storageService.read(kCachedCurrencyKey);
     final cachedThreshold = await _storageService.read(kCachedThresholdKey);
     final cachedNotify = await _storageService.read(kCachedMedNotifyKey);
     final cachedCarePlanNotify = await _storageService.read(kCachedCarePlanNotifyKey);
@@ -99,6 +106,8 @@ class ClinicSettingsRepository implements IClinicSettingsRepository {
     }
 
     return ClinicSettingsData(
+      currency:
+          (cachedCurrency != null && cachedCurrency.isNotEmpty) ? cachedCurrency : 'USD',
       lowStockThreshold:
           (cachedThreshold != null && cachedThreshold.isNotEmpty) ? cachedThreshold : '5.0000',
       notifyOnMedicationDue: cachedNotify == null ? true : cachedNotify == 'true',

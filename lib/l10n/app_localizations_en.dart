@@ -2016,4 +2016,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get carePlanRemindersToggle => 'Clinical Care Plan Reminders';
+
+  @override
+  String get billingFoundationsTitle => 'Billing Foundations';
+
+  @override
+  String get suppliersTitle => 'Suppliers';
+
+  @override
+  String get taxesTitle => 'Taxes';
+
+  @override
+  String get discountsTitle => 'Discounts';
+
+  @override
+  String get addSupplier => 'Add Supplier';
+
+  @override
+  String get editSupplier => 'Edit Supplier';
+
+  @override
+  String get saveSupplier => 'Save Supplier';
+
+  @override
+  String get supplierName => 'Supplier Name';
+
+  @override
+  String get phoneLabel => 'Phone';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get taxNumber => 'Tax Number';
+
+  @override
+  String get addressLabel => 'Address';
+
+  @override
+  String get notesLabel => 'Notes';
+
+  @override
+  String get searchSuppliersHint => 'Search suppliers...';
+
+  @override
+  String get noSuppliersFound => 'No suppliers found';
+
+  @override
+  String get supplierSaved => 'Supplier saved';
+
+  @override
+  String get supplierArchived => 'Supplier archived';
+
+  @override
+  String get addTax => 'Add Tax';
+
+  @override
+  String get editTax => 'Edit Tax';
+
+  @override
+  String get saveTax => 'Save Tax';
+
+  @override
+  String get taxName => 'Tax Name';
+
+  @override
+  String get taxRatePercent => 'Rate (%)';
+
+  @override
+  String get noTaxesFound => 'No tax rules found';
+
+  @override
+  String get taxSaved => 'Tax saved';
+
+  @override
+  String get taxArchived => 'Tax archived';
+
+  @override
+  String get addDiscount => 'Add Discount';
+
+  @override
+  String get editDiscount => 'Edit Discount';
+
+  @override
+  String get saveDiscount => 'Save Discount';
+
+  @override
+  String get discountName => 'Discount Name';
+
+  @override
+  String get discountType => 'Type';
+
+  @override
+  String get discountValue => 'Value';
+
+  @override
+  String get discountPercentage => 'Percentage';
+
+  @override
+  String get discountFixedAmount => 'Fixed Amount';
+
+  @override
+  String get noDiscountsFound => 'No discount rules found';
+
+  @override
+  String get discountSaved => 'Discount saved';
+
+  @override
+  String get discountArchived => 'Discount archived';
+
+  @override
+  String get billingScopeLabel => 'Scope';
+
+  @override
+  String get billingScopeAll => 'All';
+
+  @override
+  String get billingScopeBoth => 'Sales & Purchases';
+
+  @override
+  String get billingScopeSales => 'Sales Only';
+
+  @override
+  String get billingScopePurchases => 'Purchases Only';
+
+  @override
+  String get activeLabel => 'Active';
+
+  @override
+  String get inactiveLabel => 'Inactive';
+
+  @override
+  String get archiveAction => 'Archive';
+
+  @override
+  String get requiredFieldError => 'This field is required';
+
+  @override
+  String get invalidNumberError => 'Enter a valid number';
+
+  @override
+  String get percentageRangeError => 'Percentage must be between 0 and 100';
+
+  @override
+  String get nonNegativeNumberError => 'Value must be 0 or greater';
 }

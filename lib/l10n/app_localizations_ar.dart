@@ -1999,4 +1999,148 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get carePlanRemindersToggle => 'تنبيهات خطة الرعاية السريرية';
+
+  @override
+  String get billingFoundationsTitle => 'أساسيات الفواتير';
+
+  @override
+  String get suppliersTitle => 'الموردون';
+
+  @override
+  String get taxesTitle => 'الضرائب';
+
+  @override
+  String get discountsTitle => 'الخصومات';
+
+  @override
+  String get addSupplier => 'إضافة مورد';
+
+  @override
+  String get editSupplier => 'تعديل مورد';
+
+  @override
+  String get saveSupplier => 'حفظ المورد';
+
+  @override
+  String get supplierName => 'اسم المورد';
+
+  @override
+  String get phoneLabel => 'رقم الهاتف';
+
+  @override
+  String get emailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get taxNumber => 'الرقم الضريبي';
+
+  @override
+  String get addressLabel => 'العنوان';
+
+  @override
+  String get notesLabel => 'ملاحظات';
+
+  @override
+  String get searchSuppliersHint => 'ابحث عن مورد...';
+
+  @override
+  String get noSuppliersFound => 'لا يوجد موردون';
+
+  @override
+  String get supplierSaved => 'تم حفظ المورد';
+
+  @override
+  String get supplierArchived => 'تمت أرشفة المورد';
+
+  @override
+  String get addTax => 'إضافة ضريبة';
+
+  @override
+  String get editTax => 'تعديل ضريبة';
+
+  @override
+  String get saveTax => 'حفظ الضريبة';
+
+  @override
+  String get taxName => 'اسم الضريبة';
+
+  @override
+  String get taxRatePercent => 'النسبة (%)';
+
+  @override
+  String get noTaxesFound => 'لا توجد ضرائب مسجلة';
+
+  @override
+  String get taxSaved => 'تم حفظ الضريبة';
+
+  @override
+  String get taxArchived => 'تمت أرشفة الضريبة';
+
+  @override
+  String get addDiscount => 'إضافة خصم';
+
+  @override
+  String get editDiscount => 'تعديل خصم';
+
+  @override
+  String get saveDiscount => 'حفظ الخصم';
+
+  @override
+  String get discountName => 'اسم الخصم';
+
+  @override
+  String get discountType => 'النوع';
+
+  @override
+  String get discountValue => 'القيمة';
+
+  @override
+  String get discountPercentage => 'نسبة مئوية';
+
+  @override
+  String get discountFixedAmount => 'مبلغ ثابت';
+
+  @override
+  String get noDiscountsFound => 'لا توجد خصومات مسجلة';
+
+  @override
+  String get discountSaved => 'تم حفظ الخصم';
+
+  @override
+  String get discountArchived => 'تمت أرشفة الخصم';
+
+  @override
+  String get billingScopeLabel => 'النطاق';
+
+  @override
+  String get billingScopeAll => 'الكل';
+
+  @override
+  String get billingScopeBoth => 'المبيعات والمشتريات';
+
+  @override
+  String get billingScopeSales => 'المبيعات فقط';
+
+  @override
+  String get billingScopePurchases => 'المشتريات فقط';
+
+  @override
+  String get activeLabel => 'نشط';
+
+  @override
+  String get inactiveLabel => 'موقوف';
+
+  @override
+  String get archiveAction => 'أرشفة';
+
+  @override
+  String get requiredFieldError => 'هذا الحقل مطلوب';
+
+  @override
+  String get invalidNumberError => 'أدخل رقماً صحيحاً';
+
+  @override
+  String get percentageRangeError => 'النسبة يجب أن تكون بين 0 و 100';
+
+  @override
+  String get nonNegativeNumberError => 'القيمة يجب أن تكون 0 أو أكثر';
 }

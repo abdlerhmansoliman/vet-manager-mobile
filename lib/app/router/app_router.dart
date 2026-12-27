@@ -28,6 +28,9 @@ import '../../features/settings/presentation/screens/delete_account_screen.dart'
 import '../../features/settings/presentation/screens/medical_disclaimer_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/care_plan/presentation/screens/clinical_plan_screen.dart';
+import '../../features/billing_foundations/presentation/screens/suppliers_screen.dart';
+import '../../features/billing_foundations/presentation/screens/taxes_screen.dart';
+import '../../features/billing_foundations/presentation/screens/discounts_screen.dart';
 import '../../features/auth/data/auth_repository.dart';
 
 abstract class AppRoutes {
@@ -51,6 +54,9 @@ abstract class AppRoutes {
   static const String deleteAccount = '/settings/delete-account';
   static const String medicalDisclaimer = '/settings/disclaimer';
   static const String notifications = '/notifications';
+  static const String suppliers = '/suppliers';
+  static const String taxes = '/taxes';
+  static const String discounts = '/discounts';
   static const String home = '/';
 }
 
@@ -308,6 +314,18 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.notifications,
         builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.suppliers,
+        builder: (context, state) => const SuppliersScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.taxes,
+        builder: (context, state) => const TaxesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.discounts,
+        builder: (context, state) => const DiscountsScreen(),
       ),
       GoRoute(
         path: AppRoutes.deleteAccount,

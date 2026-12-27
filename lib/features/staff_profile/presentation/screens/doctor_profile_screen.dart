@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_styles.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -316,6 +318,13 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
           _buildPreferencesSection()
               .animate()
               .fadeIn(duration: 480.ms)
+              .slideY(begin: 0.08, end: 0, curve: Curves.easeOutQuad),
+          const SizedBox(height: 16),
+
+          // Billing Foundations (Suppliers, Taxes, Discounts)
+          _buildBillingFoundationsCard()
+              .animate()
+              .fadeIn(duration: 490.ms)
               .slideY(begin: 0.08, end: 0, curve: Curves.easeOutQuad),
           const SizedBox(height: 16),
 
@@ -811,6 +820,51 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
               _buildAuthChip(context.l10n.billingAndInvoicing, caps.canManageBilling),
               _buildAuthChip(context.l10n.ownerDashboard, caps.canAccessOwnerDashboard),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBillingFoundationsCard() {
+    final l10n = context.l10n;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderWarm),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.billingFoundationsTitle,
+            style: AppTextStyles.titleMedium.copyWith(color: AppColors.textCharcoal),
+          ),
+          const SizedBox(height: 8),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.local_shipping_outlined, color: AppColors.primaryEmerald),
+            title: Text(l10n.suppliersTitle),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push(AppRoutes.suppliers),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.receipt_long_outlined, color: AppColors.primaryEmerald),
+            title: Text(l10n.taxesTitle),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push(AppRoutes.taxes),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.discount_outlined, color: AppColors.primaryEmerald),
+            title: Text(l10n.discountsTitle),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push(AppRoutes.discounts),
           ),
         ],
       ),
