@@ -18,6 +18,7 @@ import 'features/notifications/data/services/unsigned_visit_reminder_service.dar
 import 'features/notifications/presentation/cubit/notification_cubit.dart';
 import 'features/medications/data/medication_schedule_repository.dart';
 import 'features/care_plan/data/care_plan_repository.dart';
+import 'features/billing_foundations/data/billing_foundations_repository.dart';
 import 'features/settings/data/clinic_settings_repository.dart';
 import 'features/staff_profile/data/repositories/staff_repository_impl.dart';
 import 'sync/conflict_resolver.dart';
@@ -145,6 +146,9 @@ void main() async {
     reminderService: carePlanReminderService,
     syncManager: syncManager,
   );
+  final billingFoundationsRepo = BillingFoundationsRepository(
+    apiClient: apiClient,
+  );
 
   runApp(VetManagerApp(
     authRepository: authRepo,
@@ -156,6 +160,7 @@ void main() async {
     reproductiveRepository: reproductiveRepo,
     medicationScheduleRepository: medicationScheduleRepo,
     carePlanRepository: carePlanRepo,
+    billingFoundationsRepository: billingFoundationsRepo,
     notificationRepository: notificationRepo,
     clinicSettingsRepository: clinicSettingsRepo,
     notificationCubit: notificationCubit,

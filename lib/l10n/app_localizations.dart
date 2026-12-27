@@ -3961,6 +3961,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clinical Care Plan Reminders'**
   String get carePlanRemindersToggle;
+
+  /// No description provided for @billingFoundationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Foundations'**
+  String get billingFoundationsTitle;
+
+  /// No description provided for @suppliersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get suppliersTitle;
+
+  /// No description provided for @taxesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxes'**
+  String get taxesTitle;
+
+  /// No description provided for @discountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts'**
+  String get discountsTitle;
+
+  /// No description provided for @addSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Supplier'**
+  String get addSupplier;
+
+  /// No description provided for @editSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Supplier'**
+  String get editSupplier;
+
+  /// No description provided for @saveSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Supplier'**
+  String get saveSupplier;
+
+  /// No description provided for @supplierName.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier Name'**
+  String get supplierName;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phoneLabel;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @taxNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Number'**
+  String get taxNumber;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get addressLabel;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesLabel;
+
+  /// No description provided for @searchSuppliersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search suppliers...'**
+  String get searchSuppliersHint;
+
+  /// No description provided for @noSuppliersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No suppliers found'**
+  String get noSuppliersFound;
+
+  /// No description provided for @supplierSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier saved'**
+  String get supplierSaved;
+
+  /// No description provided for @supplierArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier archived'**
+  String get supplierArchived;
+
+  /// No description provided for @addTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Tax'**
+  String get addTax;
+
+  /// No description provided for @editTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Tax'**
+  String get editTax;
+
+  /// No description provided for @saveTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Tax'**
+  String get saveTax;
+
+  /// No description provided for @taxName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Name'**
+  String get taxName;
+
+  /// No description provided for @taxRatePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate (%)'**
+  String get taxRatePercent;
+
+  /// No description provided for @noTaxesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No tax rules found'**
+  String get noTaxesFound;
+
+  /// No description provided for @taxSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax saved'**
+  String get taxSaved;
+
+  /// No description provided for @taxArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax archived'**
+  String get taxArchived;
+
+  /// No description provided for @addDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Discount'**
+  String get addDiscount;
+
+  /// No description provided for @editDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Discount'**
+  String get editDiscount;
+
+  /// No description provided for @saveDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Discount'**
+  String get saveDiscount;
+
+  /// No description provided for @discountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount Name'**
+  String get discountName;
+
+  /// No description provided for @discountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get discountType;
+
+  /// No description provided for @discountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get discountValue;
+
+  /// No description provided for @discountPercentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage'**
+  String get discountPercentage;
+
+  /// No description provided for @discountFixedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed Amount'**
+  String get discountFixedAmount;
+
+  /// No description provided for @noDiscountsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No discount rules found'**
+  String get noDiscountsFound;
+
+  /// No description provided for @discountSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount saved'**
+  String get discountSaved;
+
+  /// No description provided for @discountArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount archived'**
+  String get discountArchived;
+
+  /// No description provided for @billingScopeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get billingScopeLabel;
+
+  /// No description provided for @billingScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get billingScopeAll;
+
+  /// No description provided for @billingScopeBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales & Purchases'**
+  String get billingScopeBoth;
+
+  /// No description provided for @billingScopeSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Only'**
+  String get billingScopeSales;
+
+  /// No description provided for @billingScopePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases Only'**
+  String get billingScopePurchases;
+
+  /// No description provided for @activeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeLabel;
+
+  /// No description provided for @inactiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get inactiveLabel;
+
+  /// No description provided for @archiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archiveAction;
+
+  /// No description provided for @requiredFieldError.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get requiredFieldError;
+
+  /// No description provided for @invalidNumberError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number'**
+  String get invalidNumberError;
+
+  /// No description provided for @percentageRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage must be between 0 and 100'**
+  String get percentageRangeError;
+
+  /// No description provided for @nonNegativeNumberError.
+  ///
+  /// In en, this message translates to:
+  /// **'Value must be 0 or greater'**
+  String get nonNegativeNumberError;
 }
 
 class _AppLocalizationsDelegate
