@@ -828,45 +828,48 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
 
   Widget _buildBillingFoundationsCard() {
     final l10n = context.l10n;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderWarm),
+        side: const BorderSide(color: AppColors.borderWarm),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.billingFoundationsTitle,
-            style: AppTextStyles.titleMedium.copyWith(color: AppColors.textCharcoal),
-          ),
-          const SizedBox(height: 8),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.local_shipping_outlined, color: AppColors.primaryEmerald),
-            title: Text(l10n.suppliersTitle),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => context.push(AppRoutes.suppliers),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.receipt_long_outlined, color: AppColors.primaryEmerald),
-            title: Text(l10n.taxesTitle),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => context.push(AppRoutes.taxes),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.discount_outlined, color: AppColors.primaryEmerald),
-            title: Text(l10n.discountsTitle),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => context.push(AppRoutes.discounts),
-          ),
-        ],
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.billingFoundationsTitle,
+              style: AppTextStyles.titleMedium.copyWith(color: AppColors.textCharcoal),
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.local_shipping_outlined, color: AppColors.primaryEmerald),
+              title: Text(l10n.suppliersTitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(AppRoutes.suppliers),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.receipt_long_outlined, color: AppColors.primaryEmerald),
+              title: Text(l10n.taxesTitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(AppRoutes.taxes),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.discount_outlined, color: AppColors.primaryEmerald),
+              title: Text(l10n.discountsTitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(AppRoutes.discounts),
+            ),
+          ],
+        ),
       ),
     );
   }
