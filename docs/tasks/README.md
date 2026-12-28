@@ -10,3 +10,4 @@
 | **Part 19** | Daily & Weekly Clinical Plan + Clinic Services + Visit Date Picker | `#13` | Merged (`main`) | [part-19-clinical-care-plan.md](./part-19-clinical-care-plan.md) |
 | **Part 20** | Per-User Locale Persistence & Cross-Device Sync | `#10` | Verified (`main`) | [part-20-user-locale-persistence.md](./part-20-user-locale-persistence.md) |
 | **Part 21** | Billing Foundations: Suppliers, Taxes & Discounts | — | Verified (`feat/billing-foundations`) | [part-21-billing-foundations.md](./part-21-billing-foundations.md) |
+| **Part 22** | Purchase Invoices & Stock Intake (Online-Only) | — | Completed (`feat/purchase-invoices`) | [part-22-purchase-invoices.md](./part-22-purchase-invoices.md) |

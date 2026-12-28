@@ -17,6 +17,7 @@ import '../features/reproductive/domain/repositories/reproductive_repository.dar
 import '../features/medications/data/medication_schedule_repository.dart';
 import '../features/care_plan/data/care_plan_repository.dart';
 import '../features/billing_foundations/data/billing_foundations_repository.dart';
+import '../features/billing_foundations/data/purchase_invoices_repository.dart';
 import '../features/notifications/data/services/medication_reminder_service.dart';
 import '../features/notifications/data/services/care_plan_reminder_service.dart';
 import '../features/notifications/data/services/unsigned_visit_reminder_service.dart';
@@ -46,6 +47,7 @@ class VetManagerApp extends StatefulWidget {
   final IMedicationScheduleRepository? medicationScheduleRepository;
   final ICarePlanRepository? carePlanRepository;
   final IBillingFoundationsRepository? billingFoundationsRepository;
+  final IPurchaseInvoicesRepository? purchaseInvoicesRepository;
   final INotificationRepository? notificationRepository;
   final IClinicSettingsRepository? clinicSettingsRepository;
   final NotificationCubit? notificationCubit;
@@ -67,6 +69,7 @@ class VetManagerApp extends StatefulWidget {
     this.medicationScheduleRepository,
     this.carePlanRepository,
     this.billingFoundationsRepository,
+    this.purchaseInvoicesRepository,
     this.notificationRepository,
     this.clinicSettingsRepository,
     this.notificationCubit,
@@ -221,6 +224,10 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
       if (widget.billingFoundationsRepository != null)
         RepositoryProvider<IBillingFoundationsRepository>.value(
           value: widget.billingFoundationsRepository!,
+        ),
+      if (widget.purchaseInvoicesRepository != null)
+        RepositoryProvider<IPurchaseInvoicesRepository>.value(
+          value: widget.purchaseInvoicesRepository!,
         ),
       if (widget.notificationRepository != null)
         RepositoryProvider<INotificationRepository>.value(

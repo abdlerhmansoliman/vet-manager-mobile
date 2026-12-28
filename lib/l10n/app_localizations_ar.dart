@@ -2143,4 +2143,288 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nonNegativeNumberError => 'القيمة يجب أن تكون 0 أو أكثر';
+
+  @override
+  String get purchasesTitle => 'فواتير الشراء';
+
+  @override
+  String get newPurchaseTitle => 'فاتورة شراء جديدة';
+
+  @override
+  String get editPurchaseTitle => 'تعديل فاتورة الشراء';
+
+  @override
+  String get purchaseDetailTitle => 'فاتورة الشراء';
+
+  @override
+  String get searchPurchasesHint => 'ابحث برقم الفاتورة أو المورد...';
+
+  @override
+  String get allFilter => 'الكل';
+
+  @override
+  String get purchaseStatusDraft => 'مسودة';
+
+  @override
+  String get purchaseStatusPosted => 'مرحلة';
+
+  @override
+  String get purchaseStatusCancelled => 'ملغاة';
+
+  @override
+  String get paymentStatusUnpaid => 'غير مدفوعة';
+
+  @override
+  String get paymentStatusPartial => 'مدفوعة جزئياً';
+
+  @override
+  String get paymentStatusPaid => 'مدفوعة';
+
+  @override
+  String get noPurchasesFound => 'لا توجد فواتير شراء';
+
+  @override
+  String get itemsCountLabel => 'بنود';
+
+  @override
+  String get retryAction => 'إعادة المحاولة';
+
+  @override
+  String get cancelAction => 'إلغاء';
+
+  @override
+  String get deleteAction => 'حذف';
+
+  @override
+  String get saveAction => 'حفظ';
+
+  @override
+  String get deleteDraftTitle => 'حذف المسودة';
+
+  @override
+  String get deleteDraftConfirm => 'هل أنت متأكد من حذف مسودة الفاتورة هذه؟';
+
+  @override
+  String get purchasePostedSuccess => 'تم ترحيل فاتورة الشراء واستلام المخزون';
+
+  @override
+  String get purchaseSavedSuccess => 'تم حفظ فاتورة الشراء كمسودة';
+
+  @override
+  String get purchaseDeletedSuccess => 'تم حذف مسودة فاتورة الشراء';
+
+  @override
+  String get postAndReceiveAction => 'ترحيل واستلام المخزون';
+
+  @override
+  String get recordPaymentAction => 'تسجيل دفعة';
+
+  @override
+  String get paymentAmount => 'مبلغ الدفعة';
+
+  @override
+  String get paymentExceedsRemainingError => 'المبلغ يتجاوز الرصيد المتبقي';
+
+  @override
+  String get paymentMethod => 'طريقة الدفع';
+
+  @override
+  String get paymentMethodCash => 'نقدي';
+
+  @override
+  String get paymentMethodBankTransfer => 'تحويل بنكي';
+
+  @override
+  String get paymentMethodCard => 'بطاقة';
+
+  @override
+  String get paymentMethodCheck => 'شيك';
+
+  @override
+  String get referenceNumber => 'رقم المرجع';
+
+  @override
+  String get paymentRecordedSuccess => 'تم تسجيل الدفعة بنجاح';
+
+  @override
+  String get invoiceItemsTitle => 'بنود الفاتورة';
+
+  @override
+  String get taxLabel => 'الضريبة';
+
+  @override
+  String get expiryDateLabel => 'تاريخ الانتهاء';
+
+  @override
+  String get paymentsHistoryTitle => 'سجل المدفوعات';
+
+  @override
+  String get noPaymentsRecorded => 'لا توجد مدفوعات مسجلة بعد';
+
+  @override
+  String get invoiceDateLabel => 'تاريخ الفاتورة';
+
+  @override
+  String get subtotalLabel => 'المجموع الفرعي';
+
+  @override
+  String get discountLabel => 'الخصم';
+
+  @override
+  String get totalAmountLabel => 'الإجمالي النهائي';
+
+  @override
+  String get paidAmountLabel => 'المبلغ المدفوع';
+
+  @override
+  String get remainingBalanceLabel => 'المبلغ المتبقي';
+
+  @override
+  String get searchMedicationHint => 'ابحث عن الدواء بالاسم أو الكود...';
+
+  @override
+  String get supplierRequiredError => 'يرجى اختيار المورد';
+
+  @override
+  String get invoiceItemsRequiredError => 'يرجى إضافة بند واحد على الأقل';
+
+  @override
+  String get batchAndExpiryRequiredError =>
+      'رقم التشغيلة وتاريخ الانتهاء مطلوبان للترحيل';
+
+  @override
+  String get selectSupplierHint => 'اختر المورد';
+
+  @override
+  String get supplierInvoiceNumberLabel => 'رقم فاتورة المورد';
+
+  @override
+  String get addMedicationAction => 'إضافة دواء';
+
+  @override
+  String get noItemsAddedYet =>
+      'لم تتم إضافة بنود بعد. اضغط إضافة دواء بالأعلى.';
+
+  @override
+  String get splitBatchAction => '+ تشغيلة أخرى';
+
+  @override
+  String get qtyContainersLabel => 'الكمية (عبوات)';
+
+  @override
+  String get unitPriceLabel => 'سعر العبوة';
+
+  @override
+  String get autoBatchAction => 'تلقائي';
+
+  @override
+  String get noTaxOption => 'بدون ضريبة (0%)';
+
+  @override
+  String get savedDiscountRuleLabel => 'قاعدة خصم محفوظة';
+
+  @override
+  String get manualDiscountOption => 'بدون / خصم يدوي';
+
+  @override
+  String get discountTypeLabel => 'نوع الخصم';
+
+  @override
+  String get noDiscountOption => 'بدون خصم';
+
+  @override
+  String get discountFixed => 'مبلغ ثابت';
+
+  @override
+  String get initialPaymentLabel => 'الدفعة الأولى (تُطبق عند الترحيل)';
+
+  @override
+  String get saveAsDraftAction => 'حفظ كمسودة';
+
+  @override
+  String get saveAndPostAction => 'حفظ وترحيل';
+
+  @override
+  String get paymentStatusLabel => 'حالة الدفع';
+
+  @override
+  String get deferredUnpaidLabel => 'مؤجل (غير مدفوعة)';
+
+  @override
+  String get paymentDueDateLabel => 'تاريخ الاستحقاق';
+
+  @override
+  String get inventoryProductsTitle => 'الأدوية والمنتجات';
+
+  @override
+  String get searchProductsHint => 'ابحث باسم الدواء أو الكود...';
+
+  @override
+  String get noProductsFound => 'لا توجد منتجات';
+
+  @override
+  String get productDetailsTitle => 'تفاصيل المنتج';
+
+  @override
+  String get editProductTitle => 'تعديل المنتج';
+
+  @override
+  String get currentBalanceLabel => 'الرصيد الحالي';
+
+  @override
+  String get reorderPointLabel => 'نقطة إعادة الطلب';
+
+  @override
+  String get defaultTaxLabel => 'الضريبة الافتراضية';
+
+  @override
+  String get defaultPurchasePriceLabel => 'سعر الشراء الافتراضي';
+
+  @override
+  String get sellingPriceLabel => 'سعر البيع';
+
+  @override
+  String get contentPerContainerLabel => 'المحتوى / العبوة';
+
+  @override
+  String get packageDescriptionLabel => 'وصف العبوة';
+
+  @override
+  String get baseUnitLabel => 'الوحدة الأساسية';
+
+  @override
+  String get skuLabel => 'كود الصنف (SKU)';
+
+  @override
+  String get productNameLabel => 'اسم الدواء / الصنف';
+
+  @override
+  String get recentMovementsTitle => 'أحدث حركات المخزون';
+
+  @override
+  String get noMovementsRecorded => 'لا توجد حركات مسجلة بعد';
+
+  @override
+  String get productUpdatedSuccess => 'تم تحديث بيانات المنتج بنجاح';
+
+  @override
+  String get lowStockLabel => 'نقص مخزون';
+
+  @override
+  String get movementStockIntake => 'توريد للمخزون';
+
+  @override
+  String get movementDispense => 'صرف';
+
+  @override
+  String get movementDoseAdministered => 'جرعة معطاة';
+
+  @override
+  String get movementWasteDiscard => 'هالك / إعدام';
+
+  @override
+  String get movementAuditAdjustment => 'تعديل تدقيقي';
+
+  @override
+  String get movementTransfer => 'نقل مخزون';
 }

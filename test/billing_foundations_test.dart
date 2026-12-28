@@ -139,11 +139,12 @@ class _FakeBillingRepo implements IBillingFoundationsRepository {
   @override
   Future<TaxItem> createTax({
     required String name,
+    String type = 'percentage',
     required double rate,
     String scope = 'both',
     bool isActive = true,
   }) async {
-    final item = TaxItem(id: 'tax-${taxes.length + 1}', name: name, rate: rate, scope: scope, isActive: isActive);
+    final item = TaxItem(id: 'tax-${taxes.length + 1}', name: name, type: type, rate: rate, scope: scope, isActive: isActive);
     taxes.add(item);
     return item;
   }
@@ -152,11 +153,12 @@ class _FakeBillingRepo implements IBillingFoundationsRepository {
   Future<TaxItem> updateTax({
     required String id,
     required String name,
+    String type = 'percentage',
     required double rate,
     required String scope,
     required bool isActive,
   }) async =>
-      TaxItem(id: id, name: name, rate: rate, scope: scope, isActive: isActive);
+      TaxItem(id: id, name: name, type: type, rate: rate, scope: scope, isActive: isActive);
 
   @override
   Future<void> archiveTax(String id) async {

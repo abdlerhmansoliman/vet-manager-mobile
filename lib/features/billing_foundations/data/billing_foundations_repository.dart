@@ -38,6 +38,7 @@ class SupplierItem {
 class TaxItem {
   final String id;
   final String name;
+  final String type;
   final double rate;
   final String scope;
   final bool isActive;
@@ -45,6 +46,7 @@ class TaxItem {
   const TaxItem({
     required this.id,
     required this.name,
+    this.type = 'percentage',
     required this.rate,
     required this.scope,
     required this.isActive,
@@ -54,6 +56,7 @@ class TaxItem {
     return TaxItem(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
+      type: json['type']?.toString() ?? 'percentage',
       rate: double.tryParse(json['rate']?.toString() ?? '') ?? 0.0,
       scope: json['scope']?.toString() ?? 'both',
       isActive: _parseBool(json['is_active'], fallback: true),
@@ -127,6 +130,7 @@ abstract class IBillingFoundationsRepository {
   Future<List<TaxItem>> fetchTaxes({String? scope, bool? activeOnly});
   Future<TaxItem> createTax({
     required String name,
+    String type = 'percentage',
     required double rate,
     String scope = 'both',
     bool isActive = true,
@@ -134,6 +138,7 @@ abstract class IBillingFoundationsRepository {
   Future<TaxItem> updateTax({
     required String id,
     required String name,
+    String type = 'percentage',
     required double rate,
     required String scope,
     required bool isActive,
@@ -257,6 +262,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
   @override
   Future<TaxItem> createTax({
     required String name,
+    String type = 'percentage',
     required double rate,
     String scope = 'both',
     bool isActive = true,
@@ -265,6 +271,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
       '/api/v1/taxes',
       data: {
         'name': name.trim(),
+        'type': type,
         'rate': rate,
         'scope': scope,
         'is_active': isActive,
@@ -277,6 +284,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
   Future<TaxItem> updateTax({
     required String id,
     required String name,
+    String type = 'percentage',
     required double rate,
     required String scope,
     required bool isActive,
@@ -285,6 +293,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
       '/api/v1/taxes/$id',
       data: {
         'name': name.trim(),
+        'type': type,
         'rate': rate,
         'scope': scope,
         'is_active': isActive,

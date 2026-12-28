@@ -2160,4 +2160,289 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nonNegativeNumberError => 'Value must be 0 or greater';
+
+  @override
+  String get purchasesTitle => 'Purchase Invoices';
+
+  @override
+  String get newPurchaseTitle => 'New Purchase Invoice';
+
+  @override
+  String get editPurchaseTitle => 'Edit Purchase Invoice';
+
+  @override
+  String get purchaseDetailTitle => 'Purchase Invoice';
+
+  @override
+  String get searchPurchasesHint => 'Search invoice # or supplier...';
+
+  @override
+  String get allFilter => 'All';
+
+  @override
+  String get purchaseStatusDraft => 'Draft';
+
+  @override
+  String get purchaseStatusPosted => 'Posted';
+
+  @override
+  String get purchaseStatusCancelled => 'Cancelled';
+
+  @override
+  String get paymentStatusUnpaid => 'Unpaid';
+
+  @override
+  String get paymentStatusPartial => 'Partial';
+
+  @override
+  String get paymentStatusPaid => 'Paid';
+
+  @override
+  String get noPurchasesFound => 'No purchase invoices found';
+
+  @override
+  String get itemsCountLabel => 'items';
+
+  @override
+  String get retryAction => 'Retry';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get saveAction => 'Save';
+
+  @override
+  String get deleteDraftTitle => 'Delete Draft';
+
+  @override
+  String get deleteDraftConfirm =>
+      'Are you sure you want to delete this draft invoice?';
+
+  @override
+  String get purchasePostedSuccess =>
+      'Purchase invoice posted and stock received';
+
+  @override
+  String get purchaseSavedSuccess => 'Purchase invoice saved as draft';
+
+  @override
+  String get purchaseDeletedSuccess => 'Draft purchase invoice deleted';
+
+  @override
+  String get postAndReceiveAction => 'Post & Receive Stock';
+
+  @override
+  String get recordPaymentAction => 'Record Payment';
+
+  @override
+  String get paymentAmount => 'Payment Amount';
+
+  @override
+  String get paymentExceedsRemainingError => 'Amount exceeds remaining balance';
+
+  @override
+  String get paymentMethod => 'Payment Method';
+
+  @override
+  String get paymentMethodCash => 'Cash';
+
+  @override
+  String get paymentMethodBankTransfer => 'Bank Transfer';
+
+  @override
+  String get paymentMethodCard => 'Card';
+
+  @override
+  String get paymentMethodCheck => 'Check';
+
+  @override
+  String get referenceNumber => 'Reference Number';
+
+  @override
+  String get paymentRecordedSuccess => 'Payment recorded successfully';
+
+  @override
+  String get invoiceItemsTitle => 'Invoice Items';
+
+  @override
+  String get taxLabel => 'Tax';
+
+  @override
+  String get expiryDateLabel => 'Expiry Date';
+
+  @override
+  String get paymentsHistoryTitle => 'Payments History';
+
+  @override
+  String get noPaymentsRecorded => 'No payments recorded yet';
+
+  @override
+  String get invoiceDateLabel => 'Invoice Date';
+
+  @override
+  String get subtotalLabel => 'Subtotal';
+
+  @override
+  String get discountLabel => 'Discount';
+
+  @override
+  String get totalAmountLabel => 'Total Amount';
+
+  @override
+  String get paidAmountLabel => 'Paid Amount';
+
+  @override
+  String get remainingBalanceLabel => 'Remaining Balance';
+
+  @override
+  String get searchMedicationHint => 'Search medication by name or SKU...';
+
+  @override
+  String get supplierRequiredError => 'Please select a supplier';
+
+  @override
+  String get invoiceItemsRequiredError => 'Please add at least one item';
+
+  @override
+  String get batchAndExpiryRequiredError =>
+      'Batch number and expiry date are required to post';
+
+  @override
+  String get selectSupplierHint => 'Select Supplier';
+
+  @override
+  String get supplierInvoiceNumberLabel => 'Supplier Invoice #';
+
+  @override
+  String get addMedicationAction => 'Add Medication';
+
+  @override
+  String get noItemsAddedYet => 'No items added yet. Tap Add Medication above.';
+
+  @override
+  String get splitBatchAction => '+ Split Batch';
+
+  @override
+  String get qtyContainersLabel => 'Qty (Containers)';
+
+  @override
+  String get unitPriceLabel => 'Container Price';
+
+  @override
+  String get autoBatchAction => 'Auto';
+
+  @override
+  String get noTaxOption => 'No Tax (0%)';
+
+  @override
+  String get savedDiscountRuleLabel => 'Saved Discount Rule';
+
+  @override
+  String get manualDiscountOption => 'None / Manual Discount';
+
+  @override
+  String get discountTypeLabel => 'Discount Type';
+
+  @override
+  String get noDiscountOption => 'No Discount';
+
+  @override
+  String get discountFixed => 'Fixed Amount';
+
+  @override
+  String get initialPaymentLabel => 'Initial Payment (Applied when Posted)';
+
+  @override
+  String get saveAsDraftAction => 'Save as Draft';
+
+  @override
+  String get saveAndPostAction => 'Save & Post';
+
+  @override
+  String get paymentStatusLabel => 'Payment Status';
+
+  @override
+  String get deferredUnpaidLabel => 'Deferred (Unpaid)';
+
+  @override
+  String get paymentDueDateLabel => 'Due Date';
+
+  @override
+  String get inventoryProductsTitle => 'Pharmacy & Products';
+
+  @override
+  String get searchProductsHint => 'Search product by name or SKU...';
+
+  @override
+  String get noProductsFound => 'No products found';
+
+  @override
+  String get productDetailsTitle => 'Product Details';
+
+  @override
+  String get editProductTitle => 'Edit Product';
+
+  @override
+  String get currentBalanceLabel => 'Current Balance';
+
+  @override
+  String get reorderPointLabel => 'Reorder Point';
+
+  @override
+  String get defaultTaxLabel => 'Default Tax';
+
+  @override
+  String get defaultPurchasePriceLabel => 'Default Purchase Price';
+
+  @override
+  String get sellingPriceLabel => 'Selling Price';
+
+  @override
+  String get contentPerContainerLabel => 'Content / Container';
+
+  @override
+  String get packageDescriptionLabel => 'Package Description';
+
+  @override
+  String get baseUnitLabel => 'Base Unit';
+
+  @override
+  String get skuLabel => 'SKU / Code';
+
+  @override
+  String get productNameLabel => 'Product Name';
+
+  @override
+  String get recentMovementsTitle => 'Recent Stock Movements';
+
+  @override
+  String get noMovementsRecorded => 'No movements recorded yet';
+
+  @override
+  String get productUpdatedSuccess => 'Product updated successfully';
+
+  @override
+  String get lowStockLabel => 'Low Stock';
+
+  @override
+  String get movementStockIntake => 'Stock Intake';
+
+  @override
+  String get movementDispense => 'Dispense';
+
+  @override
+  String get movementDoseAdministered => 'Dose Administered';
+
+  @override
+  String get movementWasteDiscard => 'Waste / Discard';
+
+  @override
+  String get movementAuditAdjustment => 'Audit Adjustment';
+
+  @override
+  String get movementTransfer => 'Transfer';
 }

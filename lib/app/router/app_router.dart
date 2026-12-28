@@ -31,6 +31,12 @@ import '../../features/care_plan/presentation/screens/clinical_plan_screen.dart'
 import '../../features/billing_foundations/presentation/screens/suppliers_screen.dart';
 import '../../features/billing_foundations/presentation/screens/taxes_screen.dart';
 import '../../features/billing_foundations/presentation/screens/discounts_screen.dart';
+import '../../features/billing_foundations/presentation/screens/purchases_screen.dart';
+import '../../features/billing_foundations/presentation/screens/purchase_form_screen.dart';
+import '../../features/billing_foundations/presentation/screens/purchase_detail_screen.dart';
+import '../../features/billing_foundations/presentation/screens/products_screen.dart';
+import '../../features/billing_foundations/presentation/screens/product_detail_screen.dart';
+import '../../features/billing_foundations/presentation/screens/product_edit_screen.dart';
 import '../../features/auth/data/auth_repository.dart';
 
 abstract class AppRoutes {
@@ -57,6 +63,17 @@ abstract class AppRoutes {
   static const String suppliers = '/suppliers';
   static const String taxes = '/taxes';
   static const String discounts = '/discounts';
+  static const String purchases = '/purchases';
+  static const String purchaseCreate = '/purchases/create';
+  static const String purchaseDetailRoute = '/purchases/:id';
+  static String purchaseDetail(String id) => '/purchases/$id';
+  static const String purchaseEditRoute = '/purchases/:id/edit';
+  static String purchaseEdit(String id) => '/purchases/$id/edit';
+  static const String products = '/products';
+  static const String productDetailRoute = '/products/:id';
+  static String productDetail(String id) => '/products/$id';
+  static const String productEditRoute = '/products/:id/edit';
+  static String productEdit(String id) => '/products/$id/edit';
   static const String home = '/';
 }
 
@@ -326,6 +343,42 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.discounts,
         builder: (context, state) => const DiscountsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.purchases,
+        builder: (context, state) => const PurchasesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.purchaseCreate,
+        builder: (context, state) => const PurchaseFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.purchaseDetailRoute,
+        builder: (context, state) => PurchaseDetailScreen(
+          invoiceId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.purchaseEditRoute,
+        builder: (context, state) => PurchaseFormScreen(
+          invoiceId: state.pathParameters['id'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.products,
+        builder: (context, state) => const ProductsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.productDetailRoute,
+        builder: (context, state) => ProductDetailScreen(
+          productId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.productEditRoute,
+        builder: (context, state) => ProductEditScreen(
+          productId: state.pathParameters['id']!,
+        ),
       ),
       GoRoute(
         path: AppRoutes.deleteAccount,

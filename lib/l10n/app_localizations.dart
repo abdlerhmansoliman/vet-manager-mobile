@@ -4249,6 +4249,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Value must be 0 or greater'**
   String get nonNegativeNumberError;
+
+  /// No description provided for @purchasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Invoices'**
+  String get purchasesTitle;
+
+  /// No description provided for @newPurchaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Purchase Invoice'**
+  String get newPurchaseTitle;
+
+  /// No description provided for @editPurchaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Purchase Invoice'**
+  String get editPurchaseTitle;
+
+  /// No description provided for @purchaseDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Invoice'**
+  String get purchaseDetailTitle;
+
+  /// No description provided for @searchPurchasesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search invoice # or supplier...'**
+  String get searchPurchasesHint;
+
+  /// No description provided for @allFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allFilter;
+
+  /// No description provided for @purchaseStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get purchaseStatusDraft;
+
+  /// No description provided for @purchaseStatusPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get purchaseStatusPosted;
+
+  /// No description provided for @purchaseStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get purchaseStatusCancelled;
+
+  /// No description provided for @paymentStatusUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get paymentStatusUnpaid;
+
+  /// No description provided for @paymentStatusPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get paymentStatusPartial;
+
+  /// No description provided for @paymentStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paymentStatusPaid;
+
+  /// No description provided for @noPurchasesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchase invoices found'**
+  String get noPurchasesFound;
+
+  /// No description provided for @itemsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'items'**
+  String get itemsCountLabel;
+
+  /// No description provided for @retryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryAction;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// No description provided for @saveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveAction;
+
+  /// No description provided for @deleteDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Draft'**
+  String get deleteDraftTitle;
+
+  /// No description provided for @deleteDraftConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this draft invoice?'**
+  String get deleteDraftConfirm;
+
+  /// No description provided for @purchasePostedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase invoice posted and stock received'**
+  String get purchasePostedSuccess;
+
+  /// No description provided for @purchaseSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase invoice saved as draft'**
+  String get purchaseSavedSuccess;
+
+  /// No description provided for @purchaseDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft purchase invoice deleted'**
+  String get purchaseDeletedSuccess;
+
+  /// No description provided for @postAndReceiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Post & Receive Stock'**
+  String get postAndReceiveAction;
+
+  /// No description provided for @recordPaymentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Payment'**
+  String get recordPaymentAction;
+
+  /// No description provided for @paymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Amount'**
+  String get paymentAmount;
+
+  /// No description provided for @paymentExceedsRemainingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount exceeds remaining balance'**
+  String get paymentExceedsRemainingError;
+
+  /// No description provided for @paymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get paymentMethod;
+
+  /// No description provided for @paymentMethodCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentMethodCash;
+
+  /// No description provided for @paymentMethodBankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Transfer'**
+  String get paymentMethodBankTransfer;
+
+  /// No description provided for @paymentMethodCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get paymentMethodCard;
+
+  /// No description provided for @paymentMethodCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get paymentMethodCheck;
+
+  /// No description provided for @referenceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference Number'**
+  String get referenceNumber;
+
+  /// No description provided for @paymentRecordedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded successfully'**
+  String get paymentRecordedSuccess;
+
+  /// No description provided for @invoiceItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice Items'**
+  String get invoiceItemsTitle;
+
+  /// No description provided for @taxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get taxLabel;
+
+  /// No description provided for @expiryDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry Date'**
+  String get expiryDateLabel;
+
+  /// No description provided for @paymentsHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments History'**
+  String get paymentsHistoryTitle;
+
+  /// No description provided for @noPaymentsRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments recorded yet'**
+  String get noPaymentsRecorded;
+
+  /// No description provided for @invoiceDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice Date'**
+  String get invoiceDateLabel;
+
+  /// No description provided for @subtotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotalLabel;
+
+  /// No description provided for @discountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get discountLabel;
+
+  /// No description provided for @totalAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Amount'**
+  String get totalAmountLabel;
+
+  /// No description provided for @paidAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid Amount'**
+  String get paidAmountLabel;
+
+  /// No description provided for @remainingBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Balance'**
+  String get remainingBalanceLabel;
+
+  /// No description provided for @searchMedicationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search medication by name or SKU...'**
+  String get searchMedicationHint;
+
+  /// No description provided for @supplierRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a supplier'**
+  String get supplierRequiredError;
+
+  /// No description provided for @invoiceItemsRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add at least one item'**
+  String get invoiceItemsRequiredError;
+
+  /// No description provided for @batchAndExpiryRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch number and expiry date are required to post'**
+  String get batchAndExpiryRequiredError;
+
+  /// No description provided for @selectSupplierHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Supplier'**
+  String get selectSupplierHint;
+
+  /// No description provided for @supplierInvoiceNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier Invoice #'**
+  String get supplierInvoiceNumberLabel;
+
+  /// No description provided for @addMedicationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Medication'**
+  String get addMedicationAction;
+
+  /// No description provided for @noItemsAddedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No items added yet. Tap Add Medication above.'**
+  String get noItemsAddedYet;
+
+  /// No description provided for @splitBatchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Split Batch'**
+  String get splitBatchAction;
+
+  /// No description provided for @qtyContainersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty (Containers)'**
+  String get qtyContainersLabel;
+
+  /// No description provided for @unitPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Container Price'**
+  String get unitPriceLabel;
+
+  /// No description provided for @autoBatchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get autoBatchAction;
+
+  /// No description provided for @noTaxOption.
+  ///
+  /// In en, this message translates to:
+  /// **'No Tax (0%)'**
+  String get noTaxOption;
+
+  /// No description provided for @savedDiscountRuleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Discount Rule'**
+  String get savedDiscountRuleLabel;
+
+  /// No description provided for @manualDiscountOption.
+  ///
+  /// In en, this message translates to:
+  /// **'None / Manual Discount'**
+  String get manualDiscountOption;
+
+  /// No description provided for @discountTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount Type'**
+  String get discountTypeLabel;
+
+  /// No description provided for @noDiscountOption.
+  ///
+  /// In en, this message translates to:
+  /// **'No Discount'**
+  String get noDiscountOption;
+
+  /// No description provided for @discountFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed Amount'**
+  String get discountFixed;
+
+  /// No description provided for @initialPaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial Payment (Applied when Posted)'**
+  String get initialPaymentLabel;
+
+  /// No description provided for @saveAsDraftAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Draft'**
+  String get saveAsDraftAction;
+
+  /// No description provided for @saveAndPostAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Post'**
+  String get saveAndPostAction;
+
+  /// No description provided for @paymentStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Status'**
+  String get paymentStatusLabel;
+
+  /// No description provided for @deferredUnpaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deferred (Unpaid)'**
+  String get deferredUnpaidLabel;
+
+  /// No description provided for @paymentDueDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due Date'**
+  String get paymentDueDateLabel;
+
+  /// No description provided for @inventoryProductsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy & Products'**
+  String get inventoryProductsTitle;
+
+  /// No description provided for @searchProductsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search product by name or SKU...'**
+  String get searchProductsHint;
+
+  /// No description provided for @noProductsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No products found'**
+  String get noProductsFound;
+
+  /// No description provided for @productDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Details'**
+  String get productDetailsTitle;
+
+  /// No description provided for @editProductTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Product'**
+  String get editProductTitle;
+
+  /// No description provided for @currentBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Balance'**
+  String get currentBalanceLabel;
+
+  /// No description provided for @reorderPointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder Point'**
+  String get reorderPointLabel;
+
+  /// No description provided for @defaultTaxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Tax'**
+  String get defaultTaxLabel;
+
+  /// No description provided for @defaultPurchasePriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Purchase Price'**
+  String get defaultPurchasePriceLabel;
+
+  /// No description provided for @sellingPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling Price'**
+  String get sellingPriceLabel;
+
+  /// No description provided for @contentPerContainerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Content / Container'**
+  String get contentPerContainerLabel;
+
+  /// No description provided for @packageDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Package Description'**
+  String get packageDescriptionLabel;
+
+  /// No description provided for @baseUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Base Unit'**
+  String get baseUnitLabel;
+
+  /// No description provided for @skuLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU / Code'**
+  String get skuLabel;
+
+  /// No description provided for @productNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Name'**
+  String get productNameLabel;
+
+  /// No description provided for @recentMovementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Stock Movements'**
+  String get recentMovementsTitle;
+
+  /// No description provided for @noMovementsRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No movements recorded yet'**
+  String get noMovementsRecorded;
+
+  /// No description provided for @productUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Product updated successfully'**
+  String get productUpdatedSuccess;
+
+  /// No description provided for @lowStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock'**
+  String get lowStockLabel;
+
+  /// No description provided for @movementStockIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Intake'**
+  String get movementStockIntake;
+
+  /// No description provided for @movementDispense.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispense'**
+  String get movementDispense;
+
+  /// No description provided for @movementDoseAdministered.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose Administered'**
+  String get movementDoseAdministered;
+
+  /// No description provided for @movementWasteDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste / Discard'**
+  String get movementWasteDiscard;
+
+  /// No description provided for @movementAuditAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit Adjustment'**
+  String get movementAuditAdjustment;
+
+  /// No description provided for @movementTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get movementTransfer;
 }
 
 class _AppLocalizationsDelegate

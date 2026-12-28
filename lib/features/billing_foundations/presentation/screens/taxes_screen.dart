@@ -3,20 +3,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/errors/clinical_error_formatter.dart';
 import '../../../../core/localization/l10n_extensions.dart';
+import '../../../../core/utils/positive_number_formatter.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../settings/data/clinic_settings_repository.dart';
 import '../../../staff_profile/domain/entities/staff_entity.dart';
 import '../../data/billing_foundations_repository.dart';
 
 class TaxesScreen extends StatefulWidget {
   final IBillingFoundationsRepository? repository;
   final bool? canManageBilling;
+  final String? currency;
 
   const TaxesScreen({
     super.key,
     this.repository,
     this.canManageBilling,
+    this.currency,
   });
 
   @override
@@ -28,11 +32,25 @@ class _TaxesScreenState extends State<TaxesScreen> {
   bool _isLoading = true;
   String? _error;
   String _scopeFilter = 'all';
+  late String _currency;
 
   @override
   void initState() {
     super.initState();
+    _currency = widget.currency ?? 'USD';
+    _resolveCurrency();
     _loadTaxes();
+  }
+
+  Future<void> _resolveCurrency() async {
+    if (widget.currency != null) return;
+    try {
+      final settingsRepo = RepositoryProvider.of<IClinicSettingsRepository>(context);
+      final settings = await settingsRepo.getSettings();
+      if (mounted && settings.currency.isNotEmpty) {
+        setState(() => _currency = settings.currency);
+      }
+    } catch (_) {}
   }
 
   IBillingFoundationsRepository get _repo =>
@@ -210,7 +228,9 @@ class _TaxesScreenState extends State<TaxesScreen> {
                 runSpacing: 4,
                 children: [
                   Text(
-                    '${tax.rate.toStringAsFixed(2)}%',
+                    tax.type == 'fixed'
+                        ? '${tax.rate.toStringAsFixed(2)} $_currency'
+                        : '${tax.rate.toStringAsFixed(2)}%',
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.primaryEmerald,
@@ -268,6 +288,7 @@ class _TaxesScreenState extends State<TaxesScreen> {
     final rateCtrl = TextEditingController(
       text: existing != null ? existing.rate.toStringAsFixed(2) : '14.00',
     );
+    var type = existing?.type ?? 'percentage';
     var scope = existing?.scope ?? 'both';
     var isActive = existing?.isActive ?? true;
 
@@ -306,14 +327,36 @@ class _TaxesScreenState extends State<TaxesScreen> {
                           (v == null || v.trim().isEmpty) ? l10n.requiredFieldError : null,
                     ),
                     const SizedBox(height: 10),
+                    DropdownButtonFormField<String>(
+                      initialValue: type,
+                      decoration: InputDecoration(labelText: l10n.discountType),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'percentage',
+                          child: Text('${l10n.discountPercentage} (%)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'fixed',
+                          child: Text('${l10n.discountFixedAmount} ($_currency)'),
+                        ),
+                      ],
+                      onChanged: (v) => setSheetState(() => type = v ?? 'percentage'),
+                    ),
+                    const SizedBox(height: 10),
                     TextFormField(
                       controller: rateCtrl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(labelText: '${l10n.taxRatePercent} *'),
+                      inputFormatters: [PositiveDecimalInputFormatter(decimalRange: 2)],
+                      decoration: InputDecoration(
+                        labelText: '${type == 'fixed' ? l10n.discountValue : l10n.taxRatePercent} *',
+                      ),
                       validator: (v) {
                         final parsed = double.tryParse((v ?? '').trim());
                         if (parsed == null) return l10n.invalidNumberError;
-                        if (parsed < 0 || parsed > 100) return l10n.percentageRangeError;
+                        if (type == 'percentage' && (parsed < 0 || parsed > 100)) {
+                          return l10n.percentageRangeError;
+                        }
+                        if (parsed < 0) return l10n.nonNegativeNumberError;
                         return null;
                       },
                     ),
@@ -344,6 +387,7 @@ class _TaxesScreenState extends State<TaxesScreen> {
                           if (existing == null) {
                             await _repo.createTax(
                               name: nameCtrl.text,
+                              type: type,
                               rate: parsedRate,
                               scope: scope,
                               isActive: isActive,
@@ -352,6 +396,7 @@ class _TaxesScreenState extends State<TaxesScreen> {
                             await _repo.updateTax(
                               id: existing.id,
                               name: nameCtrl.text,
+                              type: type,
                               rate: parsedRate,
                               scope: scope,
                               isActive: isActive,

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/errors/clinical_error_formatter.dart';
 import '../../../../core/localization/l10n_extensions.dart';
+import '../../../../core/utils/positive_number_formatter.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -340,6 +341,7 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
                     TextFormField(
                       controller: valueCtrl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [PositiveDecimalInputFormatter(decimalRange: 2)],
                       decoration: InputDecoration(labelText: '${l10n.discountValue} *'),
                       validator: (v) {
                         final parsed = double.tryParse((v ?? '').trim());
