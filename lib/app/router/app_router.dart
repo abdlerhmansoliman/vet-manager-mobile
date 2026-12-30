@@ -34,6 +34,9 @@ import '../../features/billing_foundations/presentation/screens/discounts_screen
 import '../../features/billing_foundations/presentation/screens/purchases_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchase_form_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchase_detail_screen.dart';
+import '../../features/billing_foundations/presentation/screens/sales_screen.dart';
+import '../../features/billing_foundations/presentation/screens/sales_form_screen.dart';
+import '../../features/billing_foundations/presentation/screens/sales_detail_screen.dart';
 import '../../features/billing_foundations/presentation/screens/products_screen.dart';
 import '../../features/billing_foundations/presentation/screens/product_detail_screen.dart';
 import '../../features/billing_foundations/presentation/screens/product_edit_screen.dart';
@@ -69,6 +72,12 @@ abstract class AppRoutes {
   static String purchaseDetail(String id) => '/purchases/$id';
   static const String purchaseEditRoute = '/purchases/:id/edit';
   static String purchaseEdit(String id) => '/purchases/$id/edit';
+  static const String sales = '/sales';
+  static const String saleCreate = '/sales/create';
+  static const String saleDetailRoute = '/sales/:id';
+  static String saleDetail(String id) => '/sales/$id';
+  static const String saleEditRoute = '/sales/:id/edit';
+  static String saleEdit(String id) => '/sales/$id/edit';
   static const String products = '/products';
   static const String productDetailRoute = '/products/:id';
   static String productDetail(String id) => '/products/$id';
@@ -361,6 +370,28 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.purchaseEditRoute,
         builder: (context, state) => PurchaseFormScreen(
+          invoiceId: state.pathParameters['id'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sales,
+        builder: (context, state) => const SalesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.saleCreate,
+        builder: (context, state) => SalesFormScreen(
+          initialCaseId: state.uri.queryParameters['case_id'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.saleDetailRoute,
+        builder: (context, state) => SalesDetailScreen(
+          invoiceId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.saleEditRoute,
+        builder: (context, state) => SalesFormScreen(
           invoiceId: state.pathParameters['id'],
         ),
       ),

@@ -2427,4 +2427,95 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get movementTransfer => 'نقل مخزون';
+
+  @override
+  String get salesInvoicesTitle => 'فواتير المبيعات';
+
+  @override
+  String get casesPendingBilling => 'حالات بانتظار الفوترة';
+
+  @override
+  String get newSalesInvoice => 'فاتورة جديدة';
+
+  @override
+  String get editSalesInvoice => 'تعديل فاتورة المبيعات';
+
+  @override
+  String get searchSalesHint => 'رقم الفاتورة، العميل، أو رقم الحالة...';
+
+  @override
+  String get invoiceStatusDraft => 'مسودة';
+
+  @override
+  String get invoiceStatusPosted => 'مرحّلة';
+
+  @override
+  String get noSalesInvoicesYet => 'لا توجد فواتير مبيعات بعد';
+
+  @override
+  String get noCasesPendingBilling => 'لا توجد حالات بانتظار الفوترة';
+
+  @override
+  String get unbilledItemsLabel => 'بند غير مفوتر';
+
+  @override
+  String get billCaseAction => 'فوترة الحالة';
+
+  @override
+  String get salesFormValidationError =>
+      'اختر العميل وأضف بنداً واحداً على الأقل.';
+
+  @override
+  String get salesInvoiceSavedSuccess => 'تم حفظ فاتورة المبيعات كمسودة';
+
+  @override
+  String get salesInvoicePostedSuccess => 'تم ترحيل فاتورة المبيعات بنجاح';
+
+  @override
+  String get clientLabel => 'العميل';
+
+  @override
+  String get patientLabel => 'المريض';
+
+  @override
+  String get caseLabel => 'الحالة';
+
+  @override
+  String get dateLabel => 'التاريخ';
+
+  @override
+  String get addServiceAction => 'إضافة خدمة';
+
+  @override
+  String get addPharmacyBoxAction => 'إضافة دواء';
+
+  @override
+  String get quantityLabel => 'الكمية';
+
+  @override
+  String get noTaxLabel => 'بدون ضريبة (0%)';
+
+  @override
+  String get noneLabel => 'بدون';
+
+  @override
+  String get paidInFullLabel => 'مدفوعة بالكامل';
+
+  @override
+  String get partialPaymentLabel => 'دفعة جزئية';
+
+  @override
+  String get grandTotalLabel => 'الإجمالي النهائي';
+
+  @override
+  String get saveDraftAction => 'حفظ كمسودة';
+
+  @override
+  String get postInvoiceAction => 'ترحيل الفاتورة';
+
+  @override
+  String get amountLabel => 'المبلغ';
+
+  @override
+  String get paymentMethodLabel => 'طريقة الدفع';
 }

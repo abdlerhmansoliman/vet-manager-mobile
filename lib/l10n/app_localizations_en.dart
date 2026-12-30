@@ -2445,4 +2445,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movementTransfer => 'Transfer';
+
+  @override
+  String get salesInvoicesTitle => 'Sales Invoices';
+
+  @override
+  String get casesPendingBilling => 'Pending Cases';
+
+  @override
+  String get newSalesInvoice => 'New Sale';
+
+  @override
+  String get editSalesInvoice => 'Edit Sales Invoice';
+
+  @override
+  String get searchSalesHint => 'Invoice #, client, or case #...';
+
+  @override
+  String get invoiceStatusDraft => 'Draft';
+
+  @override
+  String get invoiceStatusPosted => 'Posted';
+
+  @override
+  String get noSalesInvoicesYet => 'No sales invoices yet';
+
+  @override
+  String get noCasesPendingBilling => 'No cases pending billing';
+
+  @override
+  String get unbilledItemsLabel => 'unbilled item(s)';
+
+  @override
+  String get billCaseAction => 'Bill Case';
+
+  @override
+  String get salesFormValidationError =>
+      'Select a client and add at least one item.';
+
+  @override
+  String get salesInvoiceSavedSuccess => 'Sales invoice saved as draft';
+
+  @override
+  String get salesInvoicePostedSuccess => 'Sales invoice posted successfully';
+
+  @override
+  String get clientLabel => 'Client';
+
+  @override
+  String get patientLabel => 'Patient';
+
+  @override
+  String get caseLabel => 'Case';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get addServiceAction => 'Add Service';
+
+  @override
+  String get addPharmacyBoxAction => 'Add Medicine';
+
+  @override
+  String get quantityLabel => 'Quantity';
+
+  @override
+  String get noTaxLabel => 'No Tax (0%)';
+
+  @override
+  String get noneLabel => 'None';
+
+  @override
+  String get paidInFullLabel => 'Paid in Full';
+
+  @override
+  String get partialPaymentLabel => 'Partial Payment';
+
+  @override
+  String get grandTotalLabel => 'Grand Total';
+
+  @override
+  String get saveDraftAction => 'Save Draft';
+
+  @override
+  String get postInvoiceAction => 'Post Invoice';
+
+  @override
+  String get amountLabel => 'Amount';
+
+  @override
+  String get paymentMethodLabel => 'Payment Method';
 }
