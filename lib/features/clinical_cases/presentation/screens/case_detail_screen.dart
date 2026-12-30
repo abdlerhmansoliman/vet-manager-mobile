@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
+import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_styles.dart';
 import '../../../../core/errors/app_exceptions.dart';
@@ -275,6 +277,12 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
               ),
             ),
             actions: [
+              IconButton(
+                key: const Key('bill_case_button'),
+                icon: const Icon(Icons.receipt_long_outlined, color: AppColors.primaryEmerald),
+                tooltip: context.l10n.billCaseAction,
+                onPressed: () => context.push('${AppRoutes.saleCreate}?case_id=${summary.id}'),
+              ),
               IconButton(
                 key: const Key('open_case_summary_button'),
                 icon: const Icon(Icons.analytics_outlined, color: AppColors.primaryEmerald),

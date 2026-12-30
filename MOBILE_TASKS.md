@@ -508,3 +508,14 @@
 
 
 
+
+### Part 23: Sales Invoices (Clinical Case & Pharmacy Billing — Online-Only)
+- **Branch:** `feat/sales-invoices` → merged into `main`
+- **Architecture:** Online-only billing feature (excluded from Drift SQLite and `/api/v1/sync/*`). Pre-flushes pending `SyncManager.syncNow()` mutations when opening a case for billing while online so newly administered offline doses appear immediately.
+- **Key Files:**
+  - `lib/features/billing_foundations/data/sales_invoices_repository.dart`: `SalesInvoiceModel`, `SalesInvoiceItemModel`, `UnbilledCaseSummaryModel`, `SalesServiceOption`, `SalesClientOption`, and `/api/v1/sales/*` endpoints.
+  - `lib/features/billing_foundations/presentation/screens/sales_screen.dart`: Invoices list + Pending Cases tab (`unbilledCases`).
+  - `lib/features/billing_foundations/presentation/screens/sales_form_screen.dart`: Auto-loads unbilled doses & completed care tasks, supports adding services & take-home pharmacy boxes (`PositiveIntInputFormatter`), per-line tax, discount, and default `paid` payment mode (`paid|partial|unpaid`).
+  - `lib/features/billing_foundations/presentation/screens/sales_detail_screen.dart`: Invoice summary, Post Draft, Delete Draft, and Record Payment modal.
+  - Wired into `main.dart`, `app.dart`, `app_router.dart`, `doctor_profile_screen.dart`, `case_detail_screen.dart`, and EN/AR ARB (`flutter gen-l10n`).
+- **Verification:** `flutter analyze` (0 issues) & `flutter test` (`386/386` passed including `test/sales_invoices_test.dart`).

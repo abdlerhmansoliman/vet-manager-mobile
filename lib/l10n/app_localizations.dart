@@ -4813,6 +4813,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transfer'**
   String get movementTransfer;
+
+  /// No description provided for @salesInvoicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Invoices'**
+  String get salesInvoicesTitle;
+
+  /// No description provided for @casesPendingBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Cases'**
+  String get casesPendingBilling;
+
+  /// No description provided for @newSalesInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'New Sale'**
+  String get newSalesInvoice;
+
+  /// No description provided for @editSalesInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Sales Invoice'**
+  String get editSalesInvoice;
+
+  /// No description provided for @searchSalesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice #, client, or case #...'**
+  String get searchSalesHint;
+
+  /// No description provided for @invoiceStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get invoiceStatusDraft;
+
+  /// No description provided for @invoiceStatusPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get invoiceStatusPosted;
+
+  /// No description provided for @noSalesInvoicesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales invoices yet'**
+  String get noSalesInvoicesYet;
+
+  /// No description provided for @noCasesPendingBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'No cases pending billing'**
+  String get noCasesPendingBilling;
+
+  /// No description provided for @unbilledItemsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'unbilled item(s)'**
+  String get unbilledItemsLabel;
+
+  /// No description provided for @billCaseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill Case'**
+  String get billCaseAction;
+
+  /// No description provided for @salesFormValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a client and add at least one item.'**
+  String get salesFormValidationError;
+
+  /// No description provided for @salesInvoiceSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales invoice saved as draft'**
+  String get salesInvoiceSavedSuccess;
+
+  /// No description provided for @salesInvoicePostedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales invoice posted successfully'**
+  String get salesInvoicePostedSuccess;
+
+  /// No description provided for @clientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get clientLabel;
+
+  /// No description provided for @patientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient'**
+  String get patientLabel;
+
+  /// No description provided for @caseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Case'**
+  String get caseLabel;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
+  /// No description provided for @addServiceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Service'**
+  String get addServiceAction;
+
+  /// No description provided for @addPharmacyBoxAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Medicine'**
+  String get addPharmacyBoxAction;
+
+  /// No description provided for @quantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantityLabel;
+
+  /// No description provided for @noTaxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No Tax (0%)'**
+  String get noTaxLabel;
+
+  /// No description provided for @noneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noneLabel;
+
+  /// No description provided for @paidInFullLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in Full'**
+  String get paidInFullLabel;
+
+  /// No description provided for @partialPaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial Payment'**
+  String get partialPaymentLabel;
+
+  /// No description provided for @grandTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Total'**
+  String get grandTotalLabel;
+
+  /// No description provided for @saveDraftAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Draft'**
+  String get saveDraftAction;
+
+  /// No description provided for @postInvoiceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Invoice'**
+  String get postInvoiceAction;
+
+  /// No description provided for @amountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountLabel;
+
+  /// No description provided for @paymentMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get paymentMethodLabel;
 }
 
 class _AppLocalizationsDelegate
