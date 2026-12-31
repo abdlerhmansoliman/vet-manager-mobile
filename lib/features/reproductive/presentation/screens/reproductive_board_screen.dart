@@ -148,7 +148,7 @@ class _ReproductiveBoardScreenState extends State<ReproductiveBoardScreen> {
                       child: _KpiCard(
                         label: l10n.reproActiveMonitoring,
                         count: _kpis.activeMonitoring,
-                        color: Colors.teal.shade700,
+                        color: AppColors.primaryEmerald,
                         selected: _statusFilter == 'monitoring',
                         onTap: () => setState(() {
                           _statusFilter = _statusFilter == 'monitoring' ? null : 'monitoring';

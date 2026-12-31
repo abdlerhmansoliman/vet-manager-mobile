@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_manager_mobile/features/billing_foundations/data/billing_foundations_repository.dart';
+import 'package:vet_manager_mobile/features/billing_foundations/data/purchase_invoices_repository.dart';
 import 'package:vet_manager_mobile/features/billing_foundations/data/sales_invoices_repository.dart';
 import 'package:vet_manager_mobile/features/billing_foundations/presentation/screens/sales_detail_screen.dart';
+import 'package:vet_manager_mobile/features/billing_foundations/presentation/screens/sales_form_screen.dart';
 import 'package:vet_manager_mobile/features/billing_foundations/presentation/screens/sales_screen.dart';
 import 'package:vet_manager_mobile/l10n/app_localizations.dart';
 
@@ -26,11 +29,38 @@ class _FakeSalesRepo implements ISalesInvoicesRepository {
   @override
   Future<List<SalesInvoiceModel>> listInvoices({
     String search = '',
+    String? saleType,
     String? status,
     String? paymentStatus,
     String? caseId,
-  }) async =>
-      [_sampleInvoice()];
+  }) async {
+    final list = [
+      _sampleInvoice(),
+      const SalesInvoiceModel(
+        id: 'inv-pharm-1',
+        invoiceNumber: 'SINV-2026-0002',
+        saleType: 'pharmacy',
+        clientId: null,
+        customerName: 'Walk-in OTC',
+        customerPhone: '01012345678',
+        displayCustomerName: 'Walk-in OTC',
+        invoiceDate: '2026-12-30',
+        status: 'posted',
+        subtotal: 100,
+        discountValue: 0,
+        discountAmount: 0,
+        taxAmount: 0,
+        totalAmount: 100,
+        paidAmount: 100,
+        remainingAmount: 0,
+        paymentStatus: 'paid',
+      ),
+    ];
+    if (saleType != null && saleType.isNotEmpty) {
+      return list.where((i) => i.saleType == saleType).toList();
+    }
+    return list;
+  }
 
   @override
   Future<List<SalesServiceOption>> listServices() async => const [];
@@ -173,4 +203,129 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Record Payment'), findsNothing);
   });
+
+  test('SalesInvoiceModel parses pharmacy walk-in fields', () {
+    final model = SalesInvoiceModel.fromJson({
+      'id': 'inv-p',
+      'invoice_number': 'SINV-2026-0099',
+      'sale_type': 'pharmacy',
+      'client_id': null,
+      'customer_name': 'Ahmed Walk-in',
+      'customer_phone': '01099887766',
+      'display_customer_name': 'Ahmed Walk-in',
+      'invoice_date': '2026-12-30',
+      'status': 'posted',
+      'subtotal': '200.00',
+      'discount_value': '0.00',
+      'discount_amount': '0.00',
+      'tax_amount': '0.00',
+      'total_amount': '200.00',
+      'paid_amount': '200.00',
+      'remaining_amount': '0.00',
+      'payment_status': 'paid',
+    });
+
+    expect(model.isPharmacy, isTrue);
+    expect(model.clientId, isNull);
+    expect(model.customerName, 'Ahmed Walk-in');
+    expect(model.customerPhone, '01099887766');
+    expect(model.effectiveCustomerName, 'Ahmed Walk-in');
+  });
+
+  testWidgets('SalesScreen displays Pharmacy badge and walk-in customer name', (tester) async {
+    await tester.pumpWidget(_wrap(SalesScreen(repository: _FakeSalesRepo(), canManageBilling: true)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SINV-2026-0002'), findsOneWidget);
+    expect(find.textContaining('Walk-in OTC'), findsOneWidget);
+    expect(find.text('Pharmacy'), findsWidgets);
+  });
+
+  testWidgets('SalesFormScreen pharmacy mode defaults to Walk-in and hides Add Service', (tester) async {
+    await tester.pumpWidget(_wrap(SalesFormScreen(
+      initialSaleType: 'pharmacy',
+      salesRepository: _FakeSalesRepo(),
+      foundationsRepository: _StubFoundationsRepo(),
+      purchasesRepository: _StubPurchasesRepo(),
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Walk-in Customer'), findsWidgets);
+    expect(find.text('Registered Client'), findsOneWidget);
+    expect(find.text('Add Service'), findsNothing);
+    expect(find.text('Add Medicine'), findsOneWidget);
+  });
+}
+
+class _StubFoundationsRepo implements IBillingFoundationsRepository {
+  @override
+  Future<List<TaxItem>> fetchTaxes({String? scope, bool? activeOnly}) async => const [];
+
+  @override
+  Future<List<DiscountItem>> fetchDiscounts({String? scope, bool? activeOnly}) async => const [];
+
+  @override
+  Future<void> archiveDiscount(String id) async {}
+
+  @override
+  Future<void> archiveSupplier(String id) async {}
+
+  @override
+  Future<void> archiveTax(String id) async {}
+
+  @override
+  Future<DiscountItem> createDiscount({required String name, String type = 'percentage', required double value, String scope = 'both', bool isActive = true}) async => throw UnimplementedError();
+
+  @override
+  Future<SupplierItem> createSupplier({required String name, String? contactPerson, String? phone, String? email, String? address, String? taxNumber, String? notes}) async => throw UnimplementedError();
+
+  @override
+  Future<TaxItem> createTax({required String name, String type = 'percentage', required double rate, String scope = 'both', bool isActive = true}) async => throw UnimplementedError();
+
+  @override
+  Future<List<SupplierItem>> fetchSuppliers({String? search}) async => const [];
+
+  @override
+  Future<DiscountItem> updateDiscount({required String id, required String name, String type = 'percentage', required double value, required String scope, required bool isActive}) async => throw UnimplementedError();
+
+  @override
+  Future<SupplierItem> updateSupplier({required String id, required String name, String? contactPerson, String? phone, String? email, String? address, String? taxNumber, String? notes}) async => throw UnimplementedError();
+
+  @override
+  Future<TaxItem> updateTax({required String id, required String name, String type = 'percentage', required double rate, required String scope, required bool isActive}) async => throw UnimplementedError();
+}
+
+class _StubPurchasesRepo implements IPurchaseInvoicesRepository {
+  @override
+  Future<List<PurchaseProductOption>> listProducts({String search = ''}) async => const [];
+
+  @override
+  Future<PurchaseProductOption> getProduct(String id) async => throw UnimplementedError();
+
+  @override
+  Future<List<ProductMovementModel>> listProductMovements(String id, {int perPage = 20}) async => const [];
+
+  @override
+  Future<PurchaseProductOption> updateProduct(String id, Map<String, dynamic> payload) async => throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoiceModel> createInvoice(Map<String, dynamic> payload) async => throw UnimplementedError();
+
+  @override
+  Future<void> deleteInvoice(String id) async {}
+
+  @override
+  Future<PurchaseInvoiceModel> getInvoice(String id) async => throw UnimplementedError();
+
+  @override
+  Future<List<PurchaseInvoiceModel>> listInvoices({String search = '', String? status, String? paymentStatus, String? supplierId}) async => const [];
+
+  @override
+  Future<PurchaseInvoiceModel> postInvoice(String id, {Map<String, dynamic>? payload}) async => throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoiceModel> recordPayment(String id, Map<String, dynamic> payload) async => throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoiceModel> updateInvoice(String id, Map<String, dynamic> payload) async => throw UnimplementedError();
 }

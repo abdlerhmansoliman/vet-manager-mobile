@@ -381,6 +381,7 @@ class AppRouter {
         path: AppRoutes.saleCreate,
         builder: (context, state) => SalesFormScreen(
           initialCaseId: state.uri.queryParameters['case_id'],
+          initialSaleType: state.uri.queryParameters['type'],
         ),
       ),
       GoRoute(

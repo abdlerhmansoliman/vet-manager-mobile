@@ -4993,6 +4993,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment Method'**
   String get paymentMethodLabel;
+
+  /// No description provided for @pharmacySaleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy Sale'**
+  String get pharmacySaleAction;
+
+  /// No description provided for @clinicalInvoiceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Invoice'**
+  String get clinicalInvoiceLabel;
+
+  /// No description provided for @allTypesFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'All Types'**
+  String get allTypesFilter;
+
+  /// No description provided for @clinicalTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical'**
+  String get clinicalTypeLabel;
+
+  /// No description provided for @pharmacyTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy'**
+  String get pharmacyTypeLabel;
+
+  /// No description provided for @walkInCustomerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in Customer'**
+  String get walkInCustomerLabel;
+
+  /// No description provided for @registeredClientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Client'**
+  String get registeredClientLabel;
+
+  /// No description provided for @customerNameOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Name (Optional)'**
+  String get customerNameOptionalLabel;
+
+  /// No description provided for @customerPhoneOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Phone (Optional)'**
+  String get customerPhoneOptionalLabel;
+
+  /// No description provided for @customerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customerLabel;
 }
 
 class _AppLocalizationsDelegate

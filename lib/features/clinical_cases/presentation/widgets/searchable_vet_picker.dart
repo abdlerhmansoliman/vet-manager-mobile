@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../core/localization/l10n_extensions.dart';
 import '../../../staff_profile/domain/entities/staff_entity.dart';
 import '../../../staff_profile/domain/repositories/staff_repository.dart';
@@ -253,7 +254,7 @@ class _SearchableVetPickerState extends State<SearchableVetPicker> {
                                       )
                                     : (isSelected
                                         ? const Icon(Icons.check_circle,
-                                            color: Colors.teal)
+                                            color: AppColors.primaryEmerald)
                                         : null),
                                 onTap: () {
                                   if (widget.multiple) {
