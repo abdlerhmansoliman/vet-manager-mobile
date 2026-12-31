@@ -531,3 +531,10 @@
   - `lib/features/billing_foundations/presentation/screens/sales_detail_screen.dart`: Displays `Pharmacy Sale` / `Clinical Invoice` badge and `effectiveCustomerName` + `customerPhone`.
   - Added EN/AR ARB keys (`lib/l10n/app_en.arb`, `lib/l10n/app_ar.arb`) and regenerated `flutter gen-l10n`.
 - **Verification:** `flutter analyze` (0 issues) & `flutter test` (all tests passing including new Pharmacy Direct Sale unit & widget tests in `test/sales_invoices_test.dart`).
+
+### Part 25: Grouped Unbilled Doses & Care Tasks (Online-Only)
+- **Branch:** `feat/grouped-unbilled-invoice-items`
+- **Changes:**
+  - `SalesInvoiceItemModel` (`lib/features/billing_foundations/data/sales_invoices_repository.dart`) parses and serializes `billable_ids` (`List<String>`) alongside `billable_id`.
+  - `_DraftSaleLine` (`lib/features/billing_foundations/presentation/screens/sales_form_screen.dart`) forwards `billableIds` from `unbilled-items` into `POST /api/v1/sales` and `PUT /api/v1/sales/{id}` payloads so all grouped `DoseAdministration` and `ClinicalCareTask` records are linked in `sales_invoice_item_billables`.
+- **Verification:** `flutter analyze` (0 issues) & `flutter test test/sales_invoices_test.dart`.

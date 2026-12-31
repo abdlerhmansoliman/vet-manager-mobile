@@ -112,6 +112,7 @@ class SalesInvoiceItemModel {
   final String itemType;
   final String? billableType;
   final String? billableId;
+  final List<String> billableIds;
   final String? productId;
   final String? clinicServiceId;
   final String description;
@@ -132,6 +133,7 @@ class SalesInvoiceItemModel {
     required this.itemType,
     this.billableType,
     this.billableId,
+    this.billableIds = const [],
     this.productId,
     this.clinicServiceId,
     required this.description,
@@ -149,11 +151,17 @@ class SalesInvoiceItemModel {
   });
 
   factory SalesInvoiceItemModel.fromJson(Map<String, dynamic> json) {
+    final rawBillableIds = json['billable_ids'];
+    final parsedBillableIds = rawBillableIds is List
+        ? rawBillableIds.map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
+        : (json['billable_id'] != null ? [json['billable_id'].toString()] : <String>[]);
+
     return SalesInvoiceItemModel(
       id: json['id']?.toString(),
       itemType: (json['item_type'] ?? 'service').toString(),
       billableType: json['billable_type']?.toString(),
       billableId: json['billable_id']?.toString(),
+      billableIds: parsedBillableIds,
       productId: json['product_id']?.toString(),
       clinicServiceId: json['clinic_service_id']?.toString(),
       description: (json['description'] ?? '').toString(),

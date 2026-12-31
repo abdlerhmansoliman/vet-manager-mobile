@@ -15,6 +15,7 @@ class _DraftSaleLine {
   String itemType;
   String? billableType;
   String? billableId;
+  List<String> billableIds;
   String? productId;
   String? clinicServiceId;
   String description;
@@ -27,6 +28,7 @@ class _DraftSaleLine {
     required this.itemType,
     this.billableType,
     this.billableId,
+    this.billableIds = const [],
     this.productId,
     this.clinicServiceId,
     required this.description,
@@ -164,6 +166,7 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
             itemType: it.itemType,
             billableType: it.billableType,
             billableId: it.billableId,
+            billableIds: it.billableIds,
             productId: it.productId,
             clinicServiceId: it.clinicServiceId,
             description: it.description,
@@ -182,6 +185,7 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
             itemType: it.itemType,
             billableType: it.billableType,
             billableId: it.billableId,
+            billableIds: it.billableIds,
             productId: it.productId,
             clinicServiceId: it.clinicServiceId,
             description: it.description,
@@ -266,6 +270,7 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
                   'item_type': l.itemType,
                   if (l.billableType != null) 'billable_type': l.billableType,
                   if (l.billableId != null) 'billable_id': l.billableId,
+                  if (l.billableIds.isNotEmpty) 'billable_ids': l.billableIds,
                   if (l.productId != null) 'product_id': l.productId,
                   if (l.clinicServiceId != null) 'clinic_service_id': l.clinicServiceId,
                   'description': l.description,

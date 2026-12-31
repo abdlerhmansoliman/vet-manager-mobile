@@ -171,6 +171,7 @@ void main() {
           'line_subtotal': '100.00',
           'line_total': '114.00',
           'deducts_inventory': true,
+          'billable_ids': ['d1', 'd2', 'd3', 'd4'],
         },
       ],
     });
@@ -178,6 +179,7 @@ void main() {
     expect(model.isPosted, isTrue);
     expect(model.totalAmount, 114.0);
     expect(model.items.single.deductsInventory, isTrue);
+    expect(model.items.single.billableIds, ['d1', 'd2', 'd3', 'd4']);
   });
 
   testWidgets('SalesScreen renders invoices and pending cases tabs', (tester) async {
