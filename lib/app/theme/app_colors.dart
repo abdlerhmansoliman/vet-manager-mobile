@@ -5,21 +5,31 @@ import 'package:flutter/material.dart';
 /// Follows the Warm & Cheerful clinical design system, avoiding sterile
 /// clinical whites while maintaining WCAG AAA contrast accessibility.
 abstract final class AppColors {
-  // --- Core Warm & Cheerful Palette ---
-  /// Warm Cream Background (#FAF8F5) - Soft, inviting canvas
-  static const Color backgroundCream = Color(0xFFFAF8F5);
+  // --- Core Clean Light & Electric Blue Palette ---
+  /// Light Gray Canvas Background (#F3F4F6) - Matches Web Portal canvas
+  static const Color backgroundCream = Color(0xFFF3F4F6);
 
   /// Pure Surface Container (#FFFFFF)
   static const Color surfaceWhite = Color(0xFFFFFFFF);
 
-  /// Fresh Emerald / Teal Primary (#0D9488) - Clinical authority & calmness
-  static const Color primaryEmerald = Color(0xFF0D9488);
+  /// Electric Blue Primary (#0869E2) - Unified Web & Mobile brand primary
+  static const Color primaryEmerald = Color(0xFF0869E2);
 
-  /// Deep Emerald for active states and high-contrast text (#0F766E)
-  static const Color primaryEmeraldDark = Color(0xFF0F766E);
+  /// Bright Sky Blue Accent (#1EA8F3) - Brand gradient highlight
+  static const Color primaryBlueAccent = Color(0xFF1EA8F3);
 
-  /// Light Emerald container / chip fill (#CCFBF1)
-  static const Color primaryEmeraldLight = Color(0xFFCCFBF1);
+  /// Deep Blue for active states and high-contrast text (#0756BA)
+  static const Color primaryEmeraldDark = Color(0xFF0756BA);
+
+  /// Light Blue container / chip fill (#DBEFFE)
+  static const Color primaryEmeraldLight = Color(0xFFDBEFFE);
+
+  /// Brand Linear Gradient (#0869E2 -> #1EA8F3)
+  static const LinearGradient brandGradient = LinearGradient(
+    colors: [Color(0xFF0869E2), Color(0xFF1EA8F3)],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
 
   /// Warm Coral Secondary Accent (#FF7E67) - Friendly CTA & urgent badges
   static const Color secondaryCoral = Color(0xFFFF7E67);
@@ -54,17 +64,17 @@ abstract final class AppColors {
   /// Surface Container Lowest (#FFFFFF) - Pure white card surface
   static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
 
-  /// Surface Container Low (#F5F3F0) - Soft ambient background for chips & inner sections
-  static const Color surfaceContainerLow = Color(0xFFF5F3F0);
+  /// Surface Container Low (#F8FAFC) - Soft ambient background for chips & inner sections
+  static const Color surfaceContainerLow = Color(0xFFF8FAFC);
 
-  /// Surface Container (#EFEEEB) - Standard grouped container surface
-  static const Color surfaceContainer = Color(0xFFEFEEEB);
+  /// Surface Container (#F1F5F9) - Standard grouped container surface
+  static const Color surfaceContainer = Color(0xFFF1F5F9);
 
-  /// Surface Container High (#EAE8E5) - Structural separator container
-  static const Color surfaceContainerHigh = Color(0xFFEAE8E5);
+  /// Surface Container High (#E2E8F0) - Structural separator container
+  static const Color surfaceContainerHigh = Color(0xFFE2E8F0);
 
-  /// Surface Container Highest (#E4E2DF) - Highest contrast surface tier
-  static const Color surfaceContainerHighest = Color(0xFFE4E2DF);
+  /// Surface Container Highest (#CBD5E1) - Highest contrast surface tier
+  static const Color surfaceContainerHighest = Color(0xFFCBD5E1);
 
   /// Ambient warm card shadow: 0 4px 16px -2px rgba(120, 113, 108, 0.08)
   static const List<BoxShadow> warmAmbientShadow = [
@@ -83,8 +93,8 @@ abstract final class AppColors {
   ];
 
   // --- Borders, Dividers & Overlays ---
-  /// Subtle Warm Border (#F1EDE4)
-  static const Color borderWarm = Color(0xFFF1EDE4);
+  /// Subtle Neutral Border (#E2E8F0)
+  static const Color borderWarm = Color(0xFFE2E8F0);
 
   /// Neutral Outline Border (#E2E8F0)
   static const Color borderSubtle = Color(0xFFE2E8F0);

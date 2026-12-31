@@ -519,3 +519,15 @@
   - `lib/features/billing_foundations/presentation/screens/sales_detail_screen.dart`: Invoice summary, Post Draft, Delete Draft, and Record Payment modal.
   - Wired into `main.dart`, `app.dart`, `app_router.dart`, `doctor_profile_screen.dart`, `case_detail_screen.dart`, and EN/AR ARB (`flutter gen-l10n`).
 - **Verification:** `flutter analyze` (0 issues) & `flutter test` (`386/386` passed including `test/sales_invoices_test.dart`).
+
+### Part 24: Direct Pharmacy Sales (Walk-in / OTC — Online-Only)
+- **Branch:** `feat/pharmacy-direct-sales`
+- **Architecture:** Extends the online-only Sales Invoices flow (`sales_invoices.sale_type = 'pharmacy'`) with walk-in customer support (`client_id` nullable, optional `customer_name` & `customer_phone`), enforcing full cash/card payment (`payment_mode = 'paid'`) for walk-in sales without a registered client.
+- **Key Changes:**
+  - `lib/features/billing_foundations/data/sales_invoices_repository.dart`: Added `saleType`, nullable `clientId`, `customerName`, `customerPhone`, `displayCustomerName`, and `saleType` filter in `listInvoices`.
+  - `lib/app/router/app_router.dart`: Passes `type` query parameter (`?type=pharmacy`) into `SalesFormScreen(initialSaleType: ...)`.
+  - `lib/features/billing_foundations/presentation/screens/sales_screen.dart`: Added `saleType` filter dropdown (`All Types`, `Clinical`, `Pharmacy`), `Pharmacy` / `Clinical` badges, `effectiveCustomerName` display, quick Pharmacy Sale AppBar button, and bottom-sheet type picker on FAB.
+  - `lib/features/billing_foundations/presentation/screens/sales_form_screen.dart`: Added `initialSaleType` support (`pharmacy` mode defaults to Walk-in with `SegmentedButton`, optional name/phone, hides `Add Service`, locks payment mode to `paid` when Walk-in).
+  - `lib/features/billing_foundations/presentation/screens/sales_detail_screen.dart`: Displays `Pharmacy Sale` / `Clinical Invoice` badge and `effectiveCustomerName` + `customerPhone`.
+  - Added EN/AR ARB keys (`lib/l10n/app_en.arb`, `lib/l10n/app_ar.arb`) and regenerated `flutter gen-l10n`.
+- **Verification:** `flutter analyze` (0 issues) & `flutter test` (all tests passing including new Pharmacy Direct Sale unit & widget tests in `test/sales_invoices_test.dart`).

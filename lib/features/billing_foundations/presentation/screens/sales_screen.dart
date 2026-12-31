@@ -33,6 +33,7 @@ class _SalesScreenState extends State<SalesScreen> with SingleTickerProviderStat
   bool _loading = true;
   String? _error;
   String _statusFilter = '';
+  String _saleTypeFilter = '';
 
   ISalesInvoicesRepository get _repo =>
       widget.repository ?? context.read<ISalesInvoicesRepository>();
@@ -73,6 +74,7 @@ class _SalesScreenState extends State<SalesScreen> with SingleTickerProviderStat
       final results = await Future.wait([
         _repo.listInvoices(
           search: _searchCtrl.text,
+          saleType: _saleTypeFilter.isEmpty ? null : _saleTypeFilter,
           status: _statusFilter.isEmpty ? null : _statusFilter,
         ),
         _repo.listUnbilledCases(),
@@ -100,6 +102,17 @@ class _SalesScreenState extends State<SalesScreen> with SingleTickerProviderStat
       appBar: AppBar(
         title: Text(l10n.salesInvoicesTitle),
         backgroundColor: AppColors.backgroundCream,
+        actions: [
+          if (_canManage)
+            IconButton(
+              tooltip: l10n.pharmacySaleAction,
+              icon: const Icon(Icons.local_pharmacy_outlined),
+              onPressed: () async {
+                final created = await context.push<bool>('${AppRoutes.saleCreate}?type=pharmacy');
+                if (created == true && mounted) unawaited(_loadData());
+              },
+            ),
+        ],
         bottom: TabBar(
           controller: _tabCtrl,
           labelColor: AppColors.primaryEmerald,
@@ -113,7 +126,32 @@ class _SalesScreenState extends State<SalesScreen> with SingleTickerProviderStat
       floatingActionButton: _canManage
           ? FloatingActionButton.extended(
               onPressed: () async {
-                final created = await context.push<bool>(AppRoutes.saleCreate);
+                final router = GoRouter.of(context);
+                final chosenType = await showModalBottomSheet<String>(
+                  context: context,
+                  builder: (ctx) => SafeArea(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ListTile(
+                          leading: const Icon(Icons.local_pharmacy_outlined),
+                          title: Text(l10n.pharmacySaleAction),
+                          onTap: () => Navigator.pop(ctx, 'pharmacy'),
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.receipt_long_outlined),
+                          title: Text(l10n.clinicalInvoiceLabel),
+                          onTap: () => Navigator.pop(ctx, 'clinical'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+                if (chosenType == null || !mounted) return;
+                final route = chosenType == 'pharmacy'
+                    ? '${AppRoutes.saleCreate}?type=pharmacy'
+                    : AppRoutes.saleCreate;
+                final created = await router.push<bool>(route);
                 if (created == true && mounted) unawaited(_loadData());
               },
               backgroundColor: AppColors.primaryEmerald,
@@ -172,6 +210,19 @@ class _SalesScreenState extends State<SalesScreen> with SingleTickerProviderStat
               ),
               const SizedBox(width: 8),
               DropdownButton<String>(
+                value: _saleTypeFilter,
+                items: [
+                  DropdownMenuItem(value: '', child: Text(l10n.allTypesFilter)),
+                  DropdownMenuItem(value: 'clinical', child: Text(l10n.clinicalTypeLabel)),
+                  DropdownMenuItem(value: 'pharmacy', child: Text(l10n.pharmacyTypeLabel)),
+                ],
+                onChanged: (v) {
+                  _saleTypeFilter = v ?? '';
+                  unawaited(_loadData());
+                },
+              ),
+              const SizedBox(width: 6),
+              DropdownButton<String>(
                 value: _statusFilter,
                 items: [
                   DropdownMenuItem(value: '', child: Text(l10n.allFilter)),
@@ -218,11 +269,19 @@ class _SalesScreenState extends State<SalesScreen> with SingleTickerProviderStat
                                 },
                                 title: Row(
                                   children: [
-                                    Text(
-                                      inv.invoiceNumber,
-                                      style: const TextStyle(fontWeight: FontWeight.w700),
+                                    Flexible(
+                                      child: Text(
+                                        inv.invoiceNumber,
+                                        style: const TextStyle(fontWeight: FontWeight.w700),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(width: 6),
+                                    _StatusChip(
+                                      label: inv.isPharmacy ? l10n.pharmacyTypeLabel : l10n.clinicalTypeLabel,
+                                      color: inv.isPharmacy ? AppColors.primaryEmerald : Colors.blueGrey.shade700,
+                                    ),
+                                    const SizedBox(width: 6),
                                     _StatusChip(
                                       label: inv.isPosted ? l10n.invoiceStatusPosted : l10n.invoiceStatusDraft,
                                       color: inv.isPosted ? AppColors.primaryEmerald : Colors.amber.shade800,
@@ -230,7 +289,7 @@ class _SalesScreenState extends State<SalesScreen> with SingleTickerProviderStat
                                   ],
                                 ),
                                 subtitle: Text(
-                                  '${inv.clientName ?? ''}${inv.caseNumber != null ? ' • ${inv.caseNumber}' : ''}\n${inv.invoiceDate}',
+                                  '${inv.effectiveCustomerName.isNotEmpty ? inv.effectiveCustomerName : l10n.walkInCustomerLabel}${inv.caseNumber != null ? ' • ${inv.caseNumber}' : ''}\n${inv.invoiceDate}',
                                 ),
                                 trailing: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,

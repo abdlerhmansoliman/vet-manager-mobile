@@ -2536,4 +2536,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentMethodLabel => 'Payment Method';
+
+  @override
+  String get pharmacySaleAction => 'Pharmacy Sale';
+
+  @override
+  String get clinicalInvoiceLabel => 'Clinical Invoice';
+
+  @override
+  String get allTypesFilter => 'All Types';
+
+  @override
+  String get clinicalTypeLabel => 'Clinical';
+
+  @override
+  String get pharmacyTypeLabel => 'Pharmacy';
+
+  @override
+  String get walkInCustomerLabel => 'Walk-in Customer';
+
+  @override
+  String get registeredClientLabel => 'Registered Client';
+
+  @override
+  String get customerNameOptionalLabel => 'Customer Name (Optional)';
+
+  @override
+  String get customerPhoneOptionalLabel => 'Customer Phone (Optional)';
+
+  @override
+  String get customerLabel => 'Customer';
 }

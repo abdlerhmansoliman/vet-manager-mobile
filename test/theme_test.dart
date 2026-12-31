@@ -12,8 +12,9 @@ void main() {
   });
 
   test('AppColors tokens match agreed specifications', () {
-    expect(AppColors.backgroundCream, const Color(0xFFFAF8F5));
-    expect(AppColors.primaryEmerald, const Color(0xFF0D9488));
+    expect(AppColors.backgroundCream, const Color(0xFFF3F4F6));
+    expect(AppColors.primaryEmerald, const Color(0xFF0869E2));
+    expect(AppColors.primaryBlueAccent, const Color(0xFF1EA8F3));
     expect(AppColors.secondaryCoral, const Color(0xFFFF7E67));
     expect(AppColors.badgeStableMint, const Color(0xFFD1FAE5));
     expect(AppColors.badgeObsAmber, const Color(0xFFFEF3C7));

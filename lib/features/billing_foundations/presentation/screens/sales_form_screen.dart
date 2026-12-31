@@ -40,6 +40,7 @@ class _DraftSaleLine {
 class SalesFormScreen extends StatefulWidget {
   final String? invoiceId;
   final String? initialCaseId;
+  final String? initialSaleType;
   final ISalesInvoicesRepository? salesRepository;
   final IBillingFoundationsRepository? foundationsRepository;
   final IPurchaseInvoicesRepository? purchasesRepository;
@@ -48,6 +49,7 @@ class SalesFormScreen extends StatefulWidget {
     super.key,
     this.invoiceId,
     this.initialCaseId,
+    this.initialSaleType,
     this.salesRepository,
     this.foundationsRepository,
     this.purchasesRepository,
@@ -66,9 +68,13 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
   List<TaxItem> _taxes = const [];
   List<DiscountItem> _discounts = const [];
 
+  String _saleType = 'clinical';
+  bool _isWalkIn = false;
   String? _selectedClientId;
   String? _selectedPatientId;
   String? _selectedCaseId;
+  final _customerNameCtrl = TextEditingController();
+  final _customerPhoneCtrl = TextEditingController();
   DateTime _invoiceDate = DateTime.now();
   DateTime? _dueDate;
   String? _discountId;
@@ -79,6 +85,8 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
   final _initialPayCtrl = TextEditingController();
   final String _paymentMethod = 'cash';
   final List<_DraftSaleLine> _lines = [];
+
+  bool get _isPharmacy => _saleType == 'pharmacy';
 
   ISalesInvoicesRepository get _salesRepo =>
       widget.salesRepository ?? context.read<ISalesInvoicesRepository>();
@@ -91,11 +99,17 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
   void initState() {
     super.initState();
     _selectedCaseId = widget.initialCaseId;
+    if (widget.initialSaleType == 'pharmacy') {
+      _saleType = 'pharmacy';
+      _isWalkIn = true;
+    }
     unawaited(_bootstrap());
   }
 
   @override
   void dispose() {
+    _customerNameCtrl.dispose();
+    _customerPhoneCtrl.dispose();
     _discountValueCtrl.dispose();
     _notesCtrl.dispose();
     _initialPayCtrl.dispose();
@@ -132,7 +146,11 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
 
       if (widget.invoiceId != null) {
         final inv = await _salesRepo.getInvoice(widget.invoiceId!);
-        _selectedClientId = inv.clientId;
+        _saleType = inv.saleType;
+        _selectedClientId = (inv.clientId != null && inv.clientId!.isNotEmpty) ? inv.clientId : null;
+        _isWalkIn = _isPharmacy && _selectedClientId == null;
+        _customerNameCtrl.text = inv.customerName ?? '';
+        _customerPhoneCtrl.text = inv.customerPhone ?? '';
         _selectedPatientId = inv.patientId;
         _selectedCaseId = inv.caseId;
         _invoiceDate = DateTime.tryParse(inv.invoiceDate) ?? DateTime.now();
@@ -215,7 +233,8 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
 
   Future<void> _submit({required bool saveAndPost}) async {
     final l10n = context.l10n;
-    if (_selectedClientId == null || _selectedClientId!.isEmpty || _lines.isEmpty) {
+    final hasClient = _selectedClientId != null && _selectedClientId!.isNotEmpty;
+    if ((!_isPharmacy && !hasClient) || (_isPharmacy && !_isWalkIn && !hasClient) || _lines.isEmpty) {
       AppSnackbar.showError(context, l10n.salesFormValidationError);
       return;
     }
@@ -223,9 +242,14 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
     setState(() => _submitting = true);
     try {
       final payload = <String, dynamic>{
-        'client_id': _selectedClientId,
-        if (_selectedPatientId != null) 'patient_id': _selectedPatientId,
-        if (_selectedCaseId != null) 'case_id': _selectedCaseId,
+        'sale_type': _saleType,
+        'client_id': _isWalkIn ? null : _selectedClientId,
+        if (_isWalkIn && _customerNameCtrl.text.trim().isNotEmpty)
+          'customer_name': _customerNameCtrl.text.trim(),
+        if (_isWalkIn && _customerPhoneCtrl.text.trim().isNotEmpty)
+          'customer_phone': _customerPhoneCtrl.text.trim(),
+        if (!_isPharmacy && _selectedPatientId != null) 'patient_id': _selectedPatientId,
+        if (!_isPharmacy && _selectedCaseId != null) 'case_id': _selectedCaseId,
         'invoice_date': _invoiceDate.toIso8601String().substring(0, 10),
         if (_dueDate != null) 'due_date': _dueDate!.toIso8601String().substring(0, 10),
         if (_discountId != null) 'discount_id': _discountId,
@@ -233,10 +257,10 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
         'discount_value': double.tryParse(_discountValueCtrl.text) ?? 0.0,
         'notes': _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
         'save_and_post': saveAndPost,
-        'payment_mode': _paymentMode,
-        if (_paymentMode == 'partial')
+        'payment_mode': _isWalkIn ? 'paid' : _paymentMode,
+        if (!_isWalkIn && _paymentMode == 'partial')
           'initial_payment_amount': double.tryParse(_initialPayCtrl.text) ?? 0.0,
-        if (_paymentMode != 'unpaid') 'initial_payment_method': _paymentMethod,
+        if ((_isWalkIn || _paymentMode != 'unpaid')) 'initial_payment_method': _paymentMethod,
         'items': _lines
             .map((l) => {
                   'item_type': l.itemType,
@@ -277,7 +301,11 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundCream,
       appBar: AppBar(
-        title: Text(widget.invoiceId != null ? l10n.editSalesInvoice : l10n.newSalesInvoice),
+        title: Text(
+          widget.invoiceId != null
+              ? l10n.editSalesInvoice
+              : (_isPharmacy ? l10n.pharmacySaleAction : l10n.newSalesInvoice),
+        ),
         backgroundColor: AppColors.backgroundCream,
       ),
       body: _loading
@@ -285,29 +313,71 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedClientId,
-                  decoration: InputDecoration(
-                    labelText: '${l10n.clientLabel} *',
-                    filled: true,
-                    fillColor: Colors.white,
+                if (_isPharmacy) ...[
+                  SegmentedButton<bool>(
+                    segments: [
+                      ButtonSegment(value: true, label: Text(l10n.walkInCustomerLabel)),
+                      ButtonSegment(value: false, label: Text(l10n.registeredClientLabel)),
+                    ],
+                    selected: {_isWalkIn},
+                    onSelectionChanged: (sel) {
+                      setState(() {
+                        _isWalkIn = sel.first;
+                        if (_isWalkIn) {
+                          _selectedClientId = null;
+                          _paymentMode = 'paid';
+                        }
+                      });
+                    },
                   ),
-                  items: _clients
-                      .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
-                      .toList(),
-                  onChanged: (v) => setState(() => _selectedClientId = v),
-                ),
+                  const SizedBox(height: 12),
+                ],
+                if (_isWalkIn) ...[
+                  TextFormField(
+                    controller: _customerNameCtrl,
+                    decoration: InputDecoration(
+                      labelText: l10n.customerNameOptionalLabel,
+                      hintText: l10n.walkInCustomerLabel,
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: _customerPhoneCtrl,
+                    keyboardType: TextInputType.phone,
+                    decoration: InputDecoration(
+                      labelText: l10n.customerPhoneOptionalLabel,
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                  ),
+                ] else
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedClientId,
+                    decoration: InputDecoration(
+                      labelText: '${l10n.clientLabel} *',
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                    items: _clients
+                        .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
+                        .toList(),
+                    onChanged: (v) => setState(() => _selectedClientId = v),
+                  ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _pickService,
-                        icon: const Icon(Icons.medical_services_outlined),
-                        label: Text(l10n.addServiceAction),
+                    if (!_isPharmacy) ...[
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _pickService,
+                          icon: const Icon(Icons.medical_services_outlined),
+                          label: Text(l10n.addServiceAction),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
+                      const SizedBox(width: 8),
+                    ],
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: _pickProduct,
@@ -415,7 +485,7 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  initialValue: _paymentMode,
+                  initialValue: _isWalkIn ? 'paid' : _paymentMode,
                   decoration: InputDecoration(
                     labelText: l10n.paymentStatusLabel,
                     filled: true,
@@ -423,10 +493,12 @@ class _SalesFormScreenState extends State<SalesFormScreen> {
                   ),
                   items: [
                     DropdownMenuItem(value: 'paid', child: Text(l10n.paidInFullLabel)),
-                    DropdownMenuItem(value: 'partial', child: Text(l10n.partialPaymentLabel)),
-                    DropdownMenuItem(value: 'unpaid', child: Text(l10n.deferredUnpaidLabel)),
+                    if (!_isWalkIn) ...[
+                      DropdownMenuItem(value: 'partial', child: Text(l10n.partialPaymentLabel)),
+                      DropdownMenuItem(value: 'unpaid', child: Text(l10n.deferredUnpaidLabel)),
+                    ],
                   ],
-                  onChanged: (v) => setState(() => _paymentMode = v ?? 'paid'),
+                  onChanged: _isWalkIn ? null : (v) => setState(() => _paymentMode = v ?? 'paid'),
                 ),
                 if (_paymentMode == 'partial') ...[
                   const SizedBox(height: 10),

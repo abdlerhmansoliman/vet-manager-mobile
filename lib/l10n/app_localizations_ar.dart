@@ -2518,4 +2518,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paymentMethodLabel => 'طريقة الدفع';
+
+  @override
+  String get pharmacySaleAction => 'بيع صيدلية';
+
+  @override
+  String get clinicalInvoiceLabel => 'فاتورة حالة';
+
+  @override
+  String get allTypesFilter => 'كل الأنواع';
+
+  @override
+  String get clinicalTypeLabel => 'سريري';
+
+  @override
+  String get pharmacyTypeLabel => 'صيدلية';
+
+  @override
+  String get walkInCustomerLabel => 'عميل نقدي (عابر)';
+
+  @override
+  String get registeredClientLabel => 'عميل مسجل';
+
+  @override
+  String get customerNameOptionalLabel => 'اسم العميل (اختياري)';
+
+  @override
+  String get customerPhoneOptionalLabel => 'هاتف العميل (اختياري)';
+
+  @override
+  String get customerLabel => 'العميل';
 }

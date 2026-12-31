@@ -207,8 +207,12 @@ class SalesPaymentModel {
 class SalesInvoiceModel {
   final String id;
   final String invoiceNumber;
-  final String clientId;
+  final String saleType;
+  final String? clientId;
   final String? clientName;
+  final String? customerName;
+  final String? customerPhone;
+  final String? displayCustomerName;
   final String? patientId;
   final String? patientName;
   final String? caseId;
@@ -234,8 +238,12 @@ class SalesInvoiceModel {
   const SalesInvoiceModel({
     required this.id,
     required this.invoiceNumber,
-    required this.clientId,
+    this.saleType = 'clinical',
+    this.clientId,
     this.clientName,
+    this.customerName,
+    this.customerPhone,
+    this.displayCustomerName,
     this.patientId,
     this.patientName,
     this.caseId,
@@ -261,6 +269,10 @@ class SalesInvoiceModel {
 
   bool get isDraft => status == 'draft';
   bool get isPosted => status == 'posted';
+  bool get isPharmacy => saleType == 'pharmacy';
+
+  String get effectiveCustomerName =>
+      displayCustomerName ?? clientName ?? customerName ?? '';
 
   factory SalesInvoiceModel.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'];
@@ -282,8 +294,12 @@ class SalesInvoiceModel {
     return SalesInvoiceModel(
       id: (json['id'] ?? '').toString(),
       invoiceNumber: (json['invoice_number'] ?? '').toString(),
-      clientId: (json['client_id'] ?? '').toString(),
+      saleType: (json['sale_type'] ?? 'clinical').toString(),
+      clientId: json['client_id']?.toString(),
       clientName: json['client_name']?.toString(),
+      customerName: json['customer_name']?.toString(),
+      customerPhone: json['customer_phone']?.toString(),
+      displayCustomerName: json['display_customer_name']?.toString(),
       patientId: json['patient_id']?.toString(),
       patientName: json['patient_name']?.toString(),
       caseId: json['case_id']?.toString(),
@@ -324,6 +340,7 @@ class UnbilledCaseItemsResponse {
 abstract class ISalesInvoicesRepository {
   Future<List<SalesInvoiceModel>> listInvoices({
     String search = '',
+    String? saleType,
     String? status,
     String? paymentStatus,
     String? caseId,
@@ -385,12 +402,14 @@ class SalesInvoicesRepository implements ISalesInvoicesRepository {
   @override
   Future<List<SalesInvoiceModel>> listInvoices({
     String search = '',
+    String? saleType,
     String? status,
     String? paymentStatus,
     String? caseId,
   }) async {
     final query = <String, dynamic>{};
     if (search.trim().isNotEmpty) query['search'] = search.trim();
+    if (saleType != null && saleType.isNotEmpty) query['sale_type'] = saleType;
     if (status != null && status.isNotEmpty) query['status'] = status;
     if (paymentStatus != null && paymentStatus.isNotEmpty) {
       query['payment_status'] = paymentStatus;

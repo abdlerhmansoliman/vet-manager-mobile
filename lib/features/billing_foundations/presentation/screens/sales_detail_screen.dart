@@ -191,9 +191,20 @@ class _SalesDetailScreenState extends State<SalesDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${l10n.clientLabel}: ${inv.clientName ?? ''}',
+                              inv.isPharmacy ? l10n.pharmacySaleAction : l10n.clinicalInvoiceLabel,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: inv.isPharmacy ? AppColors.primaryEmeraldDark : AppColors.primaryEmerald,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${l10n.customerLabel}: ${inv.effectiveCustomerName.isNotEmpty ? inv.effectiveCustomerName : l10n.walkInCustomerLabel}',
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
+                            if (inv.customerPhone != null && inv.customerPhone!.isNotEmpty)
+                              Text(inv.customerPhone!),
                             if (inv.patientName != null) Text('${l10n.patientLabel}: ${inv.patientName}'),
                             if (inv.caseNumber != null) Text('${l10n.caseLabel}: ${inv.caseNumber}'),
                             Text('${l10n.dateLabel}: ${inv.invoiceDate}'),
