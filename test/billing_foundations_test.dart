@@ -17,6 +17,9 @@ class _FakeApiClient implements ApiClient {
   dynamic nextResponseData;
 
   @override
+  String normalizePath(String path) => path;
+
+  @override
   Future<Response<T>> get<T>(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -224,7 +227,7 @@ void main() {
         ],
       };
       final suppliers = await repo.fetchSuppliers(search: 'Noor');
-      expect(api.lastPath, '/api/v1/suppliers');
+      expect(api.lastPath, '/suppliers');
       expect(api.lastQuery, {'search': 'Noor'});
       expect(suppliers.single.name, 'Al-Noor Pharma');
 
@@ -234,7 +237,7 @@ void main() {
         ],
       };
       final taxes = await repo.fetchTaxes(scope: 'sales', activeOnly: true);
-      expect(api.lastPath, '/api/v1/taxes');
+      expect(api.lastPath, '/taxes');
       expect(api.lastQuery, {'scope': 'sales', 'active_only': '1'});
       expect(taxes.single.rate, 14.0);
       expect(taxes.single.isActive, true);
@@ -245,9 +248,19 @@ void main() {
         ],
       };
       final discounts = await repo.fetchDiscounts();
-      expect(api.lastPath, '/api/v1/discounts');
+      expect(api.lastPath, '/discounts');
       expect(discounts.single.type, 'fixed');
       expect(discounts.single.isActive, false);
+    });
+
+    test('ApiClient.normalizePath prevents duplicate /api/v1 prefixes', () {
+      final apiWithV1 = ApiClient(baseUrl: 'https://example.com/api/v1');
+      expect(apiWithV1.normalizePath('/sales'), '/sales');
+      expect(apiWithV1.normalizePath('/api/v1/sales'), '/sales');
+      expect(apiWithV1.normalizePath('/api/v1'), '/');
+
+      final apiRoot = ApiClient(baseUrl: 'https://example.com');
+      expect(apiRoot.normalizePath('/api/v1/sales'), '/api/v1/sales');
     });
   });
 

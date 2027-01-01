@@ -18,6 +18,8 @@ import '../features/medications/data/medication_schedule_repository.dart';
 import '../features/care_plan/data/care_plan_repository.dart';
 import '../features/billing_foundations/data/billing_foundations_repository.dart';
 import '../features/billing_foundations/data/purchase_invoices_repository.dart';
+import '../features/billing_foundations/data/purchase_returns_repository.dart';
+import '../features/billing_foundations/data/qty_adjustments_repository.dart';
 import '../features/billing_foundations/data/sales_invoices_repository.dart';
 import '../features/notifications/data/services/medication_reminder_service.dart';
 import '../features/notifications/data/services/care_plan_reminder_service.dart';
@@ -49,6 +51,8 @@ class VetManagerApp extends StatefulWidget {
   final ICarePlanRepository? carePlanRepository;
   final IBillingFoundationsRepository? billingFoundationsRepository;
   final IPurchaseInvoicesRepository? purchaseInvoicesRepository;
+  final IPurchaseReturnsRepository? purchaseReturnsRepository;
+  final IQtyAdjustmentsRepository? qtyAdjustmentsRepository;
   final ISalesInvoicesRepository? salesInvoicesRepository;
   final INotificationRepository? notificationRepository;
   final IClinicSettingsRepository? clinicSettingsRepository;
@@ -72,6 +76,8 @@ class VetManagerApp extends StatefulWidget {
     this.carePlanRepository,
     this.billingFoundationsRepository,
     this.purchaseInvoicesRepository,
+    this.purchaseReturnsRepository,
+    this.qtyAdjustmentsRepository,
     this.salesInvoicesRepository,
     this.notificationRepository,
     this.clinicSettingsRepository,
@@ -231,6 +237,14 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
       if (widget.purchaseInvoicesRepository != null)
         RepositoryProvider<IPurchaseInvoicesRepository>.value(
           value: widget.purchaseInvoicesRepository!,
+        ),
+      if (widget.purchaseReturnsRepository != null)
+        RepositoryProvider<IPurchaseReturnsRepository>.value(
+          value: widget.purchaseReturnsRepository!,
+        ),
+      if (widget.qtyAdjustmentsRepository != null)
+        RepositoryProvider<IQtyAdjustmentsRepository>.value(
+          value: widget.qtyAdjustmentsRepository!,
         ),
       if (widget.salesInvoicesRepository != null)
         RepositoryProvider<ISalesInvoicesRepository>.value(

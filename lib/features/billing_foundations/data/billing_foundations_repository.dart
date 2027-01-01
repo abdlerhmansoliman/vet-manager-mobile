@@ -173,7 +173,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
   Future<List<SupplierItem>> fetchSuppliers({String? search}) async {
     final trimmed = search?.trim() ?? '';
     final res = await _apiClient.get<Map<String, dynamic>>(
-      '/api/v1/suppliers',
+      '/suppliers',
       queryParameters: trimmed.isNotEmpty ? {'search': trimmed} : null,
     );
     final list = (res.data?['data'] as List?) ?? const [];
@@ -194,7 +194,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
     String? notes,
   }) async {
     final res = await _apiClient.post<Map<String, dynamic>>(
-      '/api/v1/suppliers',
+      '/suppliers',
       data: _supplierPayload(
         name: name,
         contactPerson: contactPerson,
@@ -220,7 +220,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
     String? notes,
   }) async {
     final res = await _apiClient.put<Map<String, dynamic>>(
-      '/api/v1/suppliers/$id',
+      '/suppliers/$id',
       data: _supplierPayload(
         name: name,
         contactPerson: contactPerson,
@@ -236,7 +236,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
 
   @override
   Future<void> archiveSupplier(String id) async {
-    await _apiClient.delete<Map<String, dynamic>>('/api/v1/suppliers/$id');
+    await _apiClient.delete<Map<String, dynamic>>('/suppliers/$id');
   }
 
   @override
@@ -249,7 +249,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
       query['active_only'] = activeOnly ? '1' : '0';
     }
     final res = await _apiClient.get<Map<String, dynamic>>(
-      '/api/v1/taxes',
+      '/taxes',
       queryParameters: query.isEmpty ? null : query,
     );
     final list = (res.data?['data'] as List?) ?? const [];
@@ -268,7 +268,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
     bool isActive = true,
   }) async {
     final res = await _apiClient.post<Map<String, dynamic>>(
-      '/api/v1/taxes',
+      '/taxes',
       data: {
         'name': name.trim(),
         'type': type,
@@ -290,7 +290,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
     required bool isActive,
   }) async {
     final res = await _apiClient.put<Map<String, dynamic>>(
-      '/api/v1/taxes/$id',
+      '/taxes/$id',
       data: {
         'name': name.trim(),
         'type': type,
@@ -304,7 +304,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
 
   @override
   Future<void> archiveTax(String id) async {
-    await _apiClient.delete<Map<String, dynamic>>('/api/v1/taxes/$id');
+    await _apiClient.delete<Map<String, dynamic>>('/taxes/$id');
   }
 
   @override
@@ -317,7 +317,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
       query['active_only'] = activeOnly ? '1' : '0';
     }
     final res = await _apiClient.get<Map<String, dynamic>>(
-      '/api/v1/discounts',
+      '/discounts',
       queryParameters: query.isEmpty ? null : query,
     );
     final list = (res.data?['data'] as List?) ?? const [];
@@ -336,7 +336,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
     bool isActive = true,
   }) async {
     final res = await _apiClient.post<Map<String, dynamic>>(
-      '/api/v1/discounts',
+      '/discounts',
       data: {
         'name': name.trim(),
         'type': type,
@@ -358,7 +358,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
     required bool isActive,
   }) async {
     final res = await _apiClient.put<Map<String, dynamic>>(
-      '/api/v1/discounts/$id',
+      '/discounts/$id',
       data: {
         'name': name.trim(),
         'type': type,
@@ -372,7 +372,7 @@ class BillingFoundationsRepository implements IBillingFoundationsRepository {
 
   @override
   Future<void> archiveDiscount(String id) async {
-    await _apiClient.delete<Map<String, dynamic>>('/api/v1/discounts/$id');
+    await _apiClient.delete<Map<String, dynamic>>('/discounts/$id');
   }
 
   Map<String, dynamic> _supplierPayload({

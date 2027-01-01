@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_manager_mobile/app/theme/app_theme.dart';
 import 'package:vet_manager_mobile/core/utils/positive_number_formatter.dart';
 import 'package:vet_manager_mobile/features/billing_foundations/data/billing_foundations_repository.dart';
 import 'package:vet_manager_mobile/features/billing_foundations/data/purchase_invoices_repository.dart';
@@ -559,6 +560,38 @@ void main() {
       expect(find.text('Low Stock'), findsOneWidget);
       expect(find.text('Stock Intake'), findsOneWidget);
       expect(find.text('+5.00 ml'), findsOneWidget);
+    });
+
+    testWidgets('PurchaseFormScreen renders Add Medication button without overflow under Arabic AppTheme', (tester) async {
+      final purchasesRepo = _FakePurchaseInvoicesRepository();
+      final billingRepo = _FakeBillingRepository();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightThemeForLocale(const Locale('ar')),
+          locale: const Locale('ar'),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          home: PurchaseFormScreen(
+            purchaseRepository: purchasesRepo,
+            billingRepository: billingRepo,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('بنود الفاتورة'), findsOneWidget);
+      final addBtnFinder = find.text('إضافة دواء');
+      expect(addBtnFinder, findsOneWidget);
+      final btnSize = tester.getSize(addBtnFinder);
+      expect(btnSize.width, greaterThan(0));
+      expect(btnSize.height, greaterThan(0));
     });
   });
 }

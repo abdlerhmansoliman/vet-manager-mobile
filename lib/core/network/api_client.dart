@@ -58,6 +58,19 @@ class ApiClient {
   /// Exposed [Dio] instance for repositories and data sources.
   Dio get dio => _dio;
 
+  /// Normalizes request [path] so `/api/v1` is never duplicated when `baseUrl`
+  /// already ends with `/api/v1`.
+  String normalizePath(String path) {
+    final normalizedBase = _dio.options.baseUrl.replaceFirst(RegExp(r'/+$'), '');
+    if (normalizedBase.endsWith('/api/v1')) {
+      if (path == '/api/v1') return '/';
+      if (path.startsWith('/api/v1/')) {
+        return path.substring('/api/v1'.length);
+      }
+    }
+    return path;
+  }
+
   /// Helper GET request
   Future<Response<T>> get<T>(
     String path, {
@@ -66,7 +79,7 @@ class ApiClient {
     CancelToken? cancelToken,
   }) {
     return _dio.get<T>(
-      path,
+      normalizePath(path),
       queryParameters: queryParameters,
       options: options,
       cancelToken: cancelToken,
@@ -84,7 +97,7 @@ class ApiClient {
     ProgressCallback? onReceiveProgress,
   }) {
     return _dio.post<T>(
-      path,
+      normalizePath(path),
       data: data,
       queryParameters: queryParameters,
       options: options,
@@ -103,7 +116,7 @@ class ApiClient {
     CancelToken? cancelToken,
   }) {
     return _dio.put<T>(
-      path,
+      normalizePath(path),
       data: data,
       queryParameters: queryParameters,
       options: options,
@@ -120,7 +133,7 @@ class ApiClient {
     CancelToken? cancelToken,
   }) {
     return _dio.patch<T>(
-      path,
+      normalizePath(path),
       data: data,
       queryParameters: queryParameters,
       options: options,
@@ -137,7 +150,7 @@ class ApiClient {
     CancelToken? cancelToken,
   }) {
     return _dio.delete<T>(
-      path,
+      normalizePath(path),
       data: data,
       queryParameters: queryParameters,
       options: options,

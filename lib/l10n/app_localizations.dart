@@ -5053,6 +5053,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customer'**
   String get customerLabel;
+
+  /// No description provided for @purchaseReturnsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Returns'**
+  String get purchaseReturnsTitle;
+
+  /// No description provided for @newPurchaseReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'New Purchase Return'**
+  String get newPurchaseReturn;
+
+  /// No description provided for @invoiceLinkedReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice-Linked'**
+  String get invoiceLinkedReturn;
+
+  /// No description provided for @standaloneReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Standalone'**
+  String get standaloneReturn;
+
+  /// No description provided for @returnDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Date'**
+  String get returnDateLabel;
+
+  /// No description provided for @returnReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Reason'**
+  String get returnReasonLabel;
+
+  /// No description provided for @sealedStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed'**
+  String get sealedStockLabel;
+
+  /// No description provided for @maxReturnableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get maxReturnableLabel;
+
+  /// No description provided for @expiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get expiredLabel;
+
+  /// No description provided for @creditAppliedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Applied'**
+  String get creditAppliedLabel;
+
+  /// No description provided for @refundableAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refundable'**
+  String get refundableAmountLabel;
+
+  /// No description provided for @refundedAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get refundedAmountLabel;
+
+  /// No description provided for @remainingRefundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Refund'**
+  String get remainingRefundLabel;
+
+  /// No description provided for @recordRefundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Refund'**
+  String get recordRefundAction;
+
+  /// No description provided for @postAndDeductAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Post & Deduct Stock'**
+  String get postAndDeductAction;
+
+  /// No description provided for @settledStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get settledStatus;
+
+  /// No description provided for @partiallyReturnedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially Returned'**
+  String get partiallyReturnedLabel;
+
+  /// No description provided for @fullyReturnedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully Returned'**
+  String get fullyReturnedLabel;
+
+  /// No description provided for @createReturnAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Return'**
+  String get createReturnAction;
+
+  /// No description provided for @returnedAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get returnedAmountLabel;
+
+  /// No description provided for @netTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Total'**
+  String get netTotalLabel;
+
+  /// No description provided for @linkedReturnsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked Returns'**
+  String get linkedReturnsLabel;
+
+  /// No description provided for @noPurchaseReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchase returns found.'**
+  String get noPurchaseReturns;
+
+  /// No description provided for @selectPurchaseInvoicePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a posted purchase invoice'**
+  String get selectPurchaseInvoicePrompt;
+
+  /// No description provided for @addBatchToReturnPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sealed batch to return'**
+  String get addBatchToReturnPrompt;
+
+  /// No description provided for @purchaseReturnSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase return saved.'**
+  String get purchaseReturnSavedSuccess;
+
+  /// No description provided for @purchaseReturnPostedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase return posted and stock deducted.'**
+  String get purchaseReturnPostedSuccess;
+
+  /// No description provided for @purchaseReturnDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase return deleted.'**
+  String get purchaseReturnDeletedSuccess;
+
+  /// No description provided for @refundRecordedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund payment recorded.'**
+  String get refundRecordedSuccess;
+
+  /// No description provided for @stockAdjustmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Adjustments'**
+  String get stockAdjustmentsTitle;
+
+  /// No description provided for @newStockAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'New Stock Adjustment'**
+  String get newStockAdjustment;
+
+  /// No description provided for @openingStockType.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Stock'**
+  String get openingStockType;
+
+  /// No description provided for @increaseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get increaseType;
+
+  /// No description provided for @decreaseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get decreaseType;
+
+  /// No description provided for @noStockAdjustments.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock adjustments recorded yet.'**
+  String get noStockAdjustments;
+
+  /// No description provided for @adjustmentReasonRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (Required)'**
+  String get adjustmentReasonRequiredLabel;
+
+  /// No description provided for @stockAdjustmentSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock adjustment recorded.'**
+  String get stockAdjustmentSavedSuccess;
 }
 
 class _AppLocalizationsDelegate
