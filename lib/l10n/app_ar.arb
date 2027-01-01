@@ -892,5 +892,13 @@
   "purchaseReturnSavedSuccess": "تم حفظ مرتجع المشتريات.",
   "purchaseReturnPostedSuccess": "تم ترحيل المرتجع وخصم المخزون.",
   "purchaseReturnDeletedSuccess": "تم حذف مسودة المرتجع.",
-  "refundRecordedSuccess": "تم تسجيل دفعة الاسترداد."
+  "refundRecordedSuccess": "تم تسجيل دفعة الاسترداد.",
+  "stockAdjustmentsTitle": "تعديل المخزن",
+  "newStockAdjustment": "تعديل مخزن جديد",
+  "openingStockType": "رصيد افتتاحي",
+  "increaseType": "زيادة كمية",
+  "decreaseType": "نقص كمية",
+  "noStockAdjustments": "لا توجد تعديلات مخزن مسجلة بعد.",
+  "adjustmentReasonRequiredLabel": "السبب (إلزامي)",
+  "stockAdjustmentSavedSuccess": "تم تسجيل تعديل المخزن."
 }

@@ -5227,6 +5227,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refund payment recorded.'**
   String get refundRecordedSuccess;
+
+  /// No description provided for @stockAdjustmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Adjustments'**
+  String get stockAdjustmentsTitle;
+
+  /// No description provided for @newStockAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'New Stock Adjustment'**
+  String get newStockAdjustment;
+
+  /// No description provided for @openingStockType.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Stock'**
+  String get openingStockType;
+
+  /// No description provided for @increaseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get increaseType;
+
+  /// No description provided for @decreaseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get decreaseType;
+
+  /// No description provided for @noStockAdjustments.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock adjustments recorded yet.'**
+  String get noStockAdjustments;
+
+  /// No description provided for @adjustmentReasonRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (Required)'**
+  String get adjustmentReasonRequiredLabel;
+
+  /// No description provided for @stockAdjustmentSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock adjustment recorded.'**
+  String get stockAdjustmentSavedSuccess;
 }
 
 class _AppLocalizationsDelegate

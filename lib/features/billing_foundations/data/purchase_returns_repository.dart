@@ -396,7 +396,7 @@ class PurchaseReturnsRepository implements IPurchaseReturnsRepository {
     }
 
     final response = await apiClient.get<dynamic>(
-      '/api/v1/purchase-returns',
+      '/purchase-returns',
       queryParameters: query.isEmpty ? null : query,
     );
     return _extractList(response.data).map(PurchaseReturnModel.fromJson).toList();
@@ -404,14 +404,14 @@ class PurchaseReturnsRepository implements IPurchaseReturnsRepository {
 
   @override
   Future<PurchaseReturnModel> getReturn(String id) async {
-    final response = await apiClient.get<dynamic>('/api/v1/purchase-returns/$id');
+    final response = await apiClient.get<dynamic>('/purchase-returns/$id');
     return PurchaseReturnModel.fromJson(_extractObject(response.data));
   }
 
   @override
   Future<ReturnableInvoiceData> getReturnableInvoiceItems(String purchaseInvoiceId) async {
     final response = await apiClient.get<dynamic>(
-      '/api/v1/purchase-returns/invoices/$purchaseInvoiceId/returnable-items',
+      '/purchase-returns/invoices/$purchaseInvoiceId/returnable-items',
     );
     return ReturnableInvoiceData.fromJson(_extractObject(response.data));
   }
@@ -419,7 +419,7 @@ class PurchaseReturnsRepository implements IPurchaseReturnsRepository {
   @override
   Future<List<ReturnableBatchOption>> listReturnableBatches({String? productId}) async {
     final response = await apiClient.get<dynamic>(
-      '/api/v1/purchase-returns/batches',
+      '/purchase-returns/batches',
       queryParameters: productId != null && productId.isNotEmpty ? {'product_id': productId} : null,
     );
     return _extractList(response.data).map(ReturnableBatchOption.fromJson).toList();
@@ -428,7 +428,7 @@ class PurchaseReturnsRepository implements IPurchaseReturnsRepository {
   @override
   Future<PurchaseReturnModel> createReturn(Map<String, dynamic> payload) async {
     final response = await apiClient.post<dynamic>(
-      '/api/v1/purchase-returns',
+      '/purchase-returns',
       data: payload,
     );
     return PurchaseReturnModel.fromJson(_extractObject(response.data));
@@ -437,7 +437,7 @@ class PurchaseReturnsRepository implements IPurchaseReturnsRepository {
   @override
   Future<PurchaseReturnModel> updateReturn(String id, Map<String, dynamic> payload) async {
     final response = await apiClient.put<dynamic>(
-      '/api/v1/purchase-returns/$id',
+      '/purchase-returns/$id',
       data: payload,
     );
     return PurchaseReturnModel.fromJson(_extractObject(response.data));
@@ -445,7 +445,7 @@ class PurchaseReturnsRepository implements IPurchaseReturnsRepository {
 
   @override
   Future<void> deleteReturn(String id) async {
-    await apiClient.delete<dynamic>('/api/v1/purchase-returns/$id');
+    await apiClient.delete<dynamic>('/purchase-returns/$id');
   }
 
   @override
@@ -454,7 +454,7 @@ class PurchaseReturnsRepository implements IPurchaseReturnsRepository {
     Map<String, dynamic>? paymentOptions,
   }) async {
     final response = await apiClient.post<dynamic>(
-      '/api/v1/purchase-returns/$id/post',
+      '/purchase-returns/$id/post',
       data: paymentOptions,
     );
     return PurchaseReturnModel.fromJson(_extractObject(response.data));
@@ -463,7 +463,7 @@ class PurchaseReturnsRepository implements IPurchaseReturnsRepository {
   @override
   Future<PurchaseReturnModel> recordRefund(String id, Map<String, dynamic> payload) async {
     final response = await apiClient.post<dynamic>(
-      '/api/v1/purchase-returns/$id/payments',
+      '/purchase-returns/$id/payments',
       data: payload,
     );
     return PurchaseReturnModel.fromJson(_extractObject(response.data, 'invoice_return'));

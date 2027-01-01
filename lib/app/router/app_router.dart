@@ -35,6 +35,8 @@ import '../../features/billing_foundations/presentation/screens/purchases_screen
 import '../../features/billing_foundations/presentation/screens/purchase_return_detail_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchase_return_form_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchase_returns_screen.dart';
+import '../../features/billing_foundations/presentation/screens/qty_adjustment_form_screen.dart';
+import '../../features/billing_foundations/presentation/screens/qty_adjustments_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchase_form_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchase_detail_screen.dart';
 import '../../features/billing_foundations/presentation/screens/sales_screen.dart';
@@ -81,6 +83,8 @@ abstract class AppRoutes {
   static String purchaseReturnDetail(String id) => '/purchase-returns/$id';
   static const String purchaseReturnEditRoute = '/purchase-returns/:id/edit';
   static String purchaseReturnEdit(String id) => '/purchase-returns/$id/edit';
+  static const String qtyAdjustments = '/qty-adjustments';
+  static const String qtyAdjustmentCreate = '/qty-adjustments/create';
   static const String sales = '/sales';
   static const String saleCreate = '/sales/create';
   static const String saleDetailRoute = '/sales/:id';
@@ -388,6 +392,14 @@ class AppRouter {
         builder: (context, state) => PurchaseReturnFormScreen(
           returnId: state.pathParameters['id']!,
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.qtyAdjustments,
+        builder: (context, state) => const QtyAdjustmentsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.qtyAdjustmentCreate,
+        builder: (context, state) => const QtyAdjustmentFormScreen(),
       ),
       GoRoute(
         path: AppRoutes.purchaseCreate,

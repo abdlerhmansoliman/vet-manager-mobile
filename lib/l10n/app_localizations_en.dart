@@ -2654,4 +2654,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refundRecordedSuccess => 'Refund payment recorded.';
+
+  @override
+  String get stockAdjustmentsTitle => 'Stock Adjustments';
+
+  @override
+  String get newStockAdjustment => 'New Stock Adjustment';
+
+  @override
+  String get openingStockType => 'Opening Stock';
+
+  @override
+  String get increaseType => 'Increase';
+
+  @override
+  String get decreaseType => 'Decrease';
+
+  @override
+  String get noStockAdjustments => 'No stock adjustments recorded yet.';
+
+  @override
+  String get adjustmentReasonRequiredLabel => 'Reason (Required)';
+
+  @override
+  String get stockAdjustmentSavedSuccess => 'Stock adjustment recorded.';
 }

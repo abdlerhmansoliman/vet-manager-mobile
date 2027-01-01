@@ -112,6 +112,8 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.badgeCriticalRoseText,
+              minimumSize: const Size(0, 42),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             ),
             child: Text(l10n.deleteAction),
           ),

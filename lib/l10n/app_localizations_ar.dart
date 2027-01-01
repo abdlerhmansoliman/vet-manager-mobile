@@ -2635,4 +2635,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get refundRecordedSuccess => 'تم تسجيل دفعة الاسترداد.';
+
+  @override
+  String get stockAdjustmentsTitle => 'تعديل المخزن';
+
+  @override
+  String get newStockAdjustment => 'تعديل مخزن جديد';
+
+  @override
+  String get openingStockType => 'رصيد افتتاحي';
+
+  @override
+  String get increaseType => 'زيادة كمية';
+
+  @override
+  String get decreaseType => 'نقص كمية';
+
+  @override
+  String get noStockAdjustments => 'لا توجد تعديلات مخزن مسجلة بعد.';
+
+  @override
+  String get adjustmentReasonRequiredLabel => 'السبب (إلزامي)';
+
+  @override
+  String get stockAdjustmentSavedSuccess => 'تم تسجيل تعديل المخزن.';
 }

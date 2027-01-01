@@ -909,5 +909,13 @@
   "purchaseReturnSavedSuccess": "Purchase return saved.",
   "purchaseReturnPostedSuccess": "Purchase return posted and stock deducted.",
   "purchaseReturnDeletedSuccess": "Purchase return deleted.",
-  "refundRecordedSuccess": "Refund payment recorded."
+  "refundRecordedSuccess": "Refund payment recorded.",
+  "stockAdjustmentsTitle": "Stock Adjustments",
+  "newStockAdjustment": "New Stock Adjustment",
+  "openingStockType": "Opening Stock",
+  "increaseType": "Increase",
+  "decreaseType": "Decrease",
+  "noStockAdjustments": "No stock adjustments recorded yet.",
+  "adjustmentReasonRequiredLabel": "Reason (Required)",
+  "stockAdjustmentSavedSuccess": "Stock adjustment recorded."
 }

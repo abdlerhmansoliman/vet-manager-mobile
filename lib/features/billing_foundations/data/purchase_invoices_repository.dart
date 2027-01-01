@@ -423,7 +423,7 @@ class PurchaseInvoicesRepository implements IPurchaseInvoicesRepository {
     }
 
     final response = await apiClient.get<dynamic>(
-      '/api/v1/purchases',
+      '/purchases',
       queryParameters: query.isEmpty ? null : query,
     );
     return _extractList(response.data)
@@ -433,14 +433,14 @@ class PurchaseInvoicesRepository implements IPurchaseInvoicesRepository {
 
   @override
   Future<PurchaseInvoiceModel> getInvoice(String id) async {
-    final response = await apiClient.get<dynamic>('/api/v1/purchases/$id');
+    final response = await apiClient.get<dynamic>('/purchases/$id');
     return PurchaseInvoiceModel.fromJson(_extractItem(response.data));
   }
 
   @override
   Future<List<PurchaseProductOption>> listProducts({String search = ''}) async {
     final response = await apiClient.get<dynamic>(
-      '/api/v1/inventory/products',
+      '/inventory/products',
       queryParameters:
           search.trim().isEmpty ? null : {'search': search.trim()},
     );
@@ -452,7 +452,7 @@ class PurchaseInvoicesRepository implements IPurchaseInvoicesRepository {
   @override
   Future<PurchaseProductOption> getProduct(String id) async {
     final response = await apiClient.get<dynamic>(
-      '/api/v1/inventory/products/$id',
+      '/inventory/products/$id',
     );
     return PurchaseProductOption.fromJson(_extractItem(response.data));
   }
@@ -463,7 +463,7 @@ class PurchaseInvoicesRepository implements IPurchaseInvoicesRepository {
     Map<String, dynamic> payload,
   ) async {
     final response = await apiClient.put<dynamic>(
-      '/api/v1/inventory/products/$id',
+      '/inventory/products/$id',
       data: payload,
     );
     return PurchaseProductOption.fromJson(_extractItem(response.data));
@@ -475,7 +475,7 @@ class PurchaseInvoicesRepository implements IPurchaseInvoicesRepository {
     int perPage = 10,
   }) async {
     final response = await apiClient.get<dynamic>(
-      '/api/v1/inventory/movements',
+      '/inventory/movements',
       queryParameters: {
         'product_id': productId,
         'per_page': perPage,
@@ -491,7 +491,7 @@ class PurchaseInvoicesRepository implements IPurchaseInvoicesRepository {
     Map<String, dynamic> payload,
   ) async {
     final response = await apiClient.post<dynamic>(
-      '/api/v1/purchases',
+      '/purchases',
       data: payload,
     );
     return PurchaseInvoiceModel.fromJson(_extractItem(response.data));
@@ -503,7 +503,7 @@ class PurchaseInvoicesRepository implements IPurchaseInvoicesRepository {
     Map<String, dynamic> payload,
   ) async {
     final response = await apiClient.put<dynamic>(
-      '/api/v1/purchases/$id',
+      '/purchases/$id',
       data: payload,
     );
     return PurchaseInvoiceModel.fromJson(_extractItem(response.data));
@@ -512,14 +512,14 @@ class PurchaseInvoicesRepository implements IPurchaseInvoicesRepository {
   @override
   Future<PurchaseInvoiceModel> postInvoice(String id) async {
     final response = await apiClient.post<dynamic>(
-      '/api/v1/purchases/$id/post',
+      '/purchases/$id/post',
     );
     return PurchaseInvoiceModel.fromJson(_extractItem(response.data));
   }
 
   @override
   Future<void> deleteInvoice(String id) async {
-    await apiClient.delete<dynamic>('/api/v1/purchases/$id');
+    await apiClient.delete<dynamic>('/purchases/$id');
   }
 
   @override
@@ -528,7 +528,7 @@ class PurchaseInvoicesRepository implements IPurchaseInvoicesRepository {
     Map<String, dynamic> payload,
   ) async {
     final response = await apiClient.post<dynamic>(
-      '/api/v1/purchases/$id/payments',
+      '/purchases/$id/payments',
       data: payload,
     );
     return PurchaseInvoiceModel.fromJson(_extractItem(response.data));

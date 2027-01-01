@@ -425,7 +425,7 @@ class SalesInvoicesRepository implements ISalesInvoicesRepository {
     if (caseId != null && caseId.isNotEmpty) query['case_id'] = caseId;
 
     final response = await apiClient.get<dynamic>(
-      '/api/v1/sales',
+      '/sales',
       queryParameters: query.isEmpty ? null : query,
     );
     return _extractList(response.data).map(SalesInvoiceModel.fromJson).toList();
@@ -433,7 +433,7 @@ class SalesInvoicesRepository implements ISalesInvoicesRepository {
 
   @override
   Future<List<UnbilledCaseSummaryModel>> listUnbilledCases() async {
-    final response = await apiClient.get<dynamic>('/api/v1/sales/unbilled-cases');
+    final response = await apiClient.get<dynamic>('/sales/unbilled-cases');
     return _extractList(response.data)
         .map(UnbilledCaseSummaryModel.fromJson)
         .toList();
@@ -442,7 +442,7 @@ class SalesInvoicesRepository implements ISalesInvoicesRepository {
   @override
   Future<UnbilledCaseItemsResponse> getUnbilledCaseItems(String caseId) async {
     final response = await apiClient.get<dynamic>(
-      '/api/v1/sales/cases/$caseId/unbilled-items',
+      '/sales/cases/$caseId/unbilled-items',
     );
     final raw = response.data;
     String? clientId;
@@ -461,38 +461,38 @@ class SalesInvoicesRepository implements ISalesInvoicesRepository {
 
   @override
   Future<SalesInvoiceModel> getInvoice(String id) async {
-    final response = await apiClient.get<dynamic>('/api/v1/sales/$id');
+    final response = await apiClient.get<dynamic>('/sales/$id');
     return SalesInvoiceModel.fromJson(_extractItem(response.data));
   }
 
   @override
   Future<List<SalesClientOption>> listClients() async {
-    final response = await apiClient.get<dynamic>('/api/v1/clients');
+    final response = await apiClient.get<dynamic>('/clients');
     return _extractList(response.data).map(SalesClientOption.fromJson).toList();
   }
 
   @override
   Future<List<SalesServiceOption>> listServices() async {
-    final response = await apiClient.get<dynamic>('/api/v1/clinic-services');
+    final response = await apiClient.get<dynamic>('/clinic-services');
     return _extractList(response.data).map(SalesServiceOption.fromJson).toList();
   }
 
   @override
   Future<SalesInvoiceModel> createInvoice(Map<String, dynamic> payload) async {
-    final response = await apiClient.post<dynamic>('/api/v1/sales', data: payload);
+    final response = await apiClient.post<dynamic>('/sales', data: payload);
     return SalesInvoiceModel.fromJson(_extractItem(response.data));
   }
 
   @override
   Future<SalesInvoiceModel> updateInvoice(String id, Map<String, dynamic> payload) async {
-    final response = await apiClient.put<dynamic>('/api/v1/sales/$id', data: payload);
+    final response = await apiClient.put<dynamic>('/sales/$id', data: payload);
     return SalesInvoiceModel.fromJson(_extractItem(response.data));
   }
 
   @override
   Future<SalesInvoiceModel> postInvoice(String id, {Map<String, dynamic>? payload}) async {
     final response = await apiClient.post<dynamic>(
-      '/api/v1/sales/$id/post',
+      '/sales/$id/post',
       data: payload,
     );
     return SalesInvoiceModel.fromJson(_extractItem(response.data));
@@ -500,13 +500,13 @@ class SalesInvoicesRepository implements ISalesInvoicesRepository {
 
   @override
   Future<void> deleteInvoice(String id) async {
-    await apiClient.delete<dynamic>('/api/v1/sales/$id');
+    await apiClient.delete<dynamic>('/sales/$id');
   }
 
   @override
   Future<SalesInvoiceModel> recordPayment(String id, Map<String, dynamic> payload) async {
     final response = await apiClient.post<dynamic>(
-      '/api/v1/sales/$id/payments',
+      '/sales/$id/payments',
       data: payload,
     );
     return SalesInvoiceModel.fromJson(_extractItem(response.data));
