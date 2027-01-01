@@ -2566,4 +2566,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customerLabel => 'Customer';
+
+  @override
+  String get purchaseReturnsTitle => 'Purchase Returns';
+
+  @override
+  String get newPurchaseReturn => 'New Purchase Return';
+
+  @override
+  String get invoiceLinkedReturn => 'Invoice-Linked';
+
+  @override
+  String get standaloneReturn => 'Standalone';
+
+  @override
+  String get returnDateLabel => 'Return Date';
+
+  @override
+  String get returnReasonLabel => 'Return Reason';
+
+  @override
+  String get sealedStockLabel => 'Sealed';
+
+  @override
+  String get maxReturnableLabel => 'Max';
+
+  @override
+  String get expiredLabel => 'Expired';
+
+  @override
+  String get creditAppliedLabel => 'Credit Applied';
+
+  @override
+  String get refundableAmountLabel => 'Refundable';
+
+  @override
+  String get refundedAmountLabel => 'Refunded';
+
+  @override
+  String get remainingRefundLabel => 'Remaining Refund';
+
+  @override
+  String get recordRefundAction => 'Record Refund';
+
+  @override
+  String get postAndDeductAction => 'Post & Deduct Stock';
+
+  @override
+  String get settledStatus => 'Settled';
+
+  @override
+  String get partiallyReturnedLabel => 'Partially Returned';
+
+  @override
+  String get fullyReturnedLabel => 'Fully Returned';
+
+  @override
+  String get createReturnAction => 'Create Return';
+
+  @override
+  String get returnedAmountLabel => 'Returned';
+
+  @override
+  String get netTotalLabel => 'Net Total';
+
+  @override
+  String get linkedReturnsLabel => 'Linked Returns';
+
+  @override
+  String get noPurchaseReturns => 'No purchase returns found.';
+
+  @override
+  String get selectPurchaseInvoicePrompt => 'Select a posted purchase invoice';
+
+  @override
+  String get addBatchToReturnPrompt => 'Add sealed batch to return';
+
+  @override
+  String get purchaseReturnSavedSuccess => 'Purchase return saved.';
+
+  @override
+  String get purchaseReturnPostedSuccess =>
+      'Purchase return posted and stock deducted.';
+
+  @override
+  String get purchaseReturnDeletedSuccess => 'Purchase return deleted.';
+
+  @override
+  String get refundRecordedSuccess => 'Refund payment recorded.';
 }

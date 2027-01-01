@@ -217,6 +217,32 @@ class PurchasePaymentModel {
   }
 }
 
+class PurchaseInvoiceLinkedReturn {
+  final String id;
+  final String returnNumber;
+  final String returnDate;
+  final String status;
+  final double totalAmount;
+
+  const PurchaseInvoiceLinkedReturn({
+    required this.id,
+    required this.returnNumber,
+    required this.returnDate,
+    required this.status,
+    required this.totalAmount,
+  });
+
+  factory PurchaseInvoiceLinkedReturn.fromJson(Map<String, dynamic> json) {
+    return PurchaseInvoiceLinkedReturn(
+      id: (json['id'] ?? '').toString(),
+      returnNumber: (json['return_number'] ?? '').toString(),
+      returnDate: (json['return_date'] ?? '').toString(),
+      status: (json['status'] ?? 'draft').toString(),
+      totalAmount: _toDouble(json['total_amount']),
+    );
+  }
+}
+
 class PurchaseInvoiceModel {
   final String id;
   final String invoiceNumber;
@@ -226,6 +252,7 @@ class PurchaseInvoiceModel {
   final String invoiceDate;
   final String? dueDate;
   final String status;
+  final String returnStatus;
   final double subtotal;
   final String? discountId;
   final String? discountType;
@@ -233,6 +260,8 @@ class PurchaseInvoiceModel {
   final double discountAmount;
   final double taxAmount;
   final double totalAmount;
+  final double returnedAmount;
+  final double netTotalAmount;
   final double paidAmount;
   final double remainingAmount;
   final String paymentStatus;
@@ -242,6 +271,7 @@ class PurchaseInvoiceModel {
   final String? postedByName;
   final List<PurchaseInvoiceItemModel> items;
   final List<PurchasePaymentModel> payments;
+  final List<PurchaseInvoiceLinkedReturn> returns;
 
   const PurchaseInvoiceModel({
     required this.id,
@@ -252,6 +282,7 @@ class PurchaseInvoiceModel {
     required this.invoiceDate,
     this.dueDate,
     required this.status,
+    this.returnStatus = 'none',
     required this.subtotal,
     this.discountId,
     this.discountType,
@@ -259,6 +290,8 @@ class PurchaseInvoiceModel {
     required this.discountAmount,
     required this.taxAmount,
     required this.totalAmount,
+    this.returnedAmount = 0.0,
+    this.netTotalAmount = 0.0,
     required this.paidAmount,
     required this.remainingAmount,
     required this.paymentStatus,
@@ -268,6 +301,7 @@ class PurchaseInvoiceModel {
     this.postedByName,
     this.items = const [],
     this.payments = const [],
+    this.returns = const [],
   });
 
   bool get isDraft => status == 'draft';
@@ -276,6 +310,8 @@ class PurchaseInvoiceModel {
   factory PurchaseInvoiceModel.fromJson(Map<String, dynamic> json) {
     final rawItems = (json['items'] as List?) ?? const [];
     final rawPayments = (json['payments'] as List?) ?? const [];
+    final rawReturns = (json['returns'] as List?) ?? const [];
+    final total = _toDouble(json['total_amount']);
     return PurchaseInvoiceModel(
       id: (json['id'] ?? '').toString(),
       invoiceNumber: (json['invoice_number'] ?? '').toString(),
@@ -285,13 +321,16 @@ class PurchaseInvoiceModel {
       invoiceDate: (json['invoice_date'] ?? '').toString(),
       dueDate: json['due_date']?.toString(),
       status: (json['status'] ?? 'draft').toString(),
+      returnStatus: (json['return_status'] ?? 'none').toString(),
       subtotal: _toDouble(json['subtotal']),
       discountId: json['discount_id']?.toString(),
       discountType: json['discount_type']?.toString(),
       discountValue: _toDouble(json['discount_value']),
       discountAmount: _toDouble(json['discount_amount']),
       taxAmount: _toDouble(json['tax_amount']),
-      totalAmount: _toDouble(json['total_amount']),
+      totalAmount: total,
+      returnedAmount: _toDouble(json['returned_amount']),
+      netTotalAmount: json['net_total_amount'] != null ? _toDouble(json['net_total_amount']) : total,
       paidAmount: _toDouble(json['paid_amount']),
       remainingAmount: _toDouble(json['remaining_amount']),
       paymentStatus: (json['payment_status'] ?? 'unpaid').toString(),
@@ -306,6 +345,10 @@ class PurchaseInvoiceModel {
       payments: rawPayments
           .whereType<Map<String, dynamic>>()
           .map(PurchasePaymentModel.fromJson)
+          .toList(),
+      returns: rawReturns
+          .whereType<Map<String, dynamic>>()
+          .map(PurchaseInvoiceLinkedReturn.fromJson)
           .toList(),
     );
   }

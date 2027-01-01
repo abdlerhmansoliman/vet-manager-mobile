@@ -333,6 +333,23 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                               icon: const Icon(Icons.payments_outlined),
                               label: Text(l10n.recordPaymentAction),
                             ),
+                          if (canManage &&
+                              inv.isPosted &&
+                              inv.returnStatus != 'full') ...[
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () async {
+                                      final ok = await context.push(
+                                        '${AppRoutes.purchaseReturnCreate}?purchase_invoice_id=${inv.id}',
+                                      );
+                                      if (ok == true && mounted) unawaited(_load());
+                                    },
+                              icon: const Icon(Icons.assignment_return_outlined),
+                              label: Text(l10n.createReturnAction),
+                            ),
+                          ],
                           const SizedBox(height: 16),
                           Text(
                             l10n.invoiceItemsTitle,
@@ -477,6 +494,17 @@ class _SummaryCard extends StatelessWidget {
               invoice.totalAmount.toStringAsFixed(2),
               bold: true,
             ),
+            if (invoice.returnedAmount > 0) ...[
+              _RowLine(
+                l10n.returnedAmountLabel,
+                '-${invoice.returnedAmount.toStringAsFixed(2)}',
+              ),
+              _RowLine(
+                l10n.netTotalLabel,
+                invoice.netTotalAmount.toStringAsFixed(2),
+                bold: true,
+              ),
+            ],
             _RowLine(l10n.paidAmountLabel, invoice.paidAmount.toStringAsFixed(2)),
             _RowLine(
               l10n.remainingBalanceLabel,

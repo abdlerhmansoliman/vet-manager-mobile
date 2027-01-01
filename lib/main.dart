@@ -20,6 +20,7 @@ import 'features/medications/data/medication_schedule_repository.dart';
 import 'features/care_plan/data/care_plan_repository.dart';
 import 'features/billing_foundations/data/billing_foundations_repository.dart';
 import 'features/billing_foundations/data/purchase_invoices_repository.dart';
+import 'features/billing_foundations/data/purchase_returns_repository.dart';
 import 'features/billing_foundations/data/sales_invoices_repository.dart';
 import 'features/settings/data/clinic_settings_repository.dart';
 import 'features/staff_profile/data/repositories/staff_repository_impl.dart';
@@ -154,6 +155,9 @@ void main() async {
   final purchaseInvoicesRepo = PurchaseInvoicesRepository(
     apiClient: apiClient,
   );
+  final purchaseReturnsRepo = PurchaseReturnsRepository(
+    apiClient: apiClient,
+  );
   final salesInvoicesRepo = SalesInvoicesRepository(
     apiClient: apiClient,
   );
@@ -170,6 +174,7 @@ void main() async {
     carePlanRepository: carePlanRepo,
     billingFoundationsRepository: billingFoundationsRepo,
     purchaseInvoicesRepository: purchaseInvoicesRepo,
+    purchaseReturnsRepository: purchaseReturnsRepo,
     salesInvoicesRepository: salesInvoicesRepo,
     notificationRepository: notificationRepo,
     clinicSettingsRepository: clinicSettingsRepo,

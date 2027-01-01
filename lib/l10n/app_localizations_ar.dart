@@ -2548,4 +2548,91 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerLabel => 'العميل';
+
+  @override
+  String get purchaseReturnsTitle => 'مرتجعات المشتريات';
+
+  @override
+  String get newPurchaseReturn => 'مرتجع مشتريات جديد';
+
+  @override
+  String get invoiceLinkedReturn => 'مرتبط بفاتورة';
+
+  @override
+  String get standaloneReturn => 'مرتجع عام';
+
+  @override
+  String get returnDateLabel => 'تاريخ المرتجع';
+
+  @override
+  String get returnReasonLabel => 'سبب الإرجاع';
+
+  @override
+  String get sealedStockLabel => 'مقفولة';
+
+  @override
+  String get maxReturnableLabel => 'الحد الأقصى';
+
+  @override
+  String get expiredLabel => 'منتهي الصلاحية';
+
+  @override
+  String get creditAppliedLabel => 'المخصوم من الفاتورة';
+
+  @override
+  String get refundableAmountLabel => 'المستحق للاسترداد';
+
+  @override
+  String get refundedAmountLabel => 'المسترد فعلياً';
+
+  @override
+  String get remainingRefundLabel => 'المتبقي للاسترداد';
+
+  @override
+  String get recordRefundAction => 'تسجيل استرداد';
+
+  @override
+  String get postAndDeductAction => 'ترحيل وخصم المخزون';
+
+  @override
+  String get settledStatus => 'تمت التسوية';
+
+  @override
+  String get partiallyReturnedLabel => 'مرتجع جزئي';
+
+  @override
+  String get fullyReturnedLabel => 'مرتجع كلي';
+
+  @override
+  String get createReturnAction => 'إنشاء مرتجع';
+
+  @override
+  String get returnedAmountLabel => 'قيمة المرتجعات';
+
+  @override
+  String get netTotalLabel => 'الصافي';
+
+  @override
+  String get linkedReturnsLabel => 'المرتجعات المرتبطة';
+
+  @override
+  String get noPurchaseReturns => 'لا توجد مرتجعات مشتريات.';
+
+  @override
+  String get selectPurchaseInvoicePrompt => 'اختر فاتورة شراء مرحّلة';
+
+  @override
+  String get addBatchToReturnPrompt => 'إضافة تشغيلة مقفولة للمرتجع';
+
+  @override
+  String get purchaseReturnSavedSuccess => 'تم حفظ مرتجع المشتريات.';
+
+  @override
+  String get purchaseReturnPostedSuccess => 'تم ترحيل المرتجع وخصم المخزون.';
+
+  @override
+  String get purchaseReturnDeletedSuccess => 'تم حذف مسودة المرتجع.';
+
+  @override
+  String get refundRecordedSuccess => 'تم تسجيل دفعة الاسترداد.';
 }

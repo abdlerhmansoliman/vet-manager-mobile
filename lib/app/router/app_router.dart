@@ -32,6 +32,9 @@ import '../../features/billing_foundations/presentation/screens/suppliers_screen
 import '../../features/billing_foundations/presentation/screens/taxes_screen.dart';
 import '../../features/billing_foundations/presentation/screens/discounts_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchases_screen.dart';
+import '../../features/billing_foundations/presentation/screens/purchase_return_detail_screen.dart';
+import '../../features/billing_foundations/presentation/screens/purchase_return_form_screen.dart';
+import '../../features/billing_foundations/presentation/screens/purchase_returns_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchase_form_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchase_detail_screen.dart';
 import '../../features/billing_foundations/presentation/screens/sales_screen.dart';
@@ -72,6 +75,12 @@ abstract class AppRoutes {
   static String purchaseDetail(String id) => '/purchases/$id';
   static const String purchaseEditRoute = '/purchases/:id/edit';
   static String purchaseEdit(String id) => '/purchases/$id/edit';
+  static const String purchaseReturns = '/purchase-returns';
+  static const String purchaseReturnCreate = '/purchase-returns/create';
+  static const String purchaseReturnDetailRoute = '/purchase-returns/:id';
+  static String purchaseReturnDetail(String id) => '/purchase-returns/$id';
+  static const String purchaseReturnEditRoute = '/purchase-returns/:id/edit';
+  static String purchaseReturnEdit(String id) => '/purchase-returns/$id/edit';
   static const String sales = '/sales';
   static const String saleCreate = '/sales/create';
   static const String saleDetailRoute = '/sales/:id';
@@ -356,6 +365,29 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.purchases,
         builder: (context, state) => const PurchasesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.purchaseReturns,
+        builder: (context, state) => const PurchaseReturnsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.purchaseReturnCreate,
+        builder: (context, state) => PurchaseReturnFormScreen(
+          initialPurchaseInvoiceId:
+              state.uri.queryParameters['purchase_invoice_id'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.purchaseReturnDetailRoute,
+        builder: (context, state) => PurchaseReturnDetailScreen(
+          returnId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.purchaseReturnEditRoute,
+        builder: (context, state) => PurchaseReturnFormScreen(
+          returnId: state.pathParameters['id']!,
+        ),
       ),
       GoRoute(
         path: AppRoutes.purchaseCreate,
