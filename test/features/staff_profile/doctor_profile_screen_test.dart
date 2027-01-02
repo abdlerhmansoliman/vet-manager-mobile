@@ -363,5 +363,13 @@ void main() {
       // Modal is dismissed
       expect(find.byKey(const Key('select_language_ar')), findsNothing);
     });
+
+    testWidgets('does not render Billing Foundations card in DoctorProfileScreen', (tester) async {
+      await tester.pumpWidget(createTestWidget(initialDoctor: sampleDoctor));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Billing Foundations'), findsNothing);
+      expect(find.text('Suppliers'), findsNothing);
+    });
   });
 }

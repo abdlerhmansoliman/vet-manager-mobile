@@ -19,6 +19,7 @@ import 'features/notifications/presentation/cubit/notification_cubit.dart';
 import 'features/medications/data/medication_schedule_repository.dart';
 import 'features/care_plan/data/care_plan_repository.dart';
 import 'features/billing_foundations/data/billing_foundations_repository.dart';
+import 'features/billing_foundations/data/clinic_services_repository.dart';
 import 'features/billing_foundations/data/purchase_invoices_repository.dart';
 import 'features/billing_foundations/data/purchase_returns_repository.dart';
 import 'features/billing_foundations/data/qty_adjustments_repository.dart';
@@ -153,6 +154,9 @@ void main() async {
   final billingFoundationsRepo = BillingFoundationsRepository(
     apiClient: apiClient,
   );
+  final clinicServicesRepo = ClinicServicesRepository(
+    apiClient: apiClient,
+  );
   final purchaseInvoicesRepo = PurchaseInvoicesRepository(
     apiClient: apiClient,
   );
@@ -177,6 +181,7 @@ void main() async {
     medicationScheduleRepository: medicationScheduleRepo,
     carePlanRepository: carePlanRepo,
     billingFoundationsRepository: billingFoundationsRepo,
+    clinicServicesRepository: clinicServicesRepo,
     purchaseInvoicesRepository: purchaseInvoicesRepo,
     purchaseReturnsRepository: purchaseReturnsRepo,
     qtyAdjustmentsRepository: qtyAdjustmentsRepo,

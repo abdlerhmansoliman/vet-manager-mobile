@@ -978,5 +978,26 @@
       }
     }
   },
-  "nextDueLabel": "Next due"
+  "nextDueLabel": "Next due",
+  "menuTab": "Menu",
+  "menuSectionBilling": "Billing & Invoices",
+  "menuSectionServicesAndInventory": "Services & Inventory",
+  "menuSectionClinicalAndAccount": "Clinical & Account",
+  "clinicServicesTitle": "Services & Pricing",
+  "addClinicService": "Add Service",
+  "editClinicService": "Edit Service",
+  "saveClinicService": "Save Service",
+  "clinicServiceSaved": "Clinic service saved successfully.",
+  "clinicServiceArchived": "Clinic service archived.",
+  "archiveClinicServiceConfirmTitle": "Archive Service",
+  "archiveClinicServiceConfirmMessage": "Are you sure you want to archive this service? Existing invoices and care tasks will not be affected.",
+  "searchServicesHint": "Search by service name or code...",
+  "noClinicServicesFound": "No clinic services found.",
+  "serviceNameLabel": "Service Name",
+  "serviceCodeLabel": "Code (Optional)",
+  "defaultPriceLabel": "Default Price",
+  "serviceCategoryLabel": "Category",
+  "freeIncludedLabel": "Free / Included",
+  "serviceDescriptionLabel": "Description (Optional)",
+  "allCategoriesFilter": "All"
 }

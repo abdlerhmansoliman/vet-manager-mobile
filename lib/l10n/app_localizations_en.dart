@@ -2839,4 +2839,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextDueLabel => 'Next due';
+
+  @override
+  String get menuTab => 'Menu';
+
+  @override
+  String get menuSectionBilling => 'Billing & Invoices';
+
+  @override
+  String get menuSectionServicesAndInventory => 'Services & Inventory';
+
+  @override
+  String get menuSectionClinicalAndAccount => 'Clinical & Account';
+
+  @override
+  String get clinicServicesTitle => 'Services & Pricing';
+
+  @override
+  String get addClinicService => 'Add Service';
+
+  @override
+  String get editClinicService => 'Edit Service';
+
+  @override
+  String get saveClinicService => 'Save Service';
+
+  @override
+  String get clinicServiceSaved => 'Clinic service saved successfully.';
+
+  @override
+  String get clinicServiceArchived => 'Clinic service archived.';
+
+  @override
+  String get archiveClinicServiceConfirmTitle => 'Archive Service';
+
+  @override
+  String get archiveClinicServiceConfirmMessage =>
+      'Are you sure you want to archive this service? Existing invoices and care tasks will not be affected.';
+
+  @override
+  String get searchServicesHint => 'Search by service name or code...';
+
+  @override
+  String get noClinicServicesFound => 'No clinic services found.';
+
+  @override
+  String get serviceNameLabel => 'Service Name';
+
+  @override
+  String get serviceCodeLabel => 'Code (Optional)';
+
+  @override
+  String get defaultPriceLabel => 'Default Price';
+
+  @override
+  String get serviceCategoryLabel => 'Category';
+
+  @override
+  String get freeIncludedLabel => 'Free / Included';
+
+  @override
+  String get serviceDescriptionLabel => 'Description (Optional)';
+
+  @override
+  String get allCategoriesFilter => 'All';
 }

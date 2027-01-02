@@ -171,6 +171,7 @@ void main() {
 
       expect(find.text('الحالات الطبية'), findsOneWidget);
       expect(find.text('سجل المرضى'), findsOneWidget);
+      expect(find.text('القائمة'), findsOneWidget);
     });
 
     testWidgets('DoctorProfileScreen renders Arabic headers and clinical workload', (tester) async {

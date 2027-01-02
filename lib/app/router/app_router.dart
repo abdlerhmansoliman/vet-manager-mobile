@@ -30,6 +30,7 @@ import '../../features/notifications/presentation/screens/notifications_screen.d
 import '../../features/care_plan/presentation/screens/clinical_plan_screen.dart';
 import '../../features/medications/presentation/screens/medication_record_screen.dart';
 import '../../features/billing_foundations/presentation/screens/suppliers_screen.dart';
+import '../../features/billing_foundations/presentation/screens/clinic_services_screen.dart';
 import '../../features/billing_foundations/presentation/screens/taxes_screen.dart';
 import '../../features/billing_foundations/presentation/screens/discounts_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchases_screen.dart';
@@ -57,6 +58,8 @@ abstract class AppRoutes {
   static const String cases = '/cases';
   static const String reproductive = '/reproductive';
   static const String clinicalPlan = '/clinical-plan';
+  static const String menu = '/menu';
+  static const String clinicServices = '/clinic-services';
   static const String medicationRecord = '/medication-record';
   static const String reproductiveCaseDetail = '/reproductive/:id';
   static const String caseDetail = '/cases/:id';
@@ -259,6 +262,25 @@ class AppRouter {
             reproductiveRepository: _reproductiveRepository,
             syncManager: _syncManager,
           );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.menu,
+        builder: (context, state) {
+          return ClinicHomeScreen(
+            initialIndex: 5,
+            caseRepository: _caseRepository,
+            patientRepository: _patientRepository,
+            mediaRepository: _mediaRepository,
+            reproductiveRepository: _reproductiveRepository,
+            syncManager: _syncManager,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.clinicServices,
+        builder: (context, state) {
+          return ClinicServicesScreen(syncManager: _syncManager);
         },
       ),
       GoRoute(

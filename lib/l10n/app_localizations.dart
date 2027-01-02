@@ -5557,6 +5557,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next due'**
   String get nextDueLabel;
+
+  /// No description provided for @menuTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menuTab;
+
+  /// No description provided for @menuSectionBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing & Invoices'**
+  String get menuSectionBilling;
+
+  /// No description provided for @menuSectionServicesAndInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Services & Inventory'**
+  String get menuSectionServicesAndInventory;
+
+  /// No description provided for @menuSectionClinicalAndAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical & Account'**
+  String get menuSectionClinicalAndAccount;
+
+  /// No description provided for @clinicServicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Services & Pricing'**
+  String get clinicServicesTitle;
+
+  /// No description provided for @addClinicService.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Service'**
+  String get addClinicService;
+
+  /// No description provided for @editClinicService.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Service'**
+  String get editClinicService;
+
+  /// No description provided for @saveClinicService.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Service'**
+  String get saveClinicService;
+
+  /// No description provided for @clinicServiceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic service saved successfully.'**
+  String get clinicServiceSaved;
+
+  /// No description provided for @clinicServiceArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic service archived.'**
+  String get clinicServiceArchived;
+
+  /// No description provided for @archiveClinicServiceConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Service'**
+  String get archiveClinicServiceConfirmTitle;
+
+  /// No description provided for @archiveClinicServiceConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to archive this service? Existing invoices and care tasks will not be affected.'**
+  String get archiveClinicServiceConfirmMessage;
+
+  /// No description provided for @searchServicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by service name or code...'**
+  String get searchServicesHint;
+
+  /// No description provided for @noClinicServicesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No clinic services found.'**
+  String get noClinicServicesFound;
+
+  /// No description provided for @serviceNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Name'**
+  String get serviceNameLabel;
+
+  /// No description provided for @serviceCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code (Optional)'**
+  String get serviceCodeLabel;
+
+  /// No description provided for @defaultPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Price'**
+  String get defaultPriceLabel;
+
+  /// No description provided for @serviceCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get serviceCategoryLabel;
+
+  /// No description provided for @freeIncludedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free / Included'**
+  String get freeIncludedLabel;
+
+  /// No description provided for @serviceDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (Optional)'**
+  String get serviceDescriptionLabel;
+
+  /// No description provided for @allCategoriesFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allCategoriesFilter;
 }
 
 class _AppLocalizationsDelegate
