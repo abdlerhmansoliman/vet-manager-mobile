@@ -13,6 +13,21 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
+    if (name == "file_picker") {
+        plugins.withId("com.android.library") {
+            val builtInKotlin = findProperty("android.builtInKotlin")?.toString()?.toBoolean() ?: true
+            if (!builtInKotlin && !plugins.hasPlugin("org.jetbrains.kotlin.android")) {
+                apply(plugin = "org.jetbrains.kotlin.android")
+                extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension> {
+                    compilerOptions {
+                        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                    }
+                }
+            }
+        }
+    }
+}
+subprojects {
     project.evaluationDependsOn(":app")
 }
 
