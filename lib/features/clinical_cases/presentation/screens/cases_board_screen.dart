@@ -167,6 +167,16 @@ class _CasesBoardViewState extends State<_CasesBoardView> {
                     ],
                   ),
             actions: [
+              IconButton(
+                key: const Key('cases_board_medication_record_action'),
+                icon: const Icon(
+                  Icons.medication_liquid_outlined,
+                  color: AppColors.textCharcoal,
+                  size: 22,
+                ),
+                tooltip: context.l10n.medicationRecordTitle,
+                onPressed: () => context.push(AppRoutes.medicationRecord),
+              ),
               const NotificationBellButton(),
               IconButton(
                 key: const Key('doctor_profile_appbar_action'),

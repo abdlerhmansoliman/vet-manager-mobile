@@ -267,6 +267,12 @@ class _ClinicalPlanScreenState extends State<ClinicalPlanScreen> {
       appBar: AppBar(
         title: Text(l10n.clinicalPlanTitle),
         actions: [
+          IconButton(
+            key: const Key('clinical_plan_medication_record_action'),
+            icon: const Icon(Icons.medication_liquid_outlined),
+            tooltip: l10n.medicationRecordTitle,
+            onPressed: () => context.push(AppRoutes.medicationRecord),
+          ),
           TextButton.icon(
             onPressed: _selectToday,
             icon: const Icon(Icons.today_outlined, size: 18),

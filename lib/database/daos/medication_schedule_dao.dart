@@ -29,23 +29,68 @@ class MedicationOrderWithDoses {
   final List<ScheduledDoseData> doses;
   final String? caseNumber;
   final String? patientName;
+  final String? patientSpecies;
+  final String? casePrimaryVetId;
+  final List<String> caseAssignedVetIds;
 
   const MedicationOrderWithDoses({
     required this.order,
     required this.doses,
     this.caseNumber,
     this.patientName,
+    this.patientSpecies,
+    this.casePrimaryVetId,
+    this.caseAssignedVetIds = const [],
   });
 
   int get pendingCount => doses.where((d) => d.status == 'pending').length;
 
   int get administeredCount => doses.where((d) => d.status == 'administered').length;
 
+  int get skippedCount => doses.where((d) => d.status == 'skipped').length;
+
   int get overdueCount {
     final now = DateTime.now().toUtc();
     return doses
         .where((d) => d.status == 'pending' && d.scheduledAt.toUtc().isBefore(now))
         .length;
+  }
+
+  int dueTodayCount([DateTime? reference]) {
+    final nowLocal = (reference ?? DateTime.now()).toLocal();
+    return doses.where((d) {
+      if (d.status != 'pending') return false;
+      final local = d.scheduledAt.toLocal();
+      return local.year == nowLocal.year &&
+          local.month == nowLocal.month &&
+          local.day == nowLocal.day;
+    }).length;
+  }
+
+  bool hasDueToday([DateTime? reference]) => dueTodayCount(reference) > 0;
+
+  DateTime get endsAt {
+    if (doses.isNotEmpty) {
+      var maxAt = doses.first.scheduledAt;
+      for (final d in doses.skip(1)) {
+        if (d.scheduledAt.isAfter(maxAt)) {
+          maxAt = d.scheduledAt;
+        }
+      }
+      return maxAt;
+    }
+    return order.startedAt.add(Duration(days: math.max(0, order.durationDays - 1)));
+  }
+
+  DateTime? get nextDueAt {
+    DateTime? earliest;
+    for (final d in doses) {
+      if (d.status != 'pending') continue;
+      if (earliest == null || d.scheduledAt.isBefore(earliest)) {
+        earliest = d.scheduledAt;
+      }
+    }
+    return earliest;
   }
 }
 
@@ -162,6 +207,133 @@ class MedicationScheduleDao extends DatabaseAccessor<AppDatabase>
       onCancel: () async {
         await ordersSub?.cancel();
         await dosesSub?.cancel();
+      },
+    );
+
+    return controller.stream;
+  }
+
+  static List<String> _parseAssignedVetIds(String rawJson) {
+    if (rawJson.trim().isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(rawJson);
+      if (decoded is List) {
+        return decoded.map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+      }
+    } catch (_) {}
+    return const [];
+  }
+
+  /// Watch all clinic-wide medication orders joined with non-deleted cases and patients.
+  Stream<List<MedicationOrderWithDoses>> watchAllClinicOrders({
+    required String tenantId,
+  }) {
+    final ordersStream = (select(medicationOrdersTable)
+          ..where((o) => o.tenantId.equals(tenantId) & o.deletedAt.isNull())
+          ..orderBy([(o) => OrderingTerm.desc(o.startedAt)]))
+        .watch();
+
+    final dosesStream = (select(scheduledDosesTable)
+          ..where((d) => d.tenantId.equals(tenantId))
+          ..orderBy([(d) => OrderingTerm.asc(d.sequenceNumber)]))
+        .watch();
+
+    final casesStream = (select(clinicalCasesTable)
+          ..where((c) => c.tenantId.equals(tenantId) & c.deletedAt.isNull()))
+        .watch();
+
+    final patientsStream = (select(patientsTable)
+          ..where((p) => p.tenantId.equals(tenantId) & p.deletedAt.isNull()))
+        .watch();
+
+    late StreamController<List<MedicationOrderWithDoses>> controller;
+    StreamSubscription<List<MedicationOrderData>>? ordersSub;
+    StreamSubscription<List<ScheduledDoseData>>? dosesSub;
+    StreamSubscription<List<ClinicalCaseData>>? casesSub;
+    StreamSubscription<List<PatientData>>? patientsSub;
+
+    List<MedicationOrderData>? latestOrders;
+    List<ScheduledDoseData>? latestDoses;
+    List<ClinicalCaseData>? latestCases;
+    List<PatientData>? latestPatients;
+
+    void emitIfReady() {
+      if (controller.isClosed ||
+          latestOrders == null ||
+          latestDoses == null ||
+          latestCases == null ||
+          latestPatients == null) {
+        return;
+      }
+
+      final caseById = <String, ClinicalCaseData>{
+        for (final c in latestCases!) c.id: c,
+      };
+      final patientById = <String, PatientData>{
+        for (final p in latestPatients!) p.id: p,
+      };
+      final dosesByOrder = <String, List<ScheduledDoseData>>{};
+      for (final dose in latestDoses!) {
+        dosesByOrder.putIfAbsent(dose.medicationOrderId, () => []).add(dose);
+      }
+
+      final results = <MedicationOrderWithDoses>[];
+      for (final order in latestOrders!) {
+        final caseRow = caseById[order.caseId];
+        if (caseRow == null) continue;
+        final patientRow = patientById[order.patientId];
+
+        results.add(
+          MedicationOrderWithDoses(
+            order: order,
+            doses: dosesByOrder[order.id] ?? const [],
+            caseNumber: caseRow.caseNumber,
+            patientName: patientRow?.nameOrTag,
+            patientSpecies: patientRow?.species,
+            casePrimaryVetId: caseRow.primaryVeterinarianId,
+            caseAssignedVetIds: _parseAssignedVetIds(caseRow.assignedVeterinarianIds),
+          ),
+        );
+      }
+      controller.add(results);
+    }
+
+    controller = StreamController<List<MedicationOrderWithDoses>>(
+      onListen: () {
+        ordersSub = ordersStream.listen(
+          (orders) {
+            latestOrders = orders;
+            emitIfReady();
+          },
+          onError: controller.addError,
+        );
+        dosesSub = dosesStream.listen(
+          (doses) {
+            latestDoses = doses;
+            emitIfReady();
+          },
+          onError: controller.addError,
+        );
+        casesSub = casesStream.listen(
+          (cases) {
+            latestCases = cases;
+            emitIfReady();
+          },
+          onError: controller.addError,
+        );
+        patientsSub = patientsStream.listen(
+          (patients) {
+            latestPatients = patients;
+            emitIfReady();
+          },
+          onError: controller.addError,
+        );
+      },
+      onCancel: () async {
+        await ordersSub?.cancel();
+        await dosesSub?.cancel();
+        await casesSub?.cancel();
+        await patientsSub?.cancel();
       },
     );
 

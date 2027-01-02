@@ -2751,4 +2751,92 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get caseNotesHint =>
       'Add important instructions or context for doctors working on this case...';
+
+  @override
+  String get medicationRecordTitle => 'Medication Record (MAR)';
+
+  @override
+  String get medicationRecordSubtitle =>
+      'Clinic-wide medication courses, schedules & prescribers';
+
+  @override
+  String get activeCoursesLabel => 'Active Courses';
+
+  @override
+  String get overdueDosesLabel => 'Overdue Doses';
+
+  @override
+  String get dueTodayLabel => 'Due Today';
+
+  @override
+  String get completedCoursesLabel => 'Completed Courses';
+
+  @override
+  String get searchMedicationRecordHint =>
+      'Search patient, case #, medication, or doctor...';
+
+  @override
+  String get allStatusesLabel => 'All Statuses';
+
+  @override
+  String get allSchedulesLabel => 'All Schedules';
+
+  @override
+  String get overdueOnlyLabel => 'Overdue Only';
+
+  @override
+  String get fromToLabel => 'From → To';
+
+  @override
+  String get prescribedByLabel => 'Prescribed by';
+
+  @override
+  String get noMedicationRecordMatches =>
+      'No medication courses match your current filters.';
+
+  @override
+  String get medFreqOnce => 'Single Dose';
+
+  @override
+  String get medFreqQ6h => 'Every 6h (4x/day)';
+
+  @override
+  String get medFreqQ8h => 'Every 8h (3x/day)';
+
+  @override
+  String get medFreqQ12h => 'Every 12h (2x/day)';
+
+  @override
+  String get medFreqQ24h => 'Once Daily';
+
+  @override
+  String get medFreqQ48h => 'Every 48h';
+
+  @override
+  String get medStatusActive => 'Active';
+
+  @override
+  String get medStatusCompleted => 'Completed';
+
+  @override
+  String get medStatusDiscontinued => 'Discontinued';
+
+  @override
+  String durationDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueCountBadge(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String get nextDueLabel => 'Next due';
 }

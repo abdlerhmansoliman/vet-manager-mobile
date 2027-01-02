@@ -186,4 +186,7 @@ Every user-facing task, feature, screen, component, modal, validation error, bad
 - The file MUST capture the agreed scope, architectural decisions, Drift schema/DAOs, sync contracts, UI/routing changes, localization keys, and test scenarios.
 - Update the same file upon completion with final verification results and branch/PR metadata—never append new features into a single monolithic `MOBILE_TASKS.md`.
 
+### 6.8 Mandatory End-of-Task Two-Axis Code Review (`code-review`)
+- At the end of **every** coding task (after `flutter analyze` and `flutter test` pass and before reporting completion), activate and run the `code-review` skill (`~/.gemini/config/skills/code-review/SKILL.md` / `/home/abdelrhaman/.config/antigravity/skills/code-review/SKILL.md`) via two parallel `research` subagents (**Standards** against `AGENTS.md` + smell baseline, and **Spec** against the feature's task spec) and report findings under `## Standards` and `## Spec`.
+
 
