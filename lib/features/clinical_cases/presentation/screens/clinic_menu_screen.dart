@@ -119,6 +119,12 @@ class ClinicMenuScreen extends StatelessWidget {
                 onTap: () => context.push(AppRoutes.medicationRecord),
               ),
               _MenuEntry(
+                key: const Key('menu_item_clinic_sops'),
+                icon: Icons.menu_book_outlined,
+                title: l10n.clinicSopsTitle,
+                onTap: () => context.push(AppRoutes.sops),
+              ),
+              _MenuEntry(
                 key: const Key('menu_item_doctor_profile'),
                 icon: Icons.person_outline_rounded,
                 title: l10n.practitionerProfile,

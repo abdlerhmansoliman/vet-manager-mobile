@@ -31,6 +31,9 @@ import '../../features/care_plan/presentation/screens/clinical_plan_screen.dart'
 import '../../features/medications/presentation/screens/medication_record_screen.dart';
 import '../../features/billing_foundations/presentation/screens/suppliers_screen.dart';
 import '../../features/billing_foundations/presentation/screens/clinic_services_screen.dart';
+import '../../features/sops/presentation/screens/clinic_sops_screen.dart';
+import '../../features/sops/presentation/screens/clinic_sop_detail_screen.dart';
+import '../../features/sops/presentation/screens/clinic_sop_form_screen.dart';
 import '../../features/billing_foundations/presentation/screens/taxes_screen.dart';
 import '../../features/billing_foundations/presentation/screens/discounts_screen.dart';
 import '../../features/billing_foundations/presentation/screens/purchases_screen.dart';
@@ -60,6 +63,12 @@ abstract class AppRoutes {
   static const String clinicalPlan = '/clinical-plan';
   static const String menu = '/menu';
   static const String clinicServices = '/clinic-services';
+  static const String sops = '/sops';
+  static const String sopCreate = '/sops/create';
+  static const String sopDetailRoute = '/sops/:id';
+  static String sopDetail(String id) => '/sops/$id';
+  static const String sopEditRoute = '/sops/:id/edit';
+  static String sopEdit(String id) => '/sops/$id/edit';
   static const String medicationRecord = '/medication-record';
   static const String reproductiveCaseDetail = '/reproductive/:id';
   static const String caseDetail = '/cases/:id';
@@ -487,6 +496,26 @@ class AppRouter {
         path: AppRoutes.productEditRoute,
         builder: (context, state) => ProductEditScreen(
           productId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sops,
+        builder: (context, state) => const ClinicSopsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.sopCreate,
+        builder: (context, state) => const ClinicSopFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.sopDetailRoute,
+        builder: (context, state) => ClinicSopDetailScreen(
+          sopId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sopEditRoute,
+        builder: (context, state) => ClinicSopFormScreen(
+          sopId: state.pathParameters['id'],
         ),
       ),
       GoRoute(

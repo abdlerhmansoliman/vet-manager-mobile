@@ -5683,6 +5683,480 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get allCategoriesFilter;
+
+  /// No description provided for @clinicSopsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions & SOPs'**
+  String get clinicSopsTitle;
+
+  /// No description provided for @sopDueForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Due for Review'**
+  String get sopDueForReview;
+
+  /// No description provided for @sopNewDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'New Document'**
+  String get sopNewDocument;
+
+  /// No description provided for @sopEditDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Document'**
+  String get sopEditDocument;
+
+  /// No description provided for @sopSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title, code, or keyword...'**
+  String get sopSearchHint;
+
+  /// No description provided for @sopTypeSops.
+  ///
+  /// In en, this message translates to:
+  /// **'SOPs'**
+  String get sopTypeSops;
+
+  /// No description provided for @sopTypeInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get sopTypeInstructions;
+
+  /// No description provided for @sopTypeInstructionBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Instruction'**
+  String get sopTypeInstructionBadge;
+
+  /// No description provided for @sopAllStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All Statuses'**
+  String get sopAllStatuses;
+
+  /// No description provided for @sopStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get sopStatusActive;
+
+  /// No description provided for @sopStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get sopStatusDraft;
+
+  /// No description provided for @sopStatusArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get sopStatusArchived;
+
+  /// No description provided for @sopNoDocumentsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No instructions or SOPs found.'**
+  String get sopNoDocumentsFound;
+
+  /// No description provided for @sopReviewDueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Due'**
+  String get sopReviewDueBadge;
+
+  /// No description provided for @sopAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledged'**
+  String get sopAcknowledged;
+
+  /// No description provided for @sopPendingRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Read'**
+  String get sopPendingRead;
+
+  /// No description provided for @sopAcknowledgeRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge Read'**
+  String get sopAcknowledgeRead;
+
+  /// No description provided for @sopAcknowledgeSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Read receipt recorded.'**
+  String get sopAcknowledgeSuccess;
+
+  /// No description provided for @sopApproveAndPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve & Publish'**
+  String get sopApproveAndPublish;
+
+  /// No description provided for @sopApproveSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Document approved and published.'**
+  String get sopApproveSuccess;
+
+  /// No description provided for @sopArchiveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Document?'**
+  String get sopArchiveConfirmTitle;
+
+  /// No description provided for @sopArchiveConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This will archive the document from active clinic references.'**
+  String get sopArchiveConfirmMessage;
+
+  /// No description provided for @sopExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get sopExportPdf;
+
+  /// No description provided for @sopPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get sopPinned;
+
+  /// No description provided for @sopEffectiveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective Date'**
+  String get sopEffectiveDate;
+
+  /// No description provided for @sopReviewDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Date'**
+  String get sopReviewDate;
+
+  /// No description provided for @sopResponsiblePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsible Person'**
+  String get sopResponsiblePerson;
+
+  /// No description provided for @sopApprovedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved By'**
+  String get sopApprovedBy;
+
+  /// No description provided for @sopInstructionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Instruction Details'**
+  String get sopInstructionDetails;
+
+  /// No description provided for @sopPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get sopPurpose;
+
+  /// No description provided for @sopScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get sopScope;
+
+  /// No description provided for @sopRolesResponsibilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles & Responsibilities'**
+  String get sopRolesResponsibilities;
+
+  /// No description provided for @sopProcedureSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Procedure Steps'**
+  String get sopProcedureSteps;
+
+  /// No description provided for @sopAddStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Step'**
+  String get sopAddStep;
+
+  /// No description provided for @sopStepPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Step / Phase'**
+  String get sopStepPhase;
+
+  /// No description provided for @sopStepDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Step description'**
+  String get sopStepDescription;
+
+  /// No description provided for @sopSafetyNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient Safety & Risk Considerations'**
+  String get sopSafetyNotes;
+
+  /// No description provided for @sopFormsChecklists.
+  ///
+  /// In en, this message translates to:
+  /// **'Forms & Checklists'**
+  String get sopFormsChecklists;
+
+  /// No description provided for @sopAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get sopAttachments;
+
+  /// No description provided for @sopNoAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'No attachments yet.'**
+  String get sopNoAttachments;
+
+  /// No description provided for @sopVersionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Version History'**
+  String get sopVersionHistory;
+
+  /// No description provided for @sopTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Title'**
+  String get sopTitleLabel;
+
+  /// No description provided for @sopCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code (optional)'**
+  String get sopCodeLabel;
+
+  /// No description provided for @sopStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get sopStatusLabel;
+
+  /// No description provided for @sopCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get sopCategoryLabel;
+
+  /// No description provided for @sopTagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keywords (comma-separated)'**
+  String get sopTagsLabel;
+
+  /// No description provided for @sopPinToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to Top'**
+  String get sopPinToTop;
+
+  /// No description provided for @sopAdvancedSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Governance Sections'**
+  String get sopAdvancedSections;
+
+  /// No description provided for @sopRegulatoryReferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Regulatory References'**
+  String get sopRegulatoryReferences;
+
+  /// No description provided for @sopRecordsDocumentation.
+  ///
+  /// In en, this message translates to:
+  /// **'Records & Documentation'**
+  String get sopRecordsDocumentation;
+
+  /// No description provided for @sopMonitoringReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitoring & Review'**
+  String get sopMonitoringReview;
+
+  /// No description provided for @sopCompliance.
+  ///
+  /// In en, this message translates to:
+  /// **'Compliance'**
+  String get sopCompliance;
+
+  /// No description provided for @sopVersioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Versioning'**
+  String get sopVersioning;
+
+  /// No description provided for @sopKeepVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current version'**
+  String get sopKeepVersion;
+
+  /// No description provided for @sopMinorBump.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor bump'**
+  String get sopMinorBump;
+
+  /// No description provided for @sopMajorBump.
+  ///
+  /// In en, this message translates to:
+  /// **'Major bump'**
+  String get sopMajorBump;
+
+  /// No description provided for @sopChangeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Summary'**
+  String get sopChangeSummary;
+
+  /// No description provided for @galleryOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo from Gallery'**
+  String get galleryOption;
+
+  /// No description provided for @pdfOption.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF Document'**
+  String get pdfOption;
+
+  /// No description provided for @uploadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get uploadAction;
+
+  /// No description provided for @sopCatClinical.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical'**
+  String get sopCatClinical;
+
+  /// No description provided for @sopCatSurgery.
+  ///
+  /// In en, this message translates to:
+  /// **'Surgery'**
+  String get sopCatSurgery;
+
+  /// No description provided for @sopCatEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get sopCatEmergency;
+
+  /// No description provided for @sopCatHygiene.
+  ///
+  /// In en, this message translates to:
+  /// **'Hygiene & Sterilization'**
+  String get sopCatHygiene;
+
+  /// No description provided for @sopCatPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy'**
+  String get sopCatPharmacy;
+
+  /// No description provided for @sopCatReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Reception'**
+  String get sopCatReception;
+
+  /// No description provided for @sopCatLaboratory.
+  ///
+  /// In en, this message translates to:
+  /// **'Laboratory'**
+  String get sopCatLaboratory;
+
+  /// No description provided for @sopCatAdministrative.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrative'**
+  String get sopCatAdministrative;
+
+  /// No description provided for @sopCatGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get sopCatGeneral;
+
+  /// No description provided for @sopApplicableSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Applicable Species (comma-separated)'**
+  String get sopApplicableSpecies;
+
+  /// No description provided for @sopAddRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Role'**
+  String get sopAddRole;
+
+  /// No description provided for @sopRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Role / Title'**
+  String get sopRoleTitle;
+
+  /// No description provided for @sopRoleResponsibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsibilities'**
+  String get sopRoleResponsibility;
+
+  /// No description provided for @sopStaffAcknowledgements.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Acknowledgements'**
+  String get sopStaffAcknowledgements;
+
+  /// No description provided for @sopNoAcknowledgementsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No staff acknowledgements recorded yet.'**
+  String get sopNoAcknowledgementsYet;
+
+  /// No description provided for @sopExpirationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiration Date'**
+  String get sopExpirationDate;
+
+  /// No description provided for @sopAddChecklistItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Checklist Item'**
+  String get sopAddChecklistItem;
+
+  /// No description provided for @sopChecklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Form / Checklist'**
+  String get sopChecklistTitle;
+
+  /// No description provided for @sopChecklistNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get sopChecklistNotes;
 }
 
 class _AppLocalizationsDelegate

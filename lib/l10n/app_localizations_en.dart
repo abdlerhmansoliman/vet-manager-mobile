@@ -2903,4 +2903,243 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allCategoriesFilter => 'All';
+
+  @override
+  String get clinicSopsTitle => 'Instructions & SOPs';
+
+  @override
+  String get sopDueForReview => 'Due for Review';
+
+  @override
+  String get sopNewDocument => 'New Document';
+
+  @override
+  String get sopEditDocument => 'Edit Document';
+
+  @override
+  String get sopSearchHint => 'Search by title, code, or keyword...';
+
+  @override
+  String get sopTypeSops => 'SOPs';
+
+  @override
+  String get sopTypeInstructions => 'Instructions';
+
+  @override
+  String get sopTypeInstructionBadge => 'Instruction';
+
+  @override
+  String get sopAllStatuses => 'All Statuses';
+
+  @override
+  String get sopStatusActive => 'Active';
+
+  @override
+  String get sopStatusDraft => 'Draft';
+
+  @override
+  String get sopStatusArchived => 'Archived';
+
+  @override
+  String get sopNoDocumentsFound => 'No instructions or SOPs found.';
+
+  @override
+  String get sopReviewDueBadge => 'Review Due';
+
+  @override
+  String get sopAcknowledged => 'Acknowledged';
+
+  @override
+  String get sopPendingRead => 'Pending Read';
+
+  @override
+  String get sopAcknowledgeRead => 'Acknowledge Read';
+
+  @override
+  String get sopAcknowledgeSuccess => 'Read receipt recorded.';
+
+  @override
+  String get sopApproveAndPublish => 'Approve & Publish';
+
+  @override
+  String get sopApproveSuccess => 'Document approved and published.';
+
+  @override
+  String get sopArchiveConfirmTitle => 'Archive Document?';
+
+  @override
+  String get sopArchiveConfirmMessage =>
+      'This will archive the document from active clinic references.';
+
+  @override
+  String get sopExportPdf => 'Export PDF';
+
+  @override
+  String get sopPinned => 'Pinned';
+
+  @override
+  String get sopEffectiveDate => 'Effective Date';
+
+  @override
+  String get sopReviewDate => 'Review Date';
+
+  @override
+  String get sopResponsiblePerson => 'Responsible Person';
+
+  @override
+  String get sopApprovedBy => 'Approved By';
+
+  @override
+  String get sopInstructionDetails => 'Instruction Details';
+
+  @override
+  String get sopPurpose => 'Purpose';
+
+  @override
+  String get sopScope => 'Scope';
+
+  @override
+  String get sopRolesResponsibilities => 'Roles & Responsibilities';
+
+  @override
+  String get sopProcedureSteps => 'Procedure Steps';
+
+  @override
+  String get sopAddStep => 'Add Step';
+
+  @override
+  String get sopStepPhase => 'Step / Phase';
+
+  @override
+  String get sopStepDescription => 'Step description';
+
+  @override
+  String get sopSafetyNotes => 'Patient Safety & Risk Considerations';
+
+  @override
+  String get sopFormsChecklists => 'Forms & Checklists';
+
+  @override
+  String get sopAttachments => 'Attachments';
+
+  @override
+  String get sopNoAttachments => 'No attachments yet.';
+
+  @override
+  String get sopVersionHistory => 'Version History';
+
+  @override
+  String get sopTitleLabel => 'Document Title';
+
+  @override
+  String get sopCodeLabel => 'Code (optional)';
+
+  @override
+  String get sopStatusLabel => 'Status';
+
+  @override
+  String get sopCategoryLabel => 'Category';
+
+  @override
+  String get sopTagsLabel => 'Keywords (comma-separated)';
+
+  @override
+  String get sopPinToTop => 'Pin to Top';
+
+  @override
+  String get sopAdvancedSections => 'Advanced Governance Sections';
+
+  @override
+  String get sopRegulatoryReferences => 'Regulatory References';
+
+  @override
+  String get sopRecordsDocumentation => 'Records & Documentation';
+
+  @override
+  String get sopMonitoringReview => 'Monitoring & Review';
+
+  @override
+  String get sopCompliance => 'Compliance';
+
+  @override
+  String get sopVersioning => 'Versioning';
+
+  @override
+  String get sopKeepVersion => 'Keep current version';
+
+  @override
+  String get sopMinorBump => 'Minor bump';
+
+  @override
+  String get sopMajorBump => 'Major bump';
+
+  @override
+  String get sopChangeSummary => 'Change Summary';
+
+  @override
+  String get galleryOption => 'Photo from Gallery';
+
+  @override
+  String get pdfOption => 'PDF Document';
+
+  @override
+  String get uploadAction => 'Upload';
+
+  @override
+  String get sopCatClinical => 'Clinical';
+
+  @override
+  String get sopCatSurgery => 'Surgery';
+
+  @override
+  String get sopCatEmergency => 'Emergency';
+
+  @override
+  String get sopCatHygiene => 'Hygiene & Sterilization';
+
+  @override
+  String get sopCatPharmacy => 'Pharmacy';
+
+  @override
+  String get sopCatReception => 'Reception';
+
+  @override
+  String get sopCatLaboratory => 'Laboratory';
+
+  @override
+  String get sopCatAdministrative => 'Administrative';
+
+  @override
+  String get sopCatGeneral => 'General';
+
+  @override
+  String get sopApplicableSpecies => 'Applicable Species (comma-separated)';
+
+  @override
+  String get sopAddRole => 'Add Role';
+
+  @override
+  String get sopRoleTitle => 'Role / Title';
+
+  @override
+  String get sopRoleResponsibility => 'Responsibilities';
+
+  @override
+  String get sopStaffAcknowledgements => 'Staff Acknowledgements';
+
+  @override
+  String get sopNoAcknowledgementsYet =>
+      'No staff acknowledgements recorded yet.';
+
+  @override
+  String get sopExpirationDate => 'Expiration Date';
+
+  @override
+  String get sopAddChecklistItem => 'Add Checklist Item';
+
+  @override
+  String get sopChecklistTitle => 'Form / Checklist';
+
+  @override
+  String get sopChecklistNotes => 'Notes';
 }

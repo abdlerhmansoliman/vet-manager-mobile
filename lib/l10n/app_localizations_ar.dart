@@ -2883,4 +2883,242 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allCategoriesFilter => 'الكل';
+
+  @override
+  String get clinicSopsTitle => 'التعليمات وإجراءات التشغيل';
+
+  @override
+  String get sopDueForReview => 'مستحق للمراجعة';
+
+  @override
+  String get sopNewDocument => 'مستند جديد';
+
+  @override
+  String get sopEditDocument => 'تعديل المستند';
+
+  @override
+  String get sopSearchHint => 'ابحث بالعنوان أو الكود أو الكلمة المفتاحية...';
+
+  @override
+  String get sopTypeSops => 'إجراءات التشغيل';
+
+  @override
+  String get sopTypeInstructions => 'تعليمات عامة';
+
+  @override
+  String get sopTypeInstructionBadge => 'تعليمة';
+
+  @override
+  String get sopAllStatuses => 'كل الحالات';
+
+  @override
+  String get sopStatusActive => 'نشط';
+
+  @override
+  String get sopStatusDraft => 'مسودة';
+
+  @override
+  String get sopStatusArchived => 'مؤرشف';
+
+  @override
+  String get sopNoDocumentsFound => 'لا توجد تعليمات أو إجراءات تشغيل.';
+
+  @override
+  String get sopReviewDueBadge => 'مراجعة مستحقة';
+
+  @override
+  String get sopAcknowledged => 'تمت القراءة';
+
+  @override
+  String get sopPendingRead => 'بانتظار القراءة';
+
+  @override
+  String get sopAcknowledgeRead => 'تأكيد القراءة';
+
+  @override
+  String get sopAcknowledgeSuccess => 'تم تسجيل تأكيد القراءة.';
+
+  @override
+  String get sopApproveAndPublish => 'اعتماد ونشر';
+
+  @override
+  String get sopApproveSuccess => 'تم اعتماد المستند ونشره.';
+
+  @override
+  String get sopArchiveConfirmTitle => 'أرشفة المستند؟';
+
+  @override
+  String get sopArchiveConfirmMessage =>
+      'سيتم أرشفة المستند من المراجع النشطة للعيادة.';
+
+  @override
+  String get sopExportPdf => 'تصدير PDF';
+
+  @override
+  String get sopPinned => 'مثبت';
+
+  @override
+  String get sopEffectiveDate => 'تاريخ التفعيل';
+
+  @override
+  String get sopReviewDate => 'تاريخ المراجعة';
+
+  @override
+  String get sopResponsiblePerson => 'الشخص المسؤول';
+
+  @override
+  String get sopApprovedBy => 'اعتمده';
+
+  @override
+  String get sopInstructionDetails => 'تفاصيل التعليمة';
+
+  @override
+  String get sopPurpose => 'الهدف';
+
+  @override
+  String get sopScope => 'النطاق';
+
+  @override
+  String get sopRolesResponsibilities => 'الأدوار والمسؤوليات';
+
+  @override
+  String get sopProcedureSteps => 'خطوات الإجراء';
+
+  @override
+  String get sopAddStep => 'إضافة خطوة';
+
+  @override
+  String get sopStepPhase => 'الخطوة / المرحلة';
+
+  @override
+  String get sopStepDescription => 'وصف الخطوة';
+
+  @override
+  String get sopSafetyNotes => 'سلامة المرضى واعتبارات المخاطر';
+
+  @override
+  String get sopFormsChecklists => 'النماذج وقوائم المراجعة';
+
+  @override
+  String get sopAttachments => 'المرفقات';
+
+  @override
+  String get sopNoAttachments => 'لا توجد مرفقات بعد.';
+
+  @override
+  String get sopVersionHistory => 'سجل الإصدارات';
+
+  @override
+  String get sopTitleLabel => 'عنوان المستند';
+
+  @override
+  String get sopCodeLabel => 'الكود (اختياري)';
+
+  @override
+  String get sopStatusLabel => 'الحالة';
+
+  @override
+  String get sopCategoryLabel => 'التصنيف';
+
+  @override
+  String get sopTagsLabel => 'كلمات مفتاحية (مفصولة بفاصلة)';
+
+  @override
+  String get sopPinToTop => 'تثبيت في الأعلى';
+
+  @override
+  String get sopAdvancedSections => 'أقسام الحوكمة المتقدمة';
+
+  @override
+  String get sopRegulatoryReferences => 'المراجع التنظيمية';
+
+  @override
+  String get sopRecordsDocumentation => 'السجلات والتوثيق';
+
+  @override
+  String get sopMonitoringReview => 'المتابعة والمراجعة';
+
+  @override
+  String get sopCompliance => 'الامتثال';
+
+  @override
+  String get sopVersioning => 'إدارة الإصدارات';
+
+  @override
+  String get sopKeepVersion => 'الإبقاء على الإصدار الحالي';
+
+  @override
+  String get sopMinorBump => 'تحديث فرعي';
+
+  @override
+  String get sopMajorBump => 'تحديث رئيسي';
+
+  @override
+  String get sopChangeSummary => 'ملخص التغييرات';
+
+  @override
+  String get galleryOption => 'صورة من المعرض';
+
+  @override
+  String get pdfOption => 'ملف PDF';
+
+  @override
+  String get uploadAction => 'رفع';
+
+  @override
+  String get sopCatClinical => 'سريري';
+
+  @override
+  String get sopCatSurgery => 'جراحة';
+
+  @override
+  String get sopCatEmergency => 'طوارئ';
+
+  @override
+  String get sopCatHygiene => 'النظافة والتعقيم';
+
+  @override
+  String get sopCatPharmacy => 'الصيدلية';
+
+  @override
+  String get sopCatReception => 'الاستقبال';
+
+  @override
+  String get sopCatLaboratory => 'المعمل';
+
+  @override
+  String get sopCatAdministrative => 'إداري';
+
+  @override
+  String get sopCatGeneral => 'عام';
+
+  @override
+  String get sopApplicableSpecies => 'الفصائل المشمولة (مفصولة بفاصلة)';
+
+  @override
+  String get sopAddRole => 'إضافة دور';
+
+  @override
+  String get sopRoleTitle => 'الدور / المسمى';
+
+  @override
+  String get sopRoleResponsibility => 'المسؤوليات';
+
+  @override
+  String get sopStaffAcknowledgements => 'تأكيدات قراءة الفريق';
+
+  @override
+  String get sopNoAcknowledgementsYet => 'لم يسجل أي عضو تأكيد القراءة بعد.';
+
+  @override
+  String get sopExpirationDate => 'تاريخ الانتهاء';
+
+  @override
+  String get sopAddChecklistItem => 'إضافة بند مراجعة';
+
+  @override
+  String get sopChecklistTitle => 'النموذج / قائمة المراجعة';
+
+  @override
+  String get sopChecklistNotes => 'ملاحظات';
 }

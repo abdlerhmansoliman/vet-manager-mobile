@@ -18,6 +18,7 @@ import '../features/medications/data/medication_schedule_repository.dart';
 import '../features/care_plan/data/care_plan_repository.dart';
 import '../features/billing_foundations/data/billing_foundations_repository.dart';
 import '../features/billing_foundations/data/clinic_services_repository.dart';
+import '../features/sops/data/clinic_sops_repository.dart';
 import '../features/billing_foundations/data/purchase_invoices_repository.dart';
 import '../features/billing_foundations/data/purchase_returns_repository.dart';
 import '../features/billing_foundations/data/qty_adjustments_repository.dart';
@@ -52,6 +53,7 @@ class VetManagerApp extends StatefulWidget {
   final ICarePlanRepository? carePlanRepository;
   final IBillingFoundationsRepository? billingFoundationsRepository;
   final IClinicServicesRepository? clinicServicesRepository;
+  final IClinicSopsRepository? clinicSopsRepository;
   final IPurchaseInvoicesRepository? purchaseInvoicesRepository;
   final IPurchaseReturnsRepository? purchaseReturnsRepository;
   final IQtyAdjustmentsRepository? qtyAdjustmentsRepository;
@@ -78,6 +80,7 @@ class VetManagerApp extends StatefulWidget {
     this.carePlanRepository,
     this.billingFoundationsRepository,
     this.clinicServicesRepository,
+    this.clinicSopsRepository,
     this.purchaseInvoicesRepository,
     this.purchaseReturnsRepository,
     this.qtyAdjustmentsRepository,
@@ -240,6 +243,10 @@ class _VetManagerAppState extends State<VetManagerApp> with WidgetsBindingObserv
       if (widget.clinicServicesRepository != null)
         RepositoryProvider<IClinicServicesRepository>.value(
           value: widget.clinicServicesRepository!,
+        ),
+      if (widget.clinicSopsRepository != null)
+        RepositoryProvider<IClinicSopsRepository>.value(
+          value: widget.clinicSopsRepository!,
         ),
       if (widget.purchaseInvoicesRepository != null)
         RepositoryProvider<IPurchaseInvoicesRepository>.value(
