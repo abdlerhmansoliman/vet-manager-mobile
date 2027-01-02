@@ -43,6 +43,8 @@
 | **16** | `feat/stitch-warm-clinical-ui` | Stitch Warm Clinical UI Modernization (Queue Bento, Multi-Visit Timeline, Vitals Ribbon, Alert Badges) | 🟢 **Completed** |
 | **WEB** | `feat/clinic-doctor-web-portal` | Vue 3 + Inertia.js Clinic Doctor Web Portal with Strict 3-Tier Hierarchy & MinIO S3 | 🟢 **Completed** |
 | **10** | `mobile/10-case-study-pdf-export` | Single Visit Report & Multi-Visit Case Dossier PDF Export via `Printing` | 🟢 **Completed** |
+| **26** | `feat/client-attachments` | Client Attachments (Images & PDF) with `file_picker`, Drift v10 `clientId`, & Offline Queue | 🟢 **Completed** |
+| **27** | `feat/client-attachments` | Case Note / Handover Instructions (`cases.notes`) across Drift v11, Sync & Case UI | 🟢 **Completed** |
 | **12** | `mobile/12-witness-pin-and-dosing` | Fractional dosing slider & blurred witness PIN bottom sheet (deferred) | ⚪ Deferred |
 
 ---

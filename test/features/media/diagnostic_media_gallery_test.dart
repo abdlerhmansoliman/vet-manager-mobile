@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -198,6 +200,33 @@ class _DummyRepo implements IMediaRepository {
 
   @override
   Future<List<DiagnosticImageEntity>> getImagesForPatient(String patientId) async => [];
+
+  @override
+  Future<List<DiagnosticImageEntity>> getAttachmentsForClient(String clientId) async => [];
+
+  @override
+  Future<DiagnosticImageEntity> uploadClientAttachment({
+    required String clientId,
+    required String sourceFilePath,
+    bool isPdf = false,
+    String? title,
+    String? tenantId,
+    void Function(double progress)? onProgress,
+  }) =>
+      captureAndUploadImage(
+        imageableType: 'clients',
+        imageableId: clientId,
+        sourceFilePath: sourceFilePath,
+        title: title,
+        tenantId: tenantId,
+        onProgress: onProgress,
+      );
+
+  @override
+  Future<void> deleteClientAttachment(String clientId, String attachmentId) async {}
+
+  @override
+  Future<Uint8List?> downloadAttachmentBytes(DiagnosticImageEntity attachment) async => null;
 
   @override
   Future<void> deleteImage(String imageId) async {}

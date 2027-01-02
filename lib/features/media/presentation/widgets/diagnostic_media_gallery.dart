@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -53,6 +54,34 @@ class _InMemoryMediaRepository implements IMediaRepository {
   @override
   Future<List<DiagnosticImageEntity>> getImagesForPatient(String patientId) async =>
       _images.where((img) => img.imageableType == 'patient' && img.imageableId == patientId).toList();
+
+  @override
+  Future<List<DiagnosticImageEntity>> getAttachmentsForClient(String clientId) async =>
+      _images.where((img) => img.imageableType == 'clients' && img.imageableId == clientId).toList();
+
+  @override
+  Future<DiagnosticImageEntity> uploadClientAttachment({
+    required String clientId,
+    required String sourceFilePath,
+    bool isPdf = false,
+    String? title,
+    String? tenantId,
+    void Function(double progress)? onProgress,
+  }) async =>
+      captureAndUploadImage(
+        imageableType: 'clients',
+        imageableId: clientId,
+        sourceFilePath: sourceFilePath,
+        title: title,
+        tenantId: tenantId,
+        onProgress: onProgress,
+      );
+
+  @override
+  Future<void> deleteClientAttachment(String clientId, String attachmentId) => deleteImage(attachmentId);
+
+  @override
+  Future<Uint8List?> downloadAttachmentBytes(DiagnosticImageEntity attachment) async => null;
 
   @override
   Future<void> deleteImage(String imageId) async {

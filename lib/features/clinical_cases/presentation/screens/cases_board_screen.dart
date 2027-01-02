@@ -951,6 +951,7 @@ class _CasesBoardViewState extends State<_CasesBoardView> {
   void _showOpenCaseModal(BuildContext context) {
     final complaintController = TextEditingController();
     final patientIdController = TextEditingController();
+    final notesController = TextEditingController();
     String selectedPriority = 'routine';
     StaffEntity? selectedVet;
 
@@ -1054,6 +1055,15 @@ class _CasesBoardViewState extends State<_CasesBoardView> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 14),
+                TextField(
+                  controller: notesController,
+                  maxLines: 2,
+                  decoration: InputDecoration(
+                    labelText: l10n.caseNotesLabel,
+                    hintText: l10n.caseNotesHint,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1071,6 +1081,7 @@ class _CasesBoardViewState extends State<_CasesBoardView> {
                 if (widget.repository != null) {
                   final now = DateTime.now();
                   final caseNumber = 'CAS-${now.year}-${now.millisecondsSinceEpoch % 10000}';
+                  final notes = notesController.text.trim();
                   await widget.repository!.openCase(
                     patientId: patientId,
                     caseNumber: caseNumber,
@@ -1078,6 +1089,7 @@ class _CasesBoardViewState extends State<_CasesBoardView> {
                     priority: selectedPriority,
                     primaryVeterinarianId: selectedVet?.id,
                     primaryVeterinarianName: selectedVet?.name,
+                    notes: notes.isEmpty ? null : notes,
                   );
                 }
                 if (context.mounted) {

@@ -26,6 +26,7 @@ class CaseSummaryEntity extends Equatable {
   final String chiefComplaint;
   final String? provisionalDiagnosis;
   final String? finalDiagnosis;
+  final String? notes;
   final DateTime admittedAt;
   final DateTime? dischargedAt;
   final DateTime createdAt;
@@ -54,6 +55,7 @@ class CaseSummaryEntity extends Equatable {
     required this.chiefComplaint,
     this.provisionalDiagnosis,
     this.finalDiagnosis,
+    this.notes,
     required this.admittedAt,
     this.dischargedAt,
     required this.createdAt,
@@ -95,6 +97,7 @@ class CaseSummaryEntity extends Equatable {
         chiefComplaint,
         provisionalDiagnosis,
         finalDiagnosis,
+        notes,
         admittedAt,
         dischargedAt,
         createdAt,

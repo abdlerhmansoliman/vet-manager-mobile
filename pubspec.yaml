@@ -61,6 +61,7 @@ dependencies:
   cached_network_image: ^3.4.0
   printing: ^5.13.2 # Native PDF case study rendering & export
   pdf: ^3.11.1
+  file_picker: ^11.0.3
 
 dev_dependencies:
   flutter_test:

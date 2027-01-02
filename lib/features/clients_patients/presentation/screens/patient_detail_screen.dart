@@ -167,6 +167,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
     required String complaint,
     required String priority,
     required String caseType,
+    String? notes,
   }) async {
     if (widget.caseRepository == null) {
       AppSnackbar.showInfo(
@@ -187,6 +188,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
         chiefComplaint: complaint,
         priority: priority,
         caseType: caseType,
+        notes: notes,
       );
 
       if (!mounted) return;
@@ -218,6 +220,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
 
   void _showStartCaseSheet(BuildContext context) {
     final complaintController = TextEditingController();
+    final notesController = TextEditingController();
     String priority = 'routine';
     String caseType = 'outpatient';
 
@@ -327,6 +330,21 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                         if (val != null) setModalState(() => caseType = val);
                       },
                     ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: notesController,
+                      maxLines: 3,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.caseNotesLabel,
+                        hintText: context.l10n.caseNotesHint,
+                        filled: true,
+                        fillColor: AppColors.backgroundCream,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.borderWarm),
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 24),
                     ElevatedButton.icon(
                       onPressed: () {
@@ -336,11 +354,13 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                           return;
                         }
 
+                        final notes = notesController.text.trim();
                         Navigator.of(sheetContext).pop();
                         _handleCreateCase(
                           complaint: complaint,
                           priority: priority,
                           caseType: caseType,
+                          notes: notes.isEmpty ? null : notes,
                         );
                       },
                       icon: const Icon(Icons.check_circle_outline_rounded),

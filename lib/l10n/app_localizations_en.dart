@@ -2678,4 +2678,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockAdjustmentSavedSuccess => 'Stock adjustment recorded.';
+
+  @override
+  String get clientAttachmentsTitle => 'Client Attachments';
+
+  @override
+  String get clientAttachmentsSubtitle =>
+      'Images and PDF documents attached to this client.';
+
+  @override
+  String get addAttachmentAction => 'Add Attachment';
+
+  @override
+  String get noClientAttachments =>
+      'No attachments uploaded for this client yet.';
+
+  @override
+  String get cameraSourceLabel => 'Camera';
+
+  @override
+  String get gallerySourceLabel => 'Gallery';
+
+  @override
+  String get pdfDocumentSourceLabel => 'PDF';
+
+  @override
+  String get attachmentTitleOptionalLabel => 'Title (Optional)';
+
+  @override
+  String get attachmentTitleHint =>
+      'e.g. National ID, Contract, Medical History PDF';
+
+  @override
+  String get uploadAttachmentAction => 'Upload Attachment';
+
+  @override
+  String get uploadingAttachment => 'Uploading...';
+
+  @override
+  String get clientAttachmentUploadedSuccess =>
+      'Client attachment uploaded successfully.';
+
+  @override
+  String get clientAttachmentDeletedSuccess =>
+      'Client attachment deleted successfully.';
+
+  @override
+  String get deleteAttachmentTitle => 'Delete Attachment';
+
+  @override
+  String get deleteAttachmentConfirm =>
+      'Are you sure you want to delete this attachment?';
+
+  @override
+  String get pdfDocumentLabel => 'PDF Document';
+
+  @override
+  String get imageAttachmentLabel => 'Image';
+
+  @override
+  String get pendingSyncLabel => 'Pending Sync';
+
+  @override
+  String get unableToOpenPdf => 'Unable to open PDF document.';
+
+  @override
+  String get unableToPickFile => 'Unable to select file.';
+
+  @override
+  String get caseNotesLabel => 'Case Note / Handover Instructions';
+
+  @override
+  String get caseNotesHint =>
+      'Add important instructions or context for doctors working on this case...';
 }

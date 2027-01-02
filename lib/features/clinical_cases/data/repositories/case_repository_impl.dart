@@ -238,10 +238,12 @@ class CaseRepositoryImpl implements ICaseRepository {
     String? primaryVeterinarianId,
     String? primaryVeterinarianName,
     String? provisionalDiagnosis,
+    String? notes,
   }) async {
     final tenantId = await _getTenantId();
     final now = DateTime.now().toUtc();
     final caseId = _uuid.v7();
+    final trimmedNotes = notes?.trim();
 
     final companion = ClinicalCasesTableCompanion.insert(
       id: caseId,
@@ -255,6 +257,7 @@ class CaseRepositoryImpl implements ICaseRepository {
       priority: Value(priority.toLowerCase()),
       chiefComplaint: chiefComplaint,
       provisionalDiagnosis: provisionalDiagnosis != null ? Value(provisionalDiagnosis) : const Value.absent(),
+      notes: (trimmedNotes != null && trimmedNotes.isNotEmpty) ? Value(trimmedNotes) : const Value.absent(),
       admittedAt: now,
       createdAt: now,
       updatedAt: now,
@@ -294,6 +297,7 @@ class CaseRepositoryImpl implements ICaseRepository {
       priority: saved.priority,
       chiefComplaint: saved.chiefComplaint,
       provisionalDiagnosis: saved.provisionalDiagnosis,
+      notes: saved.notes,
       admittedAt: saved.admittedAt,
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,
@@ -430,12 +434,14 @@ class CaseRepositoryImpl implements ICaseRepository {
     required String caseId,
     String? provisionalDiagnosis,
     String? finalDiagnosis,
+    String? notes,
   }) async {
     final tenantId = await _getTenantId();
     await _dao.updateCaseDiagnoses(
       caseId,
       provisionalDiagnosis: provisionalDiagnosis,
       finalDiagnosis: finalDiagnosis,
+      notes: notes,
       tenantId: tenantId,
     );
   }
@@ -752,6 +758,7 @@ class CaseRepositoryImpl implements ICaseRepository {
       chiefComplaint: c.chiefComplaint,
       provisionalDiagnosis: c.provisionalDiagnosis,
       finalDiagnosis: c.finalDiagnosis,
+      notes: c.notes,
       admittedAt: c.admittedAt,
       dischargedAt: c.dischargedAt,
       createdAt: c.createdAt,

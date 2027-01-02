@@ -90,7 +90,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration {
@@ -155,6 +155,20 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(clinicServicesTable);
           await m.createTable(clinicalCareTasksTable);
         }
+        if (from < 10) {
+          try {
+            await customStatement('ALTER TABLE media_upload_queue ADD COLUMN client_id TEXT REFERENCES clients(id);');
+          } catch (_) {
+            // Column already exists
+          }
+        }
+        if (from < 11) {
+          try {
+            await customStatement('ALTER TABLE cases ADD COLUMN notes TEXT;');
+          } catch (_) {
+            // Column already exists
+          }
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
@@ -194,6 +208,8 @@ class AppDatabase extends _$AppDatabase {
           'ALTER TABLE clinical_progress_notes ADD COLUMN exam_findings TEXT;',
           "ALTER TABLE media_upload_queue ADD COLUMN category TEXT NOT NULL DEFAULT 'clinical';",
           'ALTER TABLE media_upload_queue ADD COLUMN reproductive_visit_id TEXT;',
+          'ALTER TABLE media_upload_queue ADD COLUMN client_id TEXT REFERENCES clients(id);',
+          'ALTER TABLE cases ADD COLUMN notes TEXT;',
         ]) {
           try {
             await customStatement(stmt);

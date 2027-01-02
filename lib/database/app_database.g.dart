@@ -2056,6 +2056,11 @@ class $ClinicalCasesTableTable extends ClinicalCasesTable
   late final GeneratedColumn<String> finalDiagnosis = GeneratedColumn<String>(
       'final_diagnosis', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _admittedAtMeta =
       const VerificationMeta('admittedAt');
   @override
@@ -2115,6 +2120,7 @@ class $ClinicalCasesTableTable extends ClinicalCasesTable
         chiefComplaint,
         provisionalDiagnosis,
         finalDiagnosis,
+        notes,
         admittedAt,
         dischargedAt,
         createdAt,
@@ -2212,6 +2218,10 @@ class $ClinicalCasesTableTable extends ClinicalCasesTable
           finalDiagnosis.isAcceptableOrUnknown(
               data['final_diagnosis']!, _finalDiagnosisMeta));
     }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
     if (data.containsKey('admitted_at')) {
       context.handle(
           _admittedAtMeta,
@@ -2292,6 +2302,8 @@ class $ClinicalCasesTableTable extends ClinicalCasesTable
           DriftSqlType.string, data['${effectivePrefix}provisional_diagnosis']),
       finalDiagnosis: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}final_diagnosis']),
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
       admittedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}admitted_at'])!,
       dischargedAt: attachedDatabase.typeMapping
@@ -2356,6 +2368,9 @@ class ClinicalCaseData extends DataClass
   /// Confirmed post-investigation diagnosis
   final String? finalDiagnosis;
 
+  /// Optional handover instructions or clinical notes for doctors working on this case
+  final String? notes;
+
   /// Admission date & time
   final DateTime admittedAt;
 
@@ -2390,6 +2405,7 @@ class ClinicalCaseData extends DataClass
       required this.chiefComplaint,
       this.provisionalDiagnosis,
       this.finalDiagnosis,
+      this.notes,
       required this.admittedAt,
       this.dischargedAt,
       required this.createdAt,
@@ -2420,6 +2436,9 @@ class ClinicalCaseData extends DataClass
     }
     if (!nullToAbsent || finalDiagnosis != null) {
       map['final_diagnosis'] = Variable<String>(finalDiagnosis);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
     }
     map['admitted_at'] = Variable<DateTime>(admittedAt);
     if (!nullToAbsent || dischargedAt != null) {
@@ -2458,6 +2477,8 @@ class ClinicalCaseData extends DataClass
       finalDiagnosis: finalDiagnosis == null && nullToAbsent
           ? const Value.absent()
           : Value(finalDiagnosis),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
       admittedAt: Value(admittedAt),
       dischargedAt: dischargedAt == null && nullToAbsent
           ? const Value.absent()
@@ -2495,6 +2516,7 @@ class ClinicalCaseData extends DataClass
       provisionalDiagnosis:
           serializer.fromJson<String?>(json['provisionalDiagnosis']),
       finalDiagnosis: serializer.fromJson<String?>(json['finalDiagnosis']),
+      notes: serializer.fromJson<String?>(json['notes']),
       admittedAt: serializer.fromJson<DateTime>(json['admittedAt']),
       dischargedAt: serializer.fromJson<DateTime?>(json['dischargedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -2523,6 +2545,7 @@ class ClinicalCaseData extends DataClass
       'chiefComplaint': serializer.toJson<String>(chiefComplaint),
       'provisionalDiagnosis': serializer.toJson<String?>(provisionalDiagnosis),
       'finalDiagnosis': serializer.toJson<String?>(finalDiagnosis),
+      'notes': serializer.toJson<String?>(notes),
       'admittedAt': serializer.toJson<DateTime>(admittedAt),
       'dischargedAt': serializer.toJson<DateTime?>(dischargedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -2547,6 +2570,7 @@ class ClinicalCaseData extends DataClass
           String? chiefComplaint,
           Value<String?> provisionalDiagnosis = const Value.absent(),
           Value<String?> finalDiagnosis = const Value.absent(),
+          Value<String?> notes = const Value.absent(),
           DateTime? admittedAt,
           Value<DateTime?> dischargedAt = const Value.absent(),
           DateTime? createdAt,
@@ -2575,6 +2599,7 @@ class ClinicalCaseData extends DataClass
             : this.provisionalDiagnosis,
         finalDiagnosis:
             finalDiagnosis.present ? finalDiagnosis.value : this.finalDiagnosis,
+        notes: notes.present ? notes.value : this.notes,
         admittedAt: admittedAt ?? this.admittedAt,
         dischargedAt:
             dischargedAt.present ? dischargedAt.value : this.dischargedAt,
@@ -2613,6 +2638,7 @@ class ClinicalCaseData extends DataClass
       finalDiagnosis: data.finalDiagnosis.present
           ? data.finalDiagnosis.value
           : this.finalDiagnosis,
+      notes: data.notes.present ? data.notes.value : this.notes,
       admittedAt:
           data.admittedAt.present ? data.admittedAt.value : this.admittedAt,
       dischargedAt: data.dischargedAt.present
@@ -2645,6 +2671,7 @@ class ClinicalCaseData extends DataClass
           ..write('chiefComplaint: $chiefComplaint, ')
           ..write('provisionalDiagnosis: $provisionalDiagnosis, ')
           ..write('finalDiagnosis: $finalDiagnosis, ')
+          ..write('notes: $notes, ')
           ..write('admittedAt: $admittedAt, ')
           ..write('dischargedAt: $dischargedAt, ')
           ..write('createdAt: $createdAt, ')
@@ -2657,27 +2684,29 @@ class ClinicalCaseData extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-      id,
-      tenantId,
-      caseNumber,
-      patientId,
-      primaryVeterinarianId,
-      primaryVeterinarianName,
-      assignedVeterinarianIds,
-      caseType,
-      status,
-      priority,
-      chiefComplaint,
-      provisionalDiagnosis,
-      finalDiagnosis,
-      admittedAt,
-      dischargedAt,
-      createdAt,
-      updatedAt,
-      deletedAt,
-      syncStatus,
-      lastSyncedAt);
+  int get hashCode => Object.hashAll([
+        id,
+        tenantId,
+        caseNumber,
+        patientId,
+        primaryVeterinarianId,
+        primaryVeterinarianName,
+        assignedVeterinarianIds,
+        caseType,
+        status,
+        priority,
+        chiefComplaint,
+        provisionalDiagnosis,
+        finalDiagnosis,
+        notes,
+        admittedAt,
+        dischargedAt,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        syncStatus,
+        lastSyncedAt
+      ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2695,6 +2724,7 @@ class ClinicalCaseData extends DataClass
           other.chiefComplaint == this.chiefComplaint &&
           other.provisionalDiagnosis == this.provisionalDiagnosis &&
           other.finalDiagnosis == this.finalDiagnosis &&
+          other.notes == this.notes &&
           other.admittedAt == this.admittedAt &&
           other.dischargedAt == this.dischargedAt &&
           other.createdAt == this.createdAt &&
@@ -2718,6 +2748,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
   final Value<String> chiefComplaint;
   final Value<String?> provisionalDiagnosis;
   final Value<String?> finalDiagnosis;
+  final Value<String?> notes;
   final Value<DateTime> admittedAt;
   final Value<DateTime?> dischargedAt;
   final Value<DateTime> createdAt;
@@ -2740,6 +2771,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
     this.chiefComplaint = const Value.absent(),
     this.provisionalDiagnosis = const Value.absent(),
     this.finalDiagnosis = const Value.absent(),
+    this.notes = const Value.absent(),
     this.admittedAt = const Value.absent(),
     this.dischargedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -2763,6 +2795,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
     required String chiefComplaint,
     this.provisionalDiagnosis = const Value.absent(),
     this.finalDiagnosis = const Value.absent(),
+    this.notes = const Value.absent(),
     required DateTime admittedAt,
     this.dischargedAt = const Value.absent(),
     required DateTime createdAt,
@@ -2794,6 +2827,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
     Expression<String>? chiefComplaint,
     Expression<String>? provisionalDiagnosis,
     Expression<String>? finalDiagnosis,
+    Expression<String>? notes,
     Expression<DateTime>? admittedAt,
     Expression<DateTime>? dischargedAt,
     Expression<DateTime>? createdAt,
@@ -2821,6 +2855,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
       if (provisionalDiagnosis != null)
         'provisional_diagnosis': provisionalDiagnosis,
       if (finalDiagnosis != null) 'final_diagnosis': finalDiagnosis,
+      if (notes != null) 'notes': notes,
       if (admittedAt != null) 'admitted_at': admittedAt,
       if (dischargedAt != null) 'discharged_at': dischargedAt,
       if (createdAt != null) 'created_at': createdAt,
@@ -2846,6 +2881,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
       Value<String>? chiefComplaint,
       Value<String?>? provisionalDiagnosis,
       Value<String?>? finalDiagnosis,
+      Value<String?>? notes,
       Value<DateTime>? admittedAt,
       Value<DateTime?>? dischargedAt,
       Value<DateTime>? createdAt,
@@ -2871,6 +2907,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
       chiefComplaint: chiefComplaint ?? this.chiefComplaint,
       provisionalDiagnosis: provisionalDiagnosis ?? this.provisionalDiagnosis,
       finalDiagnosis: finalDiagnosis ?? this.finalDiagnosis,
+      notes: notes ?? this.notes,
       admittedAt: admittedAt ?? this.admittedAt,
       dischargedAt: dischargedAt ?? this.dischargedAt,
       createdAt: createdAt ?? this.createdAt,
@@ -2928,6 +2965,9 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
     if (finalDiagnosis.present) {
       map['final_diagnosis'] = Variable<String>(finalDiagnosis.value);
     }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
     if (admittedAt.present) {
       map['admitted_at'] = Variable<DateTime>(admittedAt.value);
     }
@@ -2971,6 +3011,7 @@ class ClinicalCasesTableCompanion extends UpdateCompanion<ClinicalCaseData> {
           ..write('chiefComplaint: $chiefComplaint, ')
           ..write('provisionalDiagnosis: $provisionalDiagnosis, ')
           ..write('finalDiagnosis: $finalDiagnosis, ')
+          ..write('notes: $notes, ')
           ..write('admittedAt: $admittedAt, ')
           ..write('dischargedAt: $dischargedAt, ')
           ..write('createdAt: $createdAt, ')
@@ -6548,6 +6589,15 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
       requiredDuringInsert: false,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('REFERENCES patients (id)'));
+  static const VerificationMeta _clientIdMeta =
+      const VerificationMeta('clientId');
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+      'client_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES clients (id)'));
   static const VerificationMeta _localFilePathMeta =
       const VerificationMeta('localFilePath');
   @override
@@ -6639,6 +6689,7 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
         visitId,
         reproductiveVisitId,
         patientId,
+        clientId,
         localFilePath,
         remoteUrl,
         mimeType,
@@ -6691,6 +6742,10 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
     if (data.containsKey('patient_id')) {
       context.handle(_patientIdMeta,
           patientId.isAcceptableOrUnknown(data['patient_id']!, _patientIdMeta));
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(_clientIdMeta,
+          clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta));
     }
     if (data.containsKey('local_file_path')) {
       context.handle(
@@ -6781,6 +6836,8 @@ class $MediaUploadQueueTableTable extends MediaUploadQueueTable
           DriftSqlType.string, data['${effectivePrefix}reproductive_visit_id']),
       patientId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}patient_id']),
+      clientId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}client_id']),
       localFilePath: attachedDatabase.typeMapping.read(
           DriftSqlType.string, data['${effectivePrefix}local_file_path'])!,
       remoteUrl: attachedDatabase.typeMapping
@@ -6834,6 +6891,9 @@ class MediaUploadQueueData extends DataClass
   /// Optional association directly to patient record
   final String? patientId;
 
+  /// Optional association directly to client record
+  final String? clientId;
+
   /// Local cached device file path (WebP compressed artifact)
   final String localFilePath;
 
@@ -6876,6 +6936,7 @@ class MediaUploadQueueData extends DataClass
       this.visitId,
       this.reproductiveVisitId,
       this.patientId,
+      this.clientId,
       required this.localFilePath,
       this.remoteUrl,
       required this.mimeType,
@@ -6904,6 +6965,9 @@ class MediaUploadQueueData extends DataClass
     }
     if (!nullToAbsent || patientId != null) {
       map['patient_id'] = Variable<String>(patientId);
+    }
+    if (!nullToAbsent || clientId != null) {
+      map['client_id'] = Variable<String>(clientId);
     }
     map['local_file_path'] = Variable<String>(localFilePath);
     if (!nullToAbsent || remoteUrl != null) {
@@ -6943,6 +7007,9 @@ class MediaUploadQueueData extends DataClass
       patientId: patientId == null && nullToAbsent
           ? const Value.absent()
           : Value(patientId),
+      clientId: clientId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientId),
       localFilePath: Value(localFilePath),
       remoteUrl: remoteUrl == null && nullToAbsent
           ? const Value.absent()
@@ -6976,6 +7043,7 @@ class MediaUploadQueueData extends DataClass
       reproductiveVisitId:
           serializer.fromJson<String?>(json['reproductiveVisitId']),
       patientId: serializer.fromJson<String?>(json['patientId']),
+      clientId: serializer.fromJson<String?>(json['clientId']),
       localFilePath: serializer.fromJson<String>(json['localFilePath']),
       remoteUrl: serializer.fromJson<String?>(json['remoteUrl']),
       mimeType: serializer.fromJson<String>(json['mimeType']),
@@ -7000,6 +7068,7 @@ class MediaUploadQueueData extends DataClass
       'visitId': serializer.toJson<String?>(visitId),
       'reproductiveVisitId': serializer.toJson<String?>(reproductiveVisitId),
       'patientId': serializer.toJson<String?>(patientId),
+      'clientId': serializer.toJson<String?>(clientId),
       'localFilePath': serializer.toJson<String>(localFilePath),
       'remoteUrl': serializer.toJson<String?>(remoteUrl),
       'mimeType': serializer.toJson<String>(mimeType),
@@ -7022,6 +7091,7 @@ class MediaUploadQueueData extends DataClass
           Value<String?> visitId = const Value.absent(),
           Value<String?> reproductiveVisitId = const Value.absent(),
           Value<String?> patientId = const Value.absent(),
+          Value<String?> clientId = const Value.absent(),
           String? localFilePath,
           Value<String?> remoteUrl = const Value.absent(),
           String? mimeType,
@@ -7043,6 +7113,7 @@ class MediaUploadQueueData extends DataClass
             ? reproductiveVisitId.value
             : this.reproductiveVisitId,
         patientId: patientId.present ? patientId.value : this.patientId,
+        clientId: clientId.present ? clientId.value : this.clientId,
         localFilePath: localFilePath ?? this.localFilePath,
         remoteUrl: remoteUrl.present ? remoteUrl.value : this.remoteUrl,
         mimeType: mimeType ?? this.mimeType,
@@ -7067,6 +7138,7 @@ class MediaUploadQueueData extends DataClass
           ? data.reproductiveVisitId.value
           : this.reproductiveVisitId,
       patientId: data.patientId.present ? data.patientId.value : this.patientId,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
       localFilePath: data.localFilePath.present
           ? data.localFilePath.value
           : this.localFilePath,
@@ -7101,6 +7173,7 @@ class MediaUploadQueueData extends DataClass
           ..write('visitId: $visitId, ')
           ..write('reproductiveVisitId: $reproductiveVisitId, ')
           ..write('patientId: $patientId, ')
+          ..write('clientId: $clientId, ')
           ..write('localFilePath: $localFilePath, ')
           ..write('remoteUrl: $remoteUrl, ')
           ..write('mimeType: $mimeType, ')
@@ -7125,6 +7198,7 @@ class MediaUploadQueueData extends DataClass
       visitId,
       reproductiveVisitId,
       patientId,
+      clientId,
       localFilePath,
       remoteUrl,
       mimeType,
@@ -7147,6 +7221,7 @@ class MediaUploadQueueData extends DataClass
           other.visitId == this.visitId &&
           other.reproductiveVisitId == this.reproductiveVisitId &&
           other.patientId == this.patientId &&
+          other.clientId == this.clientId &&
           other.localFilePath == this.localFilePath &&
           other.remoteUrl == this.remoteUrl &&
           other.mimeType == this.mimeType &&
@@ -7169,6 +7244,7 @@ class MediaUploadQueueTableCompanion
   final Value<String?> visitId;
   final Value<String?> reproductiveVisitId;
   final Value<String?> patientId;
+  final Value<String?> clientId;
   final Value<String> localFilePath;
   final Value<String?> remoteUrl;
   final Value<String> mimeType;
@@ -7189,6 +7265,7 @@ class MediaUploadQueueTableCompanion
     this.visitId = const Value.absent(),
     this.reproductiveVisitId = const Value.absent(),
     this.patientId = const Value.absent(),
+    this.clientId = const Value.absent(),
     this.localFilePath = const Value.absent(),
     this.remoteUrl = const Value.absent(),
     this.mimeType = const Value.absent(),
@@ -7210,6 +7287,7 @@ class MediaUploadQueueTableCompanion
     this.visitId = const Value.absent(),
     this.reproductiveVisitId = const Value.absent(),
     this.patientId = const Value.absent(),
+    this.clientId = const Value.absent(),
     required String localFilePath,
     this.remoteUrl = const Value.absent(),
     this.mimeType = const Value.absent(),
@@ -7236,6 +7314,7 @@ class MediaUploadQueueTableCompanion
     Expression<String>? visitId,
     Expression<String>? reproductiveVisitId,
     Expression<String>? patientId,
+    Expression<String>? clientId,
     Expression<String>? localFilePath,
     Expression<String>? remoteUrl,
     Expression<String>? mimeType,
@@ -7258,6 +7337,7 @@ class MediaUploadQueueTableCompanion
       if (reproductiveVisitId != null)
         'reproductive_visit_id': reproductiveVisitId,
       if (patientId != null) 'patient_id': patientId,
+      if (clientId != null) 'client_id': clientId,
       if (localFilePath != null) 'local_file_path': localFilePath,
       if (remoteUrl != null) 'remote_url': remoteUrl,
       if (mimeType != null) 'mime_type': mimeType,
@@ -7281,6 +7361,7 @@ class MediaUploadQueueTableCompanion
       Value<String?>? visitId,
       Value<String?>? reproductiveVisitId,
       Value<String?>? patientId,
+      Value<String?>? clientId,
       Value<String>? localFilePath,
       Value<String?>? remoteUrl,
       Value<String>? mimeType,
@@ -7301,6 +7382,7 @@ class MediaUploadQueueTableCompanion
       visitId: visitId ?? this.visitId,
       reproductiveVisitId: reproductiveVisitId ?? this.reproductiveVisitId,
       patientId: patientId ?? this.patientId,
+      clientId: clientId ?? this.clientId,
       localFilePath: localFilePath ?? this.localFilePath,
       remoteUrl: remoteUrl ?? this.remoteUrl,
       mimeType: mimeType ?? this.mimeType,
@@ -7338,6 +7420,9 @@ class MediaUploadQueueTableCompanion
     }
     if (patientId.present) {
       map['patient_id'] = Variable<String>(patientId.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
     }
     if (localFilePath.present) {
       map['local_file_path'] = Variable<String>(localFilePath.value);
@@ -7390,6 +7475,7 @@ class MediaUploadQueueTableCompanion
           ..write('visitId: $visitId, ')
           ..write('reproductiveVisitId: $reproductiveVisitId, ')
           ..write('patientId: $patientId, ')
+          ..write('clientId: $clientId, ')
           ..write('localFilePath: $localFilePath, ')
           ..write('remoteUrl: $remoteUrl, ')
           ..write('mimeType: $mimeType, ')
@@ -20447,6 +20533,25 @@ final class $$ClientsTableTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$MediaUploadQueueTableTable,
+      List<MediaUploadQueueData>> _mediaUploadQueueTableRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.mediaUploadQueueTable,
+          aliasName: $_aliasNameGenerator(
+              db.clientsTable.id, db.mediaUploadQueueTable.clientId));
+
+  $$MediaUploadQueueTableTableProcessedTableManager
+      get mediaUploadQueueTableRefs {
+    final manager = $$MediaUploadQueueTableTableTableManager(
+            $_db, $_db.mediaUploadQueueTable)
+        .filter((f) => f.clientId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_mediaUploadQueueTableRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$ClientsTableTableFilterComposer
@@ -20520,6 +20625,29 @@ class $$ClientsTableTableFilterComposer
               $removeJoinBuilderFromRootComposer:
                   $removeJoinBuilderFromRootComposer,
             ));
+    return f(composer);
+  }
+
+  Expression<bool> mediaUploadQueueTableRefs(
+      Expression<bool> Function($$MediaUploadQueueTableTableFilterComposer f)
+          f) {
+    final $$MediaUploadQueueTableTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.mediaUploadQueueTable,
+            getReferencedColumn: (t) => t.clientId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$MediaUploadQueueTableTableFilterComposer(
+                  $db: $db,
+                  $table: $db.mediaUploadQueueTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
     return f(composer);
   }
 }
@@ -20652,6 +20780,29 @@ class $$ClientsTableTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> mediaUploadQueueTableRefs<T extends Object>(
+      Expression<T> Function($$MediaUploadQueueTableTableAnnotationComposer a)
+          f) {
+    final $$MediaUploadQueueTableTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.mediaUploadQueueTable,
+            getReferencedColumn: (t) => t.clientId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$MediaUploadQueueTableTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.mediaUploadQueueTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
 }
 
 class $$ClientsTableTableTableManager extends RootTableManager<
@@ -20665,7 +20816,8 @@ class $$ClientsTableTableTableManager extends RootTableManager<
     $$ClientsTableTableUpdateCompanionBuilder,
     (ClientData, $$ClientsTableTableReferences),
     ClientData,
-    PrefetchHooks Function({bool patientsTableRefs})> {
+    PrefetchHooks Function(
+        {bool patientsTableRefs, bool mediaUploadQueueTableRefs})> {
   $$ClientsTableTableTableManager(_$AppDatabase db, $ClientsTableTable table)
       : super(TableManagerState(
           db: db,
@@ -20750,11 +20902,13 @@ class $$ClientsTableTableTableManager extends RootTableManager<
                     $$ClientsTableTableReferences(db, table, e)
                   ))
               .toList(),
-          prefetchHooksCallback: ({patientsTableRefs = false}) {
+          prefetchHooksCallback: (
+              {patientsTableRefs = false, mediaUploadQueueTableRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
-                if (patientsTableRefs) db.patientsTable
+                if (patientsTableRefs) db.patientsTable,
+                if (mediaUploadQueueTableRefs) db.mediaUploadQueueTable
               ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
@@ -20768,6 +20922,19 @@ class $$ClientsTableTableTableManager extends RootTableManager<
                         managerFromTypedResult: (p0) =>
                             $$ClientsTableTableReferences(db, table, p0)
                                 .patientsTableRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.clientId == item.id),
+                        typedResults: items),
+                  if (mediaUploadQueueTableRefs)
+                    await $_getPrefetchedData<ClientData, $ClientsTableTable,
+                            MediaUploadQueueData>(
+                        currentTable: table,
+                        referencedTable: $$ClientsTableTableReferences
+                            ._mediaUploadQueueTableRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ClientsTableTableReferences(db, table, p0)
+                                .mediaUploadQueueTableRefs,
                         referencedItemsForCurrentItem: (item,
                                 referencedItems) =>
                             referencedItems.where((e) => e.clientId == item.id),
@@ -20790,7 +20957,8 @@ typedef $$ClientsTableTableProcessedTableManager = ProcessedTableManager<
     $$ClientsTableTableUpdateCompanionBuilder,
     (ClientData, $$ClientsTableTableReferences),
     ClientData,
-    PrefetchHooks Function({bool patientsTableRefs})>;
+    PrefetchHooks Function(
+        {bool patientsTableRefs, bool mediaUploadQueueTableRefs})>;
 typedef $$PatientsTableTableCreateCompanionBuilder = PatientsTableCompanion
     Function({
   required String id,
@@ -21880,6 +22048,7 @@ typedef $$ClinicalCasesTableTableCreateCompanionBuilder
   required String chiefComplaint,
   Value<String?> provisionalDiagnosis,
   Value<String?> finalDiagnosis,
+  Value<String?> notes,
   required DateTime admittedAt,
   Value<DateTime?> dischargedAt,
   required DateTime createdAt,
@@ -21904,6 +22073,7 @@ typedef $$ClinicalCasesTableTableUpdateCompanionBuilder
   Value<String> chiefComplaint,
   Value<String?> provisionalDiagnosis,
   Value<String?> finalDiagnosis,
+  Value<String?> notes,
   Value<DateTime> admittedAt,
   Value<DateTime?> dischargedAt,
   Value<DateTime> createdAt,
@@ -22111,6 +22281,9 @@ class $$ClinicalCasesTableTableFilterComposer
   ColumnFilters<String> get finalDiagnosis => $composableBuilder(
       column: $table.finalDiagnosis,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get admittedAt => $composableBuilder(
       column: $table.admittedAt, builder: (column) => ColumnFilters(column));
@@ -22364,6 +22537,9 @@ class $$ClinicalCasesTableTableOrderingComposer
       column: $table.finalDiagnosis,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get admittedAt => $composableBuilder(
       column: $table.admittedAt, builder: (column) => ColumnOrderings(column));
 
@@ -22452,6 +22628,9 @@ class $$ClinicalCasesTableTableAnnotationComposer
 
   GeneratedColumn<String> get finalDiagnosis => $composableBuilder(
       column: $table.finalDiagnosis, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
 
   GeneratedColumn<DateTime> get admittedAt => $composableBuilder(
       column: $table.admittedAt, builder: (column) => column);
@@ -22701,6 +22880,7 @@ class $$ClinicalCasesTableTableTableManager extends RootTableManager<
             Value<String> chiefComplaint = const Value.absent(),
             Value<String?> provisionalDiagnosis = const Value.absent(),
             Value<String?> finalDiagnosis = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
             Value<DateTime> admittedAt = const Value.absent(),
             Value<DateTime?> dischargedAt = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
@@ -22724,6 +22904,7 @@ class $$ClinicalCasesTableTableTableManager extends RootTableManager<
             chiefComplaint: chiefComplaint,
             provisionalDiagnosis: provisionalDiagnosis,
             finalDiagnosis: finalDiagnosis,
+            notes: notes,
             admittedAt: admittedAt,
             dischargedAt: dischargedAt,
             createdAt: createdAt,
@@ -22747,6 +22928,7 @@ class $$ClinicalCasesTableTableTableManager extends RootTableManager<
             required String chiefComplaint,
             Value<String?> provisionalDiagnosis = const Value.absent(),
             Value<String?> finalDiagnosis = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
             required DateTime admittedAt,
             Value<DateTime?> dischargedAt = const Value.absent(),
             required DateTime createdAt,
@@ -22770,6 +22952,7 @@ class $$ClinicalCasesTableTableTableManager extends RootTableManager<
             chiefComplaint: chiefComplaint,
             provisionalDiagnosis: provisionalDiagnosis,
             finalDiagnosis: finalDiagnosis,
+            notes: notes,
             admittedAt: admittedAt,
             dischargedAt: dischargedAt,
             createdAt: createdAt,
@@ -25354,6 +25537,7 @@ typedef $$MediaUploadQueueTableTableCreateCompanionBuilder
   Value<String?> visitId,
   Value<String?> reproductiveVisitId,
   Value<String?> patientId,
+  Value<String?> clientId,
   required String localFilePath,
   Value<String?> remoteUrl,
   Value<String> mimeType,
@@ -25376,6 +25560,7 @@ typedef $$MediaUploadQueueTableTableUpdateCompanionBuilder
   Value<String?> visitId,
   Value<String?> reproductiveVisitId,
   Value<String?> patientId,
+  Value<String?> clientId,
   Value<String> localFilePath,
   Value<String?> remoteUrl,
   Value<String> mimeType,
@@ -25437,6 +25622,21 @@ final class $$MediaUploadQueueTableTableReferences extends BaseReferences<
     final manager = $$PatientsTableTableTableManager($_db, $_db.patientsTable)
         .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_patientIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $ClientsTableTable _clientIdTable(_$AppDatabase db) =>
+      db.clientsTable.createAlias($_aliasNameGenerator(
+          db.mediaUploadQueueTable.clientId, db.clientsTable.id));
+
+  $$ClientsTableTableProcessedTableManager? get clientId {
+    final $_column = $_itemColumn<String>('client_id');
+    if ($_column == null) return null;
+    final manager = $$ClientsTableTableTableManager($_db, $_db.clientsTable)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_clientIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: [item]));
@@ -25551,6 +25751,26 @@ class $$MediaUploadQueueTableTableFilterComposer
             $$PatientsTableTableFilterComposer(
               $db: $db,
               $table: $db.patientsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$ClientsTableTableFilterComposer get clientId {
+    final $$ClientsTableTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.clientId,
+        referencedTable: $db.clientsTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ClientsTableTableFilterComposer(
+              $db: $db,
+              $table: $db.clientsTable,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -25678,6 +25898,26 @@ class $$MediaUploadQueueTableTableOrderingComposer
             ));
     return composer;
   }
+
+  $$ClientsTableTableOrderingComposer get clientId {
+    final $$ClientsTableTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.clientId,
+        referencedTable: $db.clientsTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ClientsTableTableOrderingComposer(
+              $db: $db,
+              $table: $db.clientsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 }
 
 class $$MediaUploadQueueTableTableAnnotationComposer
@@ -25794,6 +26034,26 @@ class $$MediaUploadQueueTableTableAnnotationComposer
             ));
     return composer;
   }
+
+  $$ClientsTableTableAnnotationComposer get clientId {
+    final $$ClientsTableTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.clientId,
+        referencedTable: $db.clientsTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ClientsTableTableAnnotationComposer(
+              $db: $db,
+              $table: $db.clientsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 }
 
 class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
@@ -25807,7 +26067,8 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
     $$MediaUploadQueueTableTableUpdateCompanionBuilder,
     (MediaUploadQueueData, $$MediaUploadQueueTableTableReferences),
     MediaUploadQueueData,
-    PrefetchHooks Function({bool caseId, bool visitId, bool patientId})> {
+    PrefetchHooks Function(
+        {bool caseId, bool visitId, bool patientId, bool clientId})> {
   $$MediaUploadQueueTableTableTableManager(
       _$AppDatabase db, $MediaUploadQueueTableTable table)
       : super(TableManagerState(
@@ -25829,6 +26090,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             Value<String?> visitId = const Value.absent(),
             Value<String?> reproductiveVisitId = const Value.absent(),
             Value<String?> patientId = const Value.absent(),
+            Value<String?> clientId = const Value.absent(),
             Value<String> localFilePath = const Value.absent(),
             Value<String?> remoteUrl = const Value.absent(),
             Value<String> mimeType = const Value.absent(),
@@ -25850,6 +26112,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             visitId: visitId,
             reproductiveVisitId: reproductiveVisitId,
             patientId: patientId,
+            clientId: clientId,
             localFilePath: localFilePath,
             remoteUrl: remoteUrl,
             mimeType: mimeType,
@@ -25871,6 +26134,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             Value<String?> visitId = const Value.absent(),
             Value<String?> reproductiveVisitId = const Value.absent(),
             Value<String?> patientId = const Value.absent(),
+            Value<String?> clientId = const Value.absent(),
             required String localFilePath,
             Value<String?> remoteUrl = const Value.absent(),
             Value<String> mimeType = const Value.absent(),
@@ -25892,6 +26156,7 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
             visitId: visitId,
             reproductiveVisitId: reproductiveVisitId,
             patientId: patientId,
+            clientId: clientId,
             localFilePath: localFilePath,
             remoteUrl: remoteUrl,
             mimeType: mimeType,
@@ -25913,7 +26178,10 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
                   ))
               .toList(),
           prefetchHooksCallback: (
-              {caseId = false, visitId = false, patientId = false}) {
+              {caseId = false,
+              visitId = false,
+              patientId = false,
+              clientId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -25963,6 +26231,17 @@ class $$MediaUploadQueueTableTableTableManager extends RootTableManager<
                         .id,
                   ) as T;
                 }
+                if (clientId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.clientId,
+                    referencedTable: $$MediaUploadQueueTableTableReferences
+                        ._clientIdTable(db),
+                    referencedColumn: $$MediaUploadQueueTableTableReferences
+                        ._clientIdTable(db)
+                        .id,
+                  ) as T;
+                }
 
                 return state;
               },
@@ -25986,7 +26265,8 @@ typedef $$MediaUploadQueueTableTableProcessedTableManager
         $$MediaUploadQueueTableTableUpdateCompanionBuilder,
         (MediaUploadQueueData, $$MediaUploadQueueTableTableReferences),
         MediaUploadQueueData,
-        PrefetchHooks Function({bool caseId, bool visitId, bool patientId})>;
+        PrefetchHooks Function(
+            {bool caseId, bool visitId, bool patientId, bool clientId})>;
 typedef $$SyncQueueTableTableCreateCompanionBuilder = SyncQueueTableCompanion
     Function({
   required String id,

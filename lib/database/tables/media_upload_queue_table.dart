@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'clients_table.dart';
 import 'clinical_cases_table.dart';
 import 'patients_table.dart';
 import 'visits_table.dart';
@@ -26,6 +27,9 @@ class MediaUploadQueueTable extends Table {
 
   /// Optional association directly to patient record
   TextColumn get patientId => text().nullable().references(PatientsTable, #id)();
+
+  /// Optional association directly to client record
+  TextColumn get clientId => text().nullable().references(ClientsTable, #id)();
 
   /// Local cached device file path (WebP compressed artifact)
   TextColumn get localFilePath => text()();
