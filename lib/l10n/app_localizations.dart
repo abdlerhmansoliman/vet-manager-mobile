@@ -5407,6 +5407,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add important instructions or context for doctors working on this case...'**
   String get caseNotesHint;
+
+  /// No description provided for @medicationRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication Record (MAR)'**
+  String get medicationRecordTitle;
+
+  /// No description provided for @medicationRecordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic-wide medication courses, schedules & prescribers'**
+  String get medicationRecordSubtitle;
+
+  /// No description provided for @activeCoursesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Courses'**
+  String get activeCoursesLabel;
+
+  /// No description provided for @overdueDosesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Doses'**
+  String get overdueDosesLabel;
+
+  /// No description provided for @dueTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due Today'**
+  String get dueTodayLabel;
+
+  /// No description provided for @completedCoursesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed Courses'**
+  String get completedCoursesLabel;
+
+  /// No description provided for @searchMedicationRecordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search patient, case #, medication, or doctor...'**
+  String get searchMedicationRecordHint;
+
+  /// No description provided for @allStatusesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All Statuses'**
+  String get allStatusesLabel;
+
+  /// No description provided for @allSchedulesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All Schedules'**
+  String get allSchedulesLabel;
+
+  /// No description provided for @overdueOnlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Only'**
+  String get overdueOnlyLabel;
+
+  /// No description provided for @fromToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From → To'**
+  String get fromToLabel;
+
+  /// No description provided for @prescribedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescribed by'**
+  String get prescribedByLabel;
+
+  /// No description provided for @noMedicationRecordMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No medication courses match your current filters.'**
+  String get noMedicationRecordMatches;
+
+  /// No description provided for @medFreqOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Single Dose'**
+  String get medFreqOnce;
+
+  /// No description provided for @medFreqQ6h.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 6h (4x/day)'**
+  String get medFreqQ6h;
+
+  /// No description provided for @medFreqQ8h.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 8h (3x/day)'**
+  String get medFreqQ8h;
+
+  /// No description provided for @medFreqQ12h.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 12h (2x/day)'**
+  String get medFreqQ12h;
+
+  /// No description provided for @medFreqQ24h.
+  ///
+  /// In en, this message translates to:
+  /// **'Once Daily'**
+  String get medFreqQ24h;
+
+  /// No description provided for @medFreqQ48h.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 48h'**
+  String get medFreqQ48h;
+
+  /// No description provided for @medStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get medStatusActive;
+
+  /// No description provided for @medStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get medStatusCompleted;
+
+  /// No description provided for @medStatusDiscontinued.
+  ///
+  /// In en, this message translates to:
+  /// **'Discontinued'**
+  String get medStatusDiscontinued;
+
+  /// No description provided for @durationDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String durationDaysCount(int count);
+
+  /// No description provided for @overdueCountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String overdueCountBadge(int count);
+
+  /// No description provided for @nextDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due'**
+  String get nextDueLabel;
 }
 
 class _AppLocalizationsDelegate

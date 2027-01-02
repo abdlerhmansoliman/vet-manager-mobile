@@ -9,6 +9,7 @@ import '../../settings/data/clinic_settings_repository.dart';
 
 abstract class IMedicationScheduleRepository {
   Stream<List<MedicationOrderWithDoses>> watchOrdersForCase(String caseId);
+  Stream<List<MedicationOrderWithDoses>> watchAllClinicOrders();
   Future<List<MedicationOrderWithDoses>> getActiveOrdersForPatient(String patientId);
   Future<List<InventoryProductData>> getAvailableProducts();
   Future<MedicationOrderWithDoses> createCourse({
@@ -102,6 +103,16 @@ class MedicationScheduleRepositoryImpl implements IMedicationScheduleRepository 
       return;
     }
     yield* dao.watchOrdersForCase(tenantId: ctx.tenantId, caseId: caseId);
+  }
+
+  @override
+  Stream<List<MedicationOrderWithDoses>> watchAllClinicOrders() async* {
+    final ctx = await _readContext();
+    if (ctx.tenantId.isEmpty) {
+      yield const [];
+      return;
+    }
+    yield* dao.watchAllClinicOrders(tenantId: ctx.tenantId);
   }
 
   @override

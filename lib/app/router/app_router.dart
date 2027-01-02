@@ -28,6 +28,7 @@ import '../../features/settings/presentation/screens/delete_account_screen.dart'
 import '../../features/settings/presentation/screens/medical_disclaimer_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/care_plan/presentation/screens/clinical_plan_screen.dart';
+import '../../features/medications/presentation/screens/medication_record_screen.dart';
 import '../../features/billing_foundations/presentation/screens/suppliers_screen.dart';
 import '../../features/billing_foundations/presentation/screens/taxes_screen.dart';
 import '../../features/billing_foundations/presentation/screens/discounts_screen.dart';
@@ -56,8 +57,10 @@ abstract class AppRoutes {
   static const String cases = '/cases';
   static const String reproductive = '/reproductive';
   static const String clinicalPlan = '/clinical-plan';
+  static const String medicationRecord = '/medication-record';
   static const String reproductiveCaseDetail = '/reproductive/:id';
   static const String caseDetail = '/cases/:id';
+  static String caseMedicationsPath(String caseId) => '/cases/$caseId?tab=medications';
   static const String caseSummary = '/cases/:id/summary';
   static String caseSummaryPath(String caseId) => '/cases/$caseId/summary';
   static const String visitDetail = '/cases/:caseId/visits/:visitId';
@@ -259,6 +262,12 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: AppRoutes.medicationRecord,
+        builder: (context, state) {
+          return MedicationRecordScreen(syncManager: _syncManager);
+        },
+      ),
+      GoRoute(
         path: AppRoutes.reproductiveCaseDetail,
         builder: (context, state) {
           final caseId = state.pathParameters['id'] ?? '';
@@ -272,10 +281,12 @@ class AppRouter {
         path: AppRoutes.caseDetail,
         builder: (context, state) {
           final caseId = state.pathParameters['id'] ?? '';
+          final initialSection = state.uri.queryParameters['tab'] == 'medications' ? 1 : 0;
           return CaseDetailScreen(
             caseId: caseId,
             repository: _caseRepository,
             mediaRepository: _mediaRepository,
+            initialSection: initialSection,
           );
         },
       ),

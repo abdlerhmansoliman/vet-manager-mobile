@@ -847,6 +847,14 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
             const SizedBox(height: 8),
             ListTile(
               contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.medication_liquid_outlined, color: AppColors.primaryEmerald),
+              title: Text(l10n.medicationRecordTitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(AppRoutes.medicationRecord),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.local_shipping_outlined, color: AppColors.primaryEmerald),
               title: Text(l10n.suppliersTitle),
               trailing: const Icon(Icons.chevron_right_rounded),

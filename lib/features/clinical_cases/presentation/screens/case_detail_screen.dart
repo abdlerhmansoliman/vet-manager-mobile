@@ -39,6 +39,7 @@ class CaseDetailScreen extends StatelessWidget {
   final ICaseRepository? repository;
   final CaseDetailEntity? initialDetail;
   final IMediaRepository? mediaRepository;
+  final int initialSection;
 
   const CaseDetailScreen({
     super.key,
@@ -46,6 +47,7 @@ class CaseDetailScreen extends StatelessWidget {
     this.repository,
     this.initialDetail,
     this.mediaRepository,
+    this.initialSection = 0,
   });
 
   @override
@@ -71,6 +73,7 @@ class CaseDetailScreen extends StatelessWidget {
         repository: null,
         initialDetail: initialDetail,
         mediaRepository: effectiveMediaRepo,
+        initialSection: initialSection,
       );
     }
 
@@ -83,6 +86,7 @@ class CaseDetailScreen extends StatelessWidget {
         repository: nonNullCaseRepo,
         initialDetail: initialDetail,
         mediaRepository: effectiveMediaRepo,
+        initialSection: initialSection,
       ),
     );
   }
@@ -93,12 +97,14 @@ class _CaseDetailView extends StatefulWidget {
   final ICaseRepository? repository;
   final CaseDetailEntity? initialDetail;
   final IMediaRepository? mediaRepository;
+  final int initialSection;
 
   const _CaseDetailView({
     required this.caseId,
     this.repository,
     this.initialDetail,
     this.mediaRepository,
+    this.initialSection = 0,
   });
 
   @override
@@ -107,7 +113,7 @@ class _CaseDetailView extends StatefulWidget {
 
 class _CaseDetailViewState extends State<_CaseDetailView> {
   String _visitFilter = 'all';
-  int _activeSection = 0;
+  late int _activeSection;
   bool _isExportingPdf = false;
 
   IMedicationScheduleRepository? _resolveMedRepo(BuildContext context) {
@@ -207,6 +213,7 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
   @override
   void initState() {
     super.initState();
+    _activeSection = widget.initialSection;
     final bloc = context.read<CaseDetailBloc?>();
     if (bloc != null && bloc.state.status == CaseDetailStatus.initial) {
       bloc.add(CaseDetailLoaded(widget.caseId));

@@ -2728,4 +2728,95 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get caseNotesHint =>
       'أضف تعليمات أو ملاحظات مهمة للأطباء الذين سيعملون على هذه الحالة...';
+
+  @override
+  String get medicationRecordTitle => 'سجل الأدوية (MAR)';
+
+  @override
+  String get medicationRecordSubtitle =>
+      'جدول مجمّع لكورسات الأدوية بالعيادة والمواعيد والأطباء';
+
+  @override
+  String get activeCoursesLabel => 'الكورسات النشطة';
+
+  @override
+  String get overdueDosesLabel => 'الجرعات المتأخرة';
+
+  @override
+  String get dueTodayLabel => 'مستحقة اليوم';
+
+  @override
+  String get completedCoursesLabel => 'الكورسات المكتملة';
+
+  @override
+  String get searchMedicationRecordHint =>
+      'ابحث بالمريض، رقم الحالة، الدواء، أو الطبيب...';
+
+  @override
+  String get allStatusesLabel => 'كل الحالات';
+
+  @override
+  String get allSchedulesLabel => 'كل الجداول';
+
+  @override
+  String get overdueOnlyLabel => 'المتأخرة فقط';
+
+  @override
+  String get fromToLabel => 'من ← إلى';
+
+  @override
+  String get prescribedByLabel => 'وصفه';
+
+  @override
+  String get noMedicationRecordMatches =>
+      'لا توجد كورسات أدوية تطابق الفلاتر الحالية.';
+
+  @override
+  String get medFreqOnce => 'جرعة واحدة';
+
+  @override
+  String get medFreqQ6h => 'كل 6 ساعات (4 مرات/يوم)';
+
+  @override
+  String get medFreqQ8h => 'كل 8 ساعات (3 مرات/يوم)';
+
+  @override
+  String get medFreqQ12h => 'كل 12 ساعة (مرتين/يوم)';
+
+  @override
+  String get medFreqQ24h => 'مرة يومياً';
+
+  @override
+  String get medFreqQ48h => 'كل 48 ساعة';
+
+  @override
+  String get medStatusActive => 'قيد العلاج';
+
+  @override
+  String get medStatusCompleted => 'مكتمل';
+
+  @override
+  String get medStatusDiscontinued => 'متوقف';
+
+  @override
+  String durationDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يوماً',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueCountBadge(int count) {
+    return '$count متأخرة';
+  }
+
+  @override
+  String get nextDueLabel => 'الجرعة القادمة';
 }

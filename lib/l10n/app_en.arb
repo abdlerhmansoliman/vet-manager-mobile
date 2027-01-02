@@ -939,5 +939,44 @@
   "unableToOpenPdf": "Unable to open PDF document.",
   "unableToPickFile": "Unable to select file.",
   "caseNotesLabel": "Case Note / Handover Instructions",
-  "caseNotesHint": "Add important instructions or context for doctors working on this case..."
+  "caseNotesHint": "Add important instructions or context for doctors working on this case...",
+  "medicationRecordTitle": "Medication Record (MAR)",
+  "medicationRecordSubtitle": "Clinic-wide medication courses, schedules & prescribers",
+  "activeCoursesLabel": "Active Courses",
+  "overdueDosesLabel": "Overdue Doses",
+  "dueTodayLabel": "Due Today",
+  "completedCoursesLabel": "Completed Courses",
+  "searchMedicationRecordHint": "Search patient, case #, medication, or doctor...",
+  "allStatusesLabel": "All Statuses",
+  "allSchedulesLabel": "All Schedules",
+  "overdueOnlyLabel": "Overdue Only",
+  "fromToLabel": "From → To",
+  "prescribedByLabel": "Prescribed by",
+  "noMedicationRecordMatches": "No medication courses match your current filters.",
+  "medFreqOnce": "Single Dose",
+  "medFreqQ6h": "Every 6h (4x/day)",
+  "medFreqQ8h": "Every 8h (3x/day)",
+  "medFreqQ12h": "Every 12h (2x/day)",
+  "medFreqQ24h": "Once Daily",
+  "medFreqQ48h": "Every 48h",
+  "medStatusActive": "Active",
+  "medStatusCompleted": "Completed",
+  "medStatusDiscontinued": "Discontinued",
+  "durationDaysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@durationDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overdueCountBadge": "{count} overdue",
+  "@overdueCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextDueLabel": "Next due"
 }
