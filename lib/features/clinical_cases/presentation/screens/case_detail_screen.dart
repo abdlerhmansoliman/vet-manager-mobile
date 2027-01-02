@@ -397,6 +397,50 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
                     .slideY(begin: 0.08, end: 0, curve: Curves.easeOutQuad),
                 const SizedBox(height: 16),
 
+                // Case Note / Handover Instructions Banner
+                if (summary.notes != null && summary.notes!.trim().isNotEmpty) ...[
+                  Container(
+                    key: const Key('case_notes_banner'),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade50,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.amber.shade300),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.sticky_note_2_outlined, color: Colors.amber.shade800, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.l10n.caseNotesLabel,
+                                style: AppTextStyles.badgeLabel.copyWith(
+                                  color: Colors.amber.shade900,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                summary.notes!,
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  color: AppColors.textCharcoal,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
                 // Section Switcher (Visits vs Medication Schedule)
                 if (_resolveMedRepo(context) != null) ...[
                   Row(
@@ -1342,28 +1386,41 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
   void _showEditDiagnosesDialog(BuildContext context, CaseSummaryEntity summary) {
     final provController = TextEditingController(text: summary.provisionalDiagnosis);
     final finalController = TextEditingController(text: summary.finalDiagnosis);
+    final notesController = TextEditingController(text: summary.notes ?? '');
 
     showDialog<void>(
       context: context,
       builder: (dlgContext) => AlertDialog(
         title: Text(context.l10n.updateDiagnoses),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: provController,
-              decoration: InputDecoration(
-                labelText: context.l10n.provisionalDiagnosis,
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: provController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.provisionalDiagnosis,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: finalController,
-              decoration: InputDecoration(
-                labelText: context.l10n.finalDiagnosis,
+              const SizedBox(height: 12),
+              TextField(
+                controller: finalController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.finalDiagnosis,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('edit_case_notes_field'),
+                controller: notesController,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: context.l10n.caseNotesLabel,
+                  hintText: context.l10n.caseNotesHint,
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -1376,6 +1433,7 @@ class _CaseDetailViewState extends State<_CaseDetailView> {
                     CaseDiagnosesUpdated(
                       provisionalDiagnosis: provController.text.trim(),
                       finalDiagnosis: finalController.text.trim(),
+                      notes: notesController.text.trim(),
                     ),
                   );
               Navigator.of(dlgContext).pop();

@@ -1,7 +1,11 @@
 import 'dart:io';
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../core/errors/app_exceptions.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../database/app_database.dart';
@@ -225,6 +229,277 @@ class MediaRepositoryImpl implements IMediaRepository {
   }
 
   @override
+  Future<List<DiagnosticImageEntity>> getAttachmentsForClient(String clientId) async {
+    final localRecords = await (_db.select(_db.mediaUploadQueueTable)
+          ..where((t) => t.clientId.equals(clientId))
+          ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)]))
+        .get();
+
+    final byId = <String, DiagnosticImageEntity>{};
+    for (final row in localRecords) {
+      byId[row.id] = _mapQueueDataToEntity(row);
+    }
+
+    if (_apiClient != null) {
+      try {
+        final response = await _apiClient.get<Map<String, dynamic>>('/clients/$clientId/attachments');
+        final data = response.data?['data'];
+        if (data is List) {
+          final remoteIds = <String>{};
+          for (final raw in data) {
+            if (raw is Map<String, dynamic>) {
+              final entity = DiagnosticImageEntity.fromJson(raw);
+              remoteIds.add(entity.id);
+              final existingLocal = byId[entity.id];
+              byId[entity.id] = entity.copyWith(
+                localPath: existingLocal?.localPath,
+                isPending: false,
+              );
+            }
+          }
+
+          // Remove stale completed local rows that were deleted remotely
+          for (final row in localRecords) {
+            if (row.status == 'completed' && !remoteIds.contains(row.id)) {
+              byId.remove(row.id);
+              await (_db.delete(_db.mediaUploadQueueTable)..where((t) => t.id.equals(row.id))).go();
+            }
+          }
+        }
+      } catch (_) {
+        // Offline fallback: return local cached attachments
+      }
+    }
+
+    final result = byId.values.toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return result;
+  }
+
+  @override
+  Future<DiagnosticImageEntity> uploadClientAttachment({
+    required String clientId,
+    required String sourceFilePath,
+    bool isPdf = false,
+    String? title,
+    String? tenantId,
+    void Function(double progress)? onProgress,
+  }) async {
+    final attachmentId = _uuid.v7();
+    final effectiveTenantId = tenantId ?? await _storageService.getTenantId() ?? 'default';
+    final now = DateTime.now();
+
+    late final File uploadFile;
+    late final String mimeType;
+    late final int fileSizeBytes;
+    late final String checksum;
+
+    if (isPdf) {
+      final src = File(sourceFilePath);
+      final bytes = await src.readAsBytes();
+      checksum = sha256.convert(bytes).toString();
+      fileSizeBytes = bytes.length;
+      mimeType = 'application/pdf';
+
+      try {
+        final docsDir = await getApplicationDocumentsDirectory();
+        final dir = Directory(p.join(docsDir.path, 'client_attachments'));
+        if (!await dir.exists()) {
+          await dir.create(recursive: true);
+        }
+        final copied = File(p.join(dir.path, '$attachmentId.pdf'));
+        await copied.writeAsBytes(bytes, flush: true);
+        uploadFile = copied;
+      } catch (_) {
+        uploadFile = src;
+      }
+    } else {
+      final compressed = await _compressionService.compressImage(
+        sourceFile: File(sourceFilePath),
+      );
+      uploadFile = compressed.file;
+      mimeType = compressed.mimeType;
+      fileSizeBytes = compressed.fileSizeBytes;
+      checksum = compressed.checksumSha256;
+    }
+
+    await _db.into(_db.mediaUploadQueueTable).insert(
+          MediaUploadQueueTableCompanion.insert(
+            id: attachmentId,
+            tenantId: effectiveTenantId,
+            clientId: Value(clientId),
+            localFilePath: uploadFile.path,
+            mimeType: Value(mimeType),
+            fileSizeBytes: fileSizeBytes,
+            checksumSha256: checksum,
+            title: Value(title),
+            category: const Value('client_attachment'),
+            status: const Value('uploading'),
+            createdAt: now,
+          ),
+        );
+
+    if (_apiClient != null) {
+      try {
+        final ext = isPdf ? 'pdf' : 'webp';
+        final formData = FormData.fromMap({
+          'file': await MultipartFile.fromFile(
+            uploadFile.path,
+            filename: '$attachmentId.$ext',
+          ),
+          if (title != null && title.trim().isNotEmpty) 'title': title.trim(),
+        });
+
+        final response = await _apiClient.post<Map<String, dynamic>>(
+          '/clients/$clientId/attachments',
+          data: formData,
+          onSendProgress: onProgress == null
+              ? null
+              : (sent, total) {
+                  if (total > 0) onProgress(sent / total);
+                },
+        );
+
+        final dataMap = response.data?['data'] as Map<String, dynamic>?;
+        if (dataMap != null) {
+          final serverId = dataMap['id']?.toString() ?? attachmentId;
+          final remoteUrl = dataMap['url']?.toString() ?? '';
+          final serverMime = dataMap['mime_type']?.toString() ?? mimeType;
+          final serverSize = (dataMap['file_size_bytes'] as num?)?.toInt() ?? fileSizeBytes;
+
+          await (_db.delete(_db.mediaUploadQueueTable)..where((t) => t.id.equals(attachmentId))).go();
+          await _db.into(_db.mediaUploadQueueTable).insertOnConflictUpdate(
+                MediaUploadQueueTableCompanion.insert(
+                  id: serverId,
+                  tenantId: effectiveTenantId,
+                  clientId: Value(clientId),
+                  localFilePath: uploadFile.path,
+                  remoteUrl: Value(remoteUrl.isNotEmpty ? remoteUrl : null),
+                  mimeType: Value(serverMime),
+                  fileSizeBytes: serverSize,
+                  checksumSha256: checksum,
+                  title: Value(dataMap['title']?.toString() ?? title),
+                  category: const Value('client_attachment'),
+                  status: const Value('completed'),
+                  createdAt: now,
+                  uploadedAt: Value(DateTime.now()),
+                ),
+              );
+
+          return DiagnosticImageEntity(
+            id: serverId,
+            imageableType: 'clients',
+            imageableId: clientId,
+            url: remoteUrl.isNotEmpty ? remoteUrl : uploadFile.path,
+            localPath: uploadFile.path,
+            title: dataMap['title']?.toString() ?? title,
+            mimeType: serverMime,
+            fileSizeBytes: serverSize,
+            createdAt: now,
+            isPending: false,
+          );
+        }
+      } on ValidationException {
+        await (_db.delete(_db.mediaUploadQueueTable)..where((t) => t.id.equals(attachmentId))).go();
+        rethrow;
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 422) {
+          await (_db.delete(_db.mediaUploadQueueTable)..where((t) => t.id.equals(attachmentId))).go();
+          final body = e.response?.data;
+          String msg = 'Unable to upload attachment.';
+          if (body is Map) {
+            if (body['errors'] is Map && (body['errors'] as Map)['file'] is List && ((body['errors'] as Map)['file'] as List).isNotEmpty) {
+              msg = ((body['errors'] as Map)['file'] as List).first.toString();
+            } else if (body['message'] != null) {
+              msg = body['message'].toString();
+            }
+          }
+          throw ValidationException(message: msg, statusCode: 422);
+        }
+        // Offline / transient network failure -> keep queued as pending
+      } catch (_) {
+        // Offline / transient failure -> keep queued as pending
+      }
+    }
+
+    await (_db.update(_db.mediaUploadQueueTable)..where((t) => t.id.equals(attachmentId))).write(
+      const MediaUploadQueueTableCompanion(
+        status: Value('pending'),
+      ),
+    );
+
+    return DiagnosticImageEntity(
+      id: attachmentId,
+      imageableType: 'clients',
+      imageableId: clientId,
+      url: uploadFile.path,
+      localPath: uploadFile.path,
+      title: title,
+      mimeType: mimeType,
+      fileSizeBytes: fileSizeBytes,
+      createdAt: now,
+      isPending: true,
+    );
+  }
+
+  @override
+  Future<void> deleteClientAttachment(String clientId, String attachmentId) async {
+    if (_apiClient != null) {
+      try {
+        await _apiClient.delete<void>('/clients/$clientId/attachments/$attachmentId');
+      } catch (_) {
+        // Tolerant if offline or already deleted remotely
+      }
+    }
+    await (_db.delete(_db.mediaUploadQueueTable)..where((t) => t.id.equals(attachmentId))).go();
+  }
+
+  @override
+  Future<Uint8List?> downloadAttachmentBytes(DiagnosticImageEntity attachment) async {
+    if (attachment.localPath != null && attachment.localPath!.isNotEmpty) {
+      final file = File(attachment.localPath!);
+      if (await file.exists()) {
+        return file.readAsBytes();
+      }
+    }
+
+    if (attachment.url.startsWith('/') || attachment.url.startsWith('file:')) {
+      final file = File(attachment.url.replaceFirst('file://', ''));
+      if (await file.exists()) {
+        return file.readAsBytes();
+      }
+    }
+
+    if (attachment.url.startsWith('http')) {
+      try {
+        // Use a clean Dio instance without Authorization/X-Tenant-ID headers so S3/R2 presigned URLs work cleanly
+        final cleanDio = Dio();
+        final res = await cleanDio.get<List<int>>(
+          attachment.url,
+          options: Options(responseType: ResponseType.bytes),
+        );
+        if (res.data != null) {
+          return Uint8List.fromList(res.data!);
+        }
+      } catch (_) {
+        if (_apiClient != null) {
+          try {
+            final res = await _apiClient.dio.get<List<int>>(
+              attachment.url,
+              options: Options(responseType: ResponseType.bytes),
+            );
+            if (res.data != null) {
+              return Uint8List.fromList(res.data!);
+            }
+          } catch (_) {}
+        }
+      }
+    }
+
+    return null;
+  }
+
+  @override
   Future<void> deleteImage(String imageId) async {
     final records = await (_db.select(_db.mediaUploadQueueTable)
           ..where((t) => t.id.equals(imageId)))
@@ -257,15 +532,19 @@ class MediaRepositoryImpl implements IMediaRepository {
 
         if (_apiClient != null) {
           final isVisit = item.visitId != null;
-          final targetId = item.visitId ?? item.caseId ?? item.patientId ?? '';
-          final endpoint = isVisit
-              ? '/visits/$targetId/images'
-              : '/cases/$targetId/images';
+          final isClient = item.clientId != null;
+          final targetId = item.visitId ?? item.caseId ?? item.clientId ?? item.patientId ?? '';
+          final endpoint = isClient
+              ? '/clients/$targetId/attachments'
+              : isVisit
+                  ? '/visits/$targetId/images'
+                  : '/cases/$targetId/images';
+          final ext = item.mimeType == 'application/pdf' ? 'pdf' : 'webp';
 
           final formData = FormData.fromMap({
             'file': await MultipartFile.fromFile(
               file.path,
-              filename: '${item.id}.webp',
+              filename: '${item.id}.$ext',
             ),
             if (item.title != null && item.title!.isNotEmpty) 'title': item.title,
           });
@@ -316,18 +595,21 @@ class MediaRepositoryImpl implements IMediaRepository {
   DiagnosticImageEntity _mapQueueDataToEntity(MediaUploadQueueData data) {
     return DiagnosticImageEntity(
       id: data.id,
-      imageableType: data.visitId != null
-          ? 'visit'
-          : data.caseId != null
-              ? 'clinical_case'
-              : 'patient',
-      imageableId: data.visitId ?? data.caseId ?? data.patientId ?? '',
+      imageableType: data.clientId != null
+          ? 'clients'
+          : data.visitId != null
+              ? 'visit'
+              : data.caseId != null
+                  ? 'clinical_case'
+                  : 'patient',
+      imageableId: data.clientId ?? data.visitId ?? data.caseId ?? data.patientId ?? '',
       url: data.remoteUrl ?? data.localFilePath,
       localPath: data.localFilePath,
       title: data.title,
       mimeType: data.mimeType,
       fileSizeBytes: data.fileSizeBytes,
       createdAt: data.createdAt,
+      isPending: data.status != 'completed',
     );
   }
 }

@@ -77,6 +77,7 @@ abstract class ICaseRepository {
     String? primaryVeterinarianId,
     String? primaryVeterinarianName,
     String? provisionalDiagnosis,
+    String? notes,
   });
 
   /// Appends an examination SOAP progress note with vitals (optionally scoped to a visit).
@@ -126,11 +127,12 @@ abstract class ICaseRepository {
     required String status,
   });
 
-  /// Updates provisional or final diagnosis.
+  /// Updates provisional or final diagnosis and optional handover notes.
   Future<void> updateDiagnoses({
     required String caseId,
     String? provisionalDiagnosis,
     String? finalDiagnosis,
+    String? notes,
   });
 
   /// Updates case chief complaint.

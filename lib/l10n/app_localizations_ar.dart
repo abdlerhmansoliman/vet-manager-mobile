@@ -2659,4 +2659,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stockAdjustmentSavedSuccess => 'تم تسجيل تعديل المخزن.';
+
+  @override
+  String get clientAttachmentsTitle => 'ملحقات العميل';
+
+  @override
+  String get clientAttachmentsSubtitle =>
+      'الصور ومستندات PDF المرفقة بملف هذا العميل.';
+
+  @override
+  String get addAttachmentAction => 'إضافة ملحق';
+
+  @override
+  String get noClientAttachments => 'لم يتم رفع أي ملحقات لهذا العميل بعد.';
+
+  @override
+  String get cameraSourceLabel => 'الكاميرا';
+
+  @override
+  String get gallerySourceLabel => 'المعرض';
+
+  @override
+  String get pdfDocumentSourceLabel => 'PDF';
+
+  @override
+  String get attachmentTitleOptionalLabel => 'العنوان (اختياري)';
+
+  @override
+  String get attachmentTitleHint =>
+      'مثال: البطاقة الشخصية، العقد، التاريخ الطبي PDF';
+
+  @override
+  String get uploadAttachmentAction => 'رفع الملحق';
+
+  @override
+  String get uploadingAttachment => 'جاري الرفع...';
+
+  @override
+  String get clientAttachmentUploadedSuccess => 'تم رفع ملحق العميل بنجاح.';
+
+  @override
+  String get clientAttachmentDeletedSuccess => 'تم حذف ملحق العميل بنجاح.';
+
+  @override
+  String get deleteAttachmentTitle => 'حذف الملحق';
+
+  @override
+  String get deleteAttachmentConfirm => 'هل أنت متأكد من حذف هذا الملحق؟';
+
+  @override
+  String get pdfDocumentLabel => 'مستند PDF';
+
+  @override
+  String get imageAttachmentLabel => 'صورة';
+
+  @override
+  String get pendingSyncLabel => 'في انتظار المزامنة';
+
+  @override
+  String get unableToOpenPdf => 'تعذر فتح مستند PDF.';
+
+  @override
+  String get unableToPickFile => 'تعذر اختيار الملف.';
+
+  @override
+  String get caseNotesLabel => 'ملاحظة الحالة / تعليمات للفريق المعالج';
+
+  @override
+  String get caseNotesHint =>
+      'أضف تعليمات أو ملاحظات مهمة للأطباء الذين سيعملون على هذه الحالة...';
 }

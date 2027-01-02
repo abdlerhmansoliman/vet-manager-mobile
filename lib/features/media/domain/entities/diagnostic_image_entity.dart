@@ -11,6 +11,7 @@ class DiagnosticImageEntity extends Equatable {
   final String mimeType;
   final int fileSizeBytes;
   final DateTime createdAt;
+  final bool isPending;
 
   const DiagnosticImageEntity({
     required this.id,
@@ -22,7 +23,13 @@ class DiagnosticImageEntity extends Equatable {
     this.mimeType = 'image/webp',
     required this.fileSizeBytes,
     required this.createdAt,
+    this.isPending = false,
   });
+
+  bool get isPdf =>
+      mimeType.toLowerCase() == 'application/pdf' ||
+      url.toLowerCase().contains('.pdf') ||
+      (localPath?.toLowerCase().endsWith('.pdf') ?? false);
 
   bool get isLocalOnly =>
       url.startsWith('file:') ||
@@ -79,6 +86,7 @@ class DiagnosticImageEntity extends Equatable {
     String? mimeType,
     int? fileSizeBytes,
     DateTime? createdAt,
+    bool? isPending,
   }) {
     return DiagnosticImageEntity(
       id: id ?? this.id,
@@ -90,6 +98,7 @@ class DiagnosticImageEntity extends Equatable {
       mimeType: mimeType ?? this.mimeType,
       fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
       createdAt: createdAt ?? this.createdAt,
+      isPending: isPending ?? this.isPending,
     );
   }
 
@@ -104,5 +113,6 @@ class DiagnosticImageEntity extends Equatable {
         mimeType,
         fileSizeBytes,
         createdAt,
+        isPending,
       ];
 }

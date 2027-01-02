@@ -100,14 +100,16 @@ class CaseAddendumAdded extends CaseDetailEvent {
 class CaseDiagnosesUpdated extends CaseDetailEvent {
   final String? provisionalDiagnosis;
   final String? finalDiagnosis;
+  final String? notes;
 
   const CaseDiagnosesUpdated({
     this.provisionalDiagnosis,
     this.finalDiagnosis,
+    this.notes,
   });
 
   @override
-  List<Object?> get props => [provisionalDiagnosis, finalDiagnosis];
+  List<Object?> get props => [provisionalDiagnosis, finalDiagnosis, notes];
 }
 
 class CaseChiefComplaintUpdated extends CaseDetailEvent {

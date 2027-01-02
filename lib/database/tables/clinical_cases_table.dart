@@ -47,6 +47,9 @@ class ClinicalCasesTable extends Table {
   /// Confirmed post-investigation diagnosis
   TextColumn get finalDiagnosis => text().nullable()();
 
+  /// Optional handover instructions or clinical notes for doctors working on this case
+  TextColumn get notes => text().nullable()();
+
   /// Admission date & time
   DateTimeColumn get admittedAt => dateTime()();
 

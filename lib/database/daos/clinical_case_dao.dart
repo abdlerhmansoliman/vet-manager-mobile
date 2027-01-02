@@ -344,6 +344,7 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           'chief_complaint': savedCase.chiefComplaint,
           'provisional_diagnosis': savedCase.provisionalDiagnosis,
           'final_diagnosis': savedCase.finalDiagnosis,
+          'notes': savedCase.notes,
           'admitted_at': savedCase.admittedAt.toUtc().toIso8601String(),
           'discharged_at': savedCase.dischargedAt?.toUtc().toIso8601String(),
           'created_at': savedCase.createdAt.toUtc().toIso8601String(),
@@ -548,19 +549,22 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
     });
   }
 
-  /// Updates provisional and/or final diagnosis on a case and logs sync mutation.
+  /// Updates provisional/final diagnosis and/or handover notes on a case and logs sync mutation.
   Future<int> updateCaseDiagnoses(
     String caseId, {
     String? provisionalDiagnosis,
     String? finalDiagnosis,
+    String? notes,
     String tenantId = 'default',
     bool enqueueSync = true,
   }) {
     return transaction(() async {
       final now = DateTime.now().toUtc();
+      final normalizedNotes = notes == null ? null : (notes.trim().isEmpty ? null : notes.trim());
       final companion = ClinicalCasesTableCompanion(
         provisionalDiagnosis: provisionalDiagnosis != null ? Value(provisionalDiagnosis) : const Value.absent(),
         finalDiagnosis: finalDiagnosis != null ? Value(finalDiagnosis) : const Value.absent(),
+        notes: notes != null ? Value(normalizedNotes) : const Value.absent(),
         updatedAt: Value(now),
       );
 
@@ -573,6 +577,7 @@ class ClinicalCaseDao extends DatabaseAccessor<AppDatabase> with _$ClinicalCaseD
           if (caseRow != null) 'patient_id': caseRow.patientId,
           if (provisionalDiagnosis != null) 'provisional_diagnosis': provisionalDiagnosis,
           if (finalDiagnosis != null) 'final_diagnosis': finalDiagnosis,
+          if (notes != null) 'notes': normalizedNotes,
           'updated_at': now.toIso8601String(),
         };
 

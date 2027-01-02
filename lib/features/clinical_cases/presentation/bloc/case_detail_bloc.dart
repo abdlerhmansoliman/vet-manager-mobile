@@ -148,6 +148,7 @@ class CaseDetailBloc extends Bloc<CaseDetailEvent, CaseDetailState> {
         caseId: detail.summary.id,
         provisionalDiagnosis: event.provisionalDiagnosis,
         finalDiagnosis: event.finalDiagnosis,
+        notes: event.notes,
       );
       emit(state.copyWith(
         actionFeedback: 'Diagnoses updated successfully',

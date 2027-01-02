@@ -5275,6 +5275,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stock adjustment recorded.'**
   String get stockAdjustmentSavedSuccess;
+
+  /// No description provided for @clientAttachmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Client Attachments'**
+  String get clientAttachmentsTitle;
+
+  /// No description provided for @clientAttachmentsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Images and PDF documents attached to this client.'**
+  String get clientAttachmentsSubtitle;
+
+  /// No description provided for @addAttachmentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Attachment'**
+  String get addAttachmentAction;
+
+  /// No description provided for @noClientAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'No attachments uploaded for this client yet.'**
+  String get noClientAttachments;
+
+  /// No description provided for @cameraSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get cameraSourceLabel;
+
+  /// No description provided for @gallerySourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallerySourceLabel;
+
+  /// No description provided for @pdfDocumentSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get pdfDocumentSourceLabel;
+
+  /// No description provided for @attachmentTitleOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (Optional)'**
+  String get attachmentTitleOptionalLabel;
+
+  /// No description provided for @attachmentTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. National ID, Contract, Medical History PDF'**
+  String get attachmentTitleHint;
+
+  /// No description provided for @uploadAttachmentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Attachment'**
+  String get uploadAttachmentAction;
+
+  /// No description provided for @uploadingAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading...'**
+  String get uploadingAttachment;
+
+  /// No description provided for @clientAttachmentUploadedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Client attachment uploaded successfully.'**
+  String get clientAttachmentUploadedSuccess;
+
+  /// No description provided for @clientAttachmentDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Client attachment deleted successfully.'**
+  String get clientAttachmentDeletedSuccess;
+
+  /// No description provided for @deleteAttachmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Attachment'**
+  String get deleteAttachmentTitle;
+
+  /// No description provided for @deleteAttachmentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this attachment?'**
+  String get deleteAttachmentConfirm;
+
+  /// No description provided for @pdfDocumentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF Document'**
+  String get pdfDocumentLabel;
+
+  /// No description provided for @imageAttachmentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get imageAttachmentLabel;
+
+  /// No description provided for @pendingSyncLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Sync'**
+  String get pendingSyncLabel;
+
+  /// No description provided for @unableToOpenPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open PDF document.'**
+  String get unableToOpenPdf;
+
+  /// No description provided for @unableToPickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to select file.'**
+  String get unableToPickFile;
+
+  /// No description provided for @caseNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Case Note / Handover Instructions'**
+  String get caseNotesLabel;
+
+  /// No description provided for @caseNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add important instructions or context for doctors working on this case...'**
+  String get caseNotesHint;
 }
 
 class _AppLocalizationsDelegate

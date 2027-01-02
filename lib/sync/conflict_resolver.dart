@@ -634,6 +634,7 @@ class ConflictResolver {
                     chiefComplaint: Value(item['chief_complaint']?.toString() ?? 'General Consultation'),
                     provisionalDiagnosis: Value(item['provisional_diagnosis']?.toString()),
                     finalDiagnosis: Value(item['final_diagnosis']?.toString()),
+                    notes: Value(item['notes']?.toString()),
                     priority: Value(
                       (item['priority']?.toString() ?? 'routine').toLowerCase() == 'emergency_critical'
                           ? 'critical'
