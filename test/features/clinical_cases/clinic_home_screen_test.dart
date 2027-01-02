@@ -83,5 +83,20 @@ void main() {
 
       expect(find.text('Triage Board'), findsOneWidget);
     });
+
+    testWidgets('switches to Menu tab and displays Billing, Services, and Inventory links', (tester) async {
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('nav_menu_tab')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('nav_menu_tab')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Billing & Invoices'), findsOneWidget);
+      expect(find.text('Services & Inventory'), findsOneWidget);
+      expect(find.text('Services & Pricing'), findsOneWidget);
+      expect(find.text('Sales Invoices'), findsOneWidget);
+      expect(find.text('Suppliers'), findsOneWidget);
+    });
   });
 }

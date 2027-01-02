@@ -13,6 +13,7 @@ import '../../../reproductive/presentation/screens/reproductive_board_screen.dar
 import '../../../care_plan/presentation/screens/clinical_plan_screen.dart';
 import '../../domain/repositories/case_repository.dart';
 import 'cases_board_screen.dart';
+import 'clinic_menu_screen.dart';
 
 /// Unified Clinic Workspace screen providing bottom navigation between
 /// the Clinical Triage Board and the Patients & Clients Directory.
@@ -115,6 +116,7 @@ class _ClinicHomeScreenState extends State<ClinicHomeScreen> {
               ),
             ),
           const ClinicalPlanScreen(),
+          const ClinicMenuScreen(),
         ],
       ),
       bottomNavigationBar: Container(
@@ -130,19 +132,24 @@ class _ClinicHomeScreenState extends State<ClinicHomeScreen> {
             labelTextStyle: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.selected)) {
                 return AppTextStyles.bodySmall.copyWith(
+                  fontSize: 10.5,
                   color: AppColors.primaryEmerald,
                   fontWeight: FontWeight.w700,
+                  overflow: TextOverflow.ellipsis,
                 );
               }
               return AppTextStyles.bodySmall.copyWith(
+                fontSize: 10.5,
                 color: AppColors.textMuted,
                 fontWeight: FontWeight.w500,
+                overflow: TextOverflow.ellipsis,
               );
             }),
           ),
           child: NavigationBar(
             height: 64,
             backgroundColor: AppColors.surfaceWhite,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             selectedIndex: _currentIndex,
             onDestinationSelected: (index) {
               setState(() => _currentIndex = index);
@@ -172,6 +179,12 @@ class _ClinicHomeScreenState extends State<ClinicHomeScreen> {
                 icon: const Icon(Icons.event_note_outlined, color: AppColors.textMuted),
                 selectedIcon: const Icon(Icons.event_note_rounded, color: AppColors.primaryEmerald),
                 label: context.l10n.clinicalPlanTab,
+              ),
+              NavigationDestination(
+                key: const Key('nav_menu_tab'),
+                icon: const Icon(Icons.menu_rounded, color: AppColors.textMuted),
+                selectedIcon: const Icon(Icons.menu_rounded, color: AppColors.primaryEmerald),
+                label: context.l10n.menuTab,
               ),
             ],
           ),

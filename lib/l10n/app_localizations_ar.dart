@@ -2819,4 +2819,68 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nextDueLabel => 'الجرعة القادمة';
+
+  @override
+  String get menuTab => 'القائمة';
+
+  @override
+  String get menuSectionBilling => 'الفواتير والمبيعات';
+
+  @override
+  String get menuSectionServicesAndInventory => 'الخدمات والمخزن';
+
+  @override
+  String get menuSectionClinicalAndAccount => 'الأدوات السريرية والحساب';
+
+  @override
+  String get clinicServicesTitle => 'الخدمات والأسعار';
+
+  @override
+  String get addClinicService => 'إضافة خدمة';
+
+  @override
+  String get editClinicService => 'تعديل خدمة';
+
+  @override
+  String get saveClinicService => 'حفظ الخدمة';
+
+  @override
+  String get clinicServiceSaved => 'تم حفظ الخدمة بنجاح.';
+
+  @override
+  String get clinicServiceArchived => 'تم أرشفة الخدمة بنجاح.';
+
+  @override
+  String get archiveClinicServiceConfirmTitle => 'أرشفة الخدمة';
+
+  @override
+  String get archiveClinicServiceConfirmMessage =>
+      'هل أنت متأكد من أرشفة هذه الخدمة؟ لن تتأثر الفواتير أو مهام الرعاية السابقة.';
+
+  @override
+  String get searchServicesHint => 'ابحث باسم الخدمة أو الكود...';
+
+  @override
+  String get noClinicServicesFound => 'لا توجد خدمات مسجلة.';
+
+  @override
+  String get serviceNameLabel => 'اسم الخدمة';
+
+  @override
+  String get serviceCodeLabel => 'الكود (اختياري)';
+
+  @override
+  String get defaultPriceLabel => 'السعر الافتراضي';
+
+  @override
+  String get serviceCategoryLabel => 'التصنيف';
+
+  @override
+  String get freeIncludedLabel => 'مجاني / مشمول';
+
+  @override
+  String get serviceDescriptionLabel => 'الوصف (اختياري)';
+
+  @override
+  String get allCategoriesFilter => 'الكل';
 }
